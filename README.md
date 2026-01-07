@@ -1,12 +1,17 @@
 # Wallet core
 
-Please create .env file with proper NUXT_UI_PRO_LICENSE env var to enable nuxt ui pro in each subproject
+Please create .env file with proper variables:
 
-Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+```dotenv
+NUXT_PUBLIC_FORMKIT_KEY=string
+NUXT_UI_PRO_LICENSE=string
+PORT=number
+NUXT_PUBLIC_AFFILIATE_BPS=number
+NUXT_PUBLIC_CHECK_ADD=webhook_url
 
-## Deployment
-Making `git push` to `production` triggers app deployment.
-## Setup
+NUXT_PUBLIC_BLOCKCYPHER_API_KEY=key
+NUXT_PUBLIC_BLOCKCYPHER_API_KEY_DOGE=key
+```
 
 Make sure to install the dependencies:
 
