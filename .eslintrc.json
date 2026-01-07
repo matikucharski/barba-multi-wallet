@@ -1,0 +1,12 @@
+{
+    "extends": ["@nuxtjs/eslint-config-typescript"],
+    "rules": {
+        "semi": ["error", "always"],
+//        "indent": ["error", 4],
+        "vue/no-multiple-template-root": "off",
+        "@typescript-eslint/no-unused-vars": ["warn"],
+        "eol-last": "off",
+        "space-before-function-paren": "off",
+        "no-trailing-spaces": "off"
+    }
+}

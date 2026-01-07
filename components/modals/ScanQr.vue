@@ -1,0 +1,68 @@
+<script setup lang="ts">
+import QrScanner from 'qr-scanner';
+import { type ModelRef, onBeforeUnmount } from 'vue';
+
+const isOpen = defineModel('isOpen', { required: true }) as ModelRef<boolean>;
+const emit = defineEmits(['qrScanned']);
+
+const videoRef = ref(null);
+const availableCameras = ref([]);
+const selectedCamera = ref(null);
+let qrScanner = null as null | QrScanner;
+
+watchEffect(async () => {
+  if (videoRef.value) {
+    const cameras = await QrScanner.listCameras(true);
+    availableCameras.value = cameras;
+    const defaultCameraId = cameras?.[0]?.id || 'environment';
+    selectedCamera.value = defaultCameraId;
+    qrScanner = new QrScanner(
+      videoRef.value,
+      (result) => {
+        if (result) {
+          emit('qrScanned', result.data);
+          navigator?.vibrate(200);
+          qrScanner.stop();
+          isOpen.value = false;
+        }
+      },
+      { returnDetailedScanResult: true, highlightCodeOutline: true, highlightScanRegion: true, maxScansPerSecond: 6, preferredCamera: defaultCameraId }
+    );
+    qrScanner.start().then((_res) => {
+      // eslint-disable-next-line no-console
+      console.log('started qr scanner', new Date());
+    });
+  }
+});
+
+function setCamera() {
+  qrScanner.setCamera(selectedCamera.value || 'environment');
+}
+
+onBeforeUnmount(() => {
+  if (qrScanner) {
+    qrScanner.stop();
+    qrScanner.destroy();
+    qrScanner = null;
+  }
+});
+</script>
+
+<template>
+  <UModal v-model="isOpen">
+    <UCard :ui="{ ring: '', divide: 'divide-y divide-gray-100 dark:divide-gray-800' }">
+      <video ref="videoRef" />
+
+      <template #footer>
+        <USelect v-if="availableCameras.length" v-model="selectedCamera" :options="availableCameras" value-attribute="id" @change="setCamera" />
+        <UButton size="xl" class="mt-3" @click="isOpen=false">
+          {{ $t('close') }}
+        </UButton>
+      </template>
+    </UCard>
+  </UModal>
+</template>
+
+<style scoped>
+
+</style>

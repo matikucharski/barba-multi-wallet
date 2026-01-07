@@ -1,0 +1,69 @@
+<template>
+  <NuxtLayout>
+    <NuxtPage />
+    <UNotifications />
+  </NuxtLayout>
+</template>
+<script setup lang="ts">
+import cosmosclient from '@cosmos-client/core';
+import axios from 'axios';
+import { register9Rheader } from '@xchainjs/xchain-util';
+
+register9Rheader(axios);
+register9Rheader(cosmosclient.config.globalAxios);
+
+const config = useRuntimeConfig();
+// add this to make blockcypher api work
+process.env.BLOCKCYPHER_API_KEY = config.public.blockcypherApiKey;
+const appConfig = useAppConfig();
+/*
+useSeoMeta({
+  title: appConfig.title,
+  description: 'Twój klucz, twoje krypto',
+  ogTitle: 'Krypto Wiedza',
+  ogDescription: 'Your key, your crypto',
+  ogImage: '/171923842_padded_logo.png',
+  ogUrl: 'https://kryptowiedza.com',
+  twitterTitle: 'Krypto Wiedza',
+  twitterDescription: 'Twój klucz, twoje krypto',
+  twitterImage: '/171923842_padded_logo.png',
+  twitterCard: 'summary'
+});
+*/
+
+useHead({
+  title: appConfig.title,
+  meta: [
+    { name: 'viewport', content: 'width=device-width, initial-scale=1' }
+  ],
+  htmlAttrs: {
+    lang: 'en'
+  },
+  link: [
+    {
+      rel: 'icon',
+      type: 'image/x-icon',
+      href: '/favicon.ico?=1'
+    },
+    {
+      rel: 'apple-touch-icon',
+      type: 'image/png',
+      href: '/apple-touch-icon.png'
+    },
+    {
+      rel: 'icon',
+      type: 'image/png',
+      sizes: '32x32',
+      href: '/favicon-32x32.png'
+    },
+    {
+      rel: 'icon',
+      type: 'image/png',
+      sizes: '16x16',
+      href: '/favicon-16x16.png'
+    },
+    { rel: 'manifest', href: '/site.webmanifest' }
+  ]
+});
+
+</script>
