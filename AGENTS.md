@@ -1,0 +1,105 @@
+# Agentic Development Guidelines
+
+This document provides instructions for AI agents and developers working on the Barba Wallet repository. It is a Nuxt 3 project using TypeScript, Tailwind CSS, and Pinia.
+
+## 1. Build, Lint, and Test
+
+### Commands
+- **Install Dependencies:** `npm install`
+- **Development Server:** `npm run dev`
+- **Build for Production:** `npm run build`
+- **Deploy (Wrangler):** `npm run buildanddeploy`
+- **Lint Code:** `npm run lint` (Uses ESLint with auto-fix)
+- **Generate Static:** `npm run generate`
+
+### Testing
+- **Status:** There are currently no automated test scripts (e.g., Jest, Vitest) configured in `package.json`.
+- **Action:** If instructed to run tests, verify if a test runner has been added. If adding tests is part of the task, prefer **Vitest** for Nuxt 3 compatibility.
+
+## 2. Code Style & Conventions
+
+### General
+- **Framework:** Nuxt 3 (Vue 3).
+- **Language:** TypeScript (`lang="ts"`).
+- **Style:** 2 spaces indentation, semicolons, single quotes.
+- **Linting:** Strict ESLint rules. `console.log` is disallowed in production code; use `// eslint-disable-next-line no-console` if necessary for debugging but remove before commit.
+
+### Vue Components (`.vue`)
+- **Syntax:** Use `<script setup lang="ts">`.
+- **API:** Use Vue Composition API (`ref`, `computed`, `watch`).
+- **Imports:** Leverage Nuxt auto-imports (e.g., `ref`, `computed`, `useRouter`, `useI18n`) instead of manually importing them from `vue` or `nuxt`.
+- **UI Library:** Use `@nuxt/ui` components (e.g., `<UButton>`, `<UInput>`, `<UContainer>`) and Tailwind CSS utility classes.
+- **Naming:** PascalCase for component filenames and usage (e.g., `<AppHeader />`).
+- **Structure:**
+  ```vue
+  <script setup lang="ts">
+  // Logic
+  </script>
+
+  <template>
+    <!-- Template -->
+  </template>
+
+  <style scoped>
+  /* Scoped styles */
+  </style>
+  ```
+
+### State Management (Pinia)
+- **Definition:** Use `defineStore` with the Options Object syntax (`state`, `actions`, `getters`) as seen in `stores/wallet.ts`.
+- **Usage:**
+  ```typescript
+  const walletStore = useWalletStore();
+  const { someState } = storeToRefs(walletStore); // Preserve reactivity
+  walletStore.someAction();
+  ```
+- **Persistence:** State persistence is configured via `@pinia-plugin-persistedstate/nuxt`.
+
+### TypeScript & Types
+- **Strictness:** `strictNullChecks` is currently `false` in `tsconfig.json`, but aim for type safety where possible.
+- **Imports:** Use aliased imports `~/` for internal files (e.g., `~/types`, `~/util`).
+- **External Libs:** Explicitly import from `@xchainjs/*` and other node modules.
+- **Type Definitions:** Store shared types in `types.d.ts` or specific files under `types/`.
+
+### Error Handling
+- Use `try/catch` blocks for async operations, especially network requests and wallet interactions.
+- Update UI loading states (`isLoading...`) before and after async operations (in `finally` block).
+
+### Internationalization (i18n)
+- Use `useI18n()` composable.
+- Access translations via `$t('key')` in templates.
+- Default locale is `pl` (Polish), fallback `en`.
+
+### Directory Structure
+- `components/`: Vue components.
+- `pages/`: Application routes.
+- `stores/`: Pinia state stores.
+- `util/`: Utility functions (crypto helpers, formatting).
+- `server/`: Server-side logic (Nitro).
+- `public/`: Static assets.
+
+## 3. Configuration & Environment
+
+### Runtime Config
+- Public keys are exposed via `runtimeConfig.public` in `nuxt.config.ts`.
+- Values are often overwritten by environment variables (e.g., `NUXT_PUBLIC_AFFILIATE_BPS`).
+- **Production Build:** Uses `production.env` (`npm run build --dotenv production.env`).
+
+### Dependencies & Libraries
+- **Crypto:** Heavy reliance on `@xchainjs/*` packages for wallet operations (Bitcoin, Ethereum, Thorchain, etc.).
+- **UI:** `@nuxt/ui` implies usage of Tailwind CSS classes and specific component props (e.g., `color="gray"`, `variant="ghost"`).
+- **Icons:** Uses generic icon classes (e.g., `icon="i-heroicons-cog-16-solid"`).
+
+## 4. Workflow for Agents
+1.  **Analyze:** Read related files first. Check `package.json` for dependencies before importing new packages.
+2.  **Lint:** Always run `npm run lint` after modifying files to ensure formatting compliance. This project uses `eslint --fix`, so running it can save manual formatting effort.
+3.  **Convention:** Match existing patterns.
+    - If you see `@ts-ignore`, try to fix the type issue first. Use it only if strictly necessary to match existing style or deal with library inconsistencies.
+    - Prefer `const` over `let`.
+    - Use async/await for Promises.
+4.  **UI Changes:**
+    - When adding UI, use `@nuxt/ui` components to maintain consistency.
+    - Check `app.config.ts` or `tailwind.config.ts` if styling looks off.
+5.  **Refactoring:**
+    - If modifying a Store, ensure you update the `state` type definition if adding new fields.
+    - If modifying `nuxt.config.ts`, restart the dev server to apply changes.
