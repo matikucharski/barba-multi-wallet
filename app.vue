@@ -5,12 +5,11 @@
   </NuxtLayout>
 </template>
 <script setup lang="ts">
-import cosmosclient from '@cosmos-client/core';
 import axios from 'axios';
 import { register9Rheader } from '@xchainjs/xchain-util';
 
+// adds x-client-id header to requests sent to Liquify endpoints by xchainjs libs (they share this axios instance)
 register9Rheader(axios);
-register9Rheader(cosmosclient.config.globalAxios);
 
 const config = useRuntimeConfig();
 // add this to make blockcypher api work
