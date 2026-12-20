@@ -12,8 +12,7 @@ const { isSignedIn, keystore } = storeToRefs(walletStore);
 
 <template>
   <UContainer>
-    <UPage v-if="!isSignedIn && !keystore">
-      <template #left />
+    <UPage v-if="!isSignedIn && !keystore" class="max-w-2xl mx-auto">
       <UPageHeader
         :headline="$t('login')"
         :title="$t('loginTitle')"
@@ -22,10 +21,8 @@ const { isSignedIn, keystore } = storeToRefs(walletStore);
       <UPageBody>
         <KeystoreInput />
       </UPageBody>
-      <template #right />
     </UPage>
-    <UPage v-else-if="!isSignedIn && keystore">
-      <template #left />
+    <UPage v-else-if="!isSignedIn && keystore" class="max-w-2xl mx-auto">
       <UPageHeader
         :headline="$t('rememberedLogin')"
         :title="$t('rememberedLoginTitle')"
@@ -34,7 +31,6 @@ const { isSignedIn, keystore } = storeToRefs(walletStore);
       <UPageBody>
         <LoginForm />
       </UPageBody>
-      <template #right />
     </UPage>
   </UContainer>
 </template>

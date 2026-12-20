@@ -1,25 +1,27 @@
 # Agentic Development Guidelines
 
-This document provides instructions for AI agents and developers working on the Barba Wallet repository. It is a Nuxt 3 project using TypeScript, Tailwind CSS, and Pinia.
+This document provides instructions for AI agents and developers working on the Barba Wallet repository. It is a Nuxt 4 project (legacy root directory structure, no `app/` dir) using TypeScript, Nuxt UI 4, Tailwind CSS 4, and Pinia.
 
 ## 1. Build, Lint, and Test
 
 ### Commands
-- **Install Dependencies:** `npm install`
+- **Node:** `>= 24.15` (required by Nuxt 4.7).
+- **Install Dependencies:** `npm install` (if the native `node-hid` build fails because libusb headers are missing, use `npm install --ignore-scripts && npx nuxt prepare`; it is not needed by the browser app)
 - **Development Server:** `npm run dev` (this runs app on http://localhost:7777/)
 - **Build for Production:** `npm run build`
 - **Deploy (Wrangler):** `npm run buildanddeploy`
-- **Lint Code:** `npm run lint` (Uses ESLint with auto-fix)
+- **Lint Code:** `npm run lint` (Uses ESLint with auto-fix; flat config in `eslint.config.mjs`, generated base from `@nuxt/eslint`)
+- **Type Check:** `npx nuxt typecheck`
 - **Generate Static:** `npm run generate`
 
 ### Testing
 - **Status:** There are currently no automated test scripts (e.g., Jest, Vitest) configured in `package.json`.
-- **Action:** If instructed to run tests, verify if a test runner has been added. If adding tests is part of the task, prefer **Vitest** for Nuxt 3 compatibility.
+- **Action:** If instructed to run tests, verify if a test runner has been added. If adding tests is part of the task, prefer **Vitest** for Nuxt compatibility.
 
 ## 2. Code Style & Conventions
 
 ### General
-- **Framework:** Nuxt 3 (Vue 3).
+- **Framework:** Nuxt 4 (Vue 3).
 - **Language:** TypeScript (`lang="ts"`).
 - **Style:** 2 spaces indentation, semicolons, single quotes.
 - **Linting:** Strict ESLint rules. `console.log` is disallowed in production code; use `// eslint-disable-next-line no-console` if necessary for debugging but remove before commit.
@@ -53,7 +55,7 @@ This document provides instructions for AI agents and developers working on the 
   const { someState } = storeToRefs(walletStore); // Preserve reactivity
   walletStore.someAction();
   ```
-- **Persistence:** State persistence is configured via `@pinia-plugin-persistedstate/nuxt`.
+- **Persistence:** State persistence is configured via `pinia-plugin-persistedstate/nuxt` (`persist: { pick, storage: piniaPluginPersistedstate.localStorage() }`).
 
 ### TypeScript & Types
 - **Strictness:** `strictNullChecks` is currently `false` in `tsconfig.json`, but aim for type safety where possible.
@@ -87,7 +89,7 @@ This document provides instructions for AI agents and developers working on the 
 
 ### Dependencies & Libraries
 - **Crypto:** Heavy reliance on `@xchainjs/*` packages for wallet operations (Bitcoin, Ethereum, Thorchain, etc.).
-- **UI:** `@nuxt/ui` implies usage of Tailwind CSS classes and specific component props (e.g., `color="gray"`, `variant="ghost"`).
+- **UI:** `@nuxt/ui` implies usage of Tailwind CSS classes and specific component props (e.g., `color="neutral"`, `variant="ghost"`). This is Nuxt UI v4: semantic colors (`primary`, `neutral`, `error`, `warning`, `info`, `success`), `UFormField`, `USeparator`, `USwitch`, `v-model:open` on modals/slideovers.
 - **Icons:** Uses generic icon classes (e.g., `icon="i-heroicons-cog-16-solid"`).
 
 ## 4. Workflow for Agents
@@ -99,7 +101,7 @@ This document provides instructions for AI agents and developers working on the 
     - Use async/await for Promises.
 4.  **UI Changes:**
     - When adding UI, use `@nuxt/ui` components to maintain consistency.
-    - Check `app.config.ts` or `tailwind.config.ts` if styling looks off.
+    - Check `app.config.ts` (theme colors) or `assets/css/main.css` (Tailwind 4 / Nuxt UI CSS entry) if styling looks off.
 5.  **Refactoring:**
     - If modifying a Store, ensure you update the `state` type definition if adding new fields.
     - If modifying `nuxt.config.ts`, restart the dev server to apply changes.

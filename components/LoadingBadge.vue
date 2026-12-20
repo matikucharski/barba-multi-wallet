@@ -3,8 +3,8 @@
 </script>
 
 <template>
-  <UBadge color="gray" variant="solid" size="xs">
-    <UIcon name="i-eos-icons-loading" dynamic size="16" />
+  <UBadge color="neutral" variant="solid" size="sm">
+    <UIcon name="i-eos-icons-loading" class="size-4" />
   </UBadge>
 </template>
 

@@ -12,21 +12,25 @@
     "lint": "eslint --fix ."
   },
   "devDependencies": {
-    "@nuxtjs/eslint-config": "^12.0.0",
-    "@nuxtjs/eslint-config-typescript": "^12.1.0",
-    "@nuxtjs/eslint-module": "^4.1.0",
-    "@nuxtjs/i18n": "^8.2.0",
-    "@pinia-plugin-persistedstate/nuxt": "^1.2.0",
-    "@pinia/nuxt": "^0.5.1",
-    "@types/qrcode": "^1.5.5",
-    "eslint": "^8.57.0",
-    "nuxt": "^3.11.2",
-    "vue": "^3.4.27",
-    "vue-router": "^4.3.2",
-    "wrangler": "^3.38.0"
+    "@iconify-json/eos-icons": "^1.2.4",
+    "@iconify-json/heroicons": "^1.2.3",
+    "@iconify-json/lucide": "^1.2.168",
+    "@iconify-json/simple-icons": "^1.2.107",
+    "@nuxt/eslint": "^1.17.0",
+    "@nuxtjs/i18n": "^10.8.0",
+    "@pinia/nuxt": "^1.0.4",
+    "@types/qrcode": "^1.5.6",
+    "eslint": "^10.17.0",
+    "nuxt": "^4.7.1",
+    "pinia-plugin-persistedstate": "^4.7.1",
+    "typescript": "^6.0.3",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6",
+    "vue-tsc": "^3.4.4",
+    "wrangler": "^4.176.0"
   },
   "dependencies": {
-    "@nuxt/ui-pro": "^1.5.0",
+    "@nuxt/ui": "^4.13.3",
     "@xchainjs/xchain-avax": "^2.0.26",
     "@xchainjs/xchain-bitcoin": "^2.4.2",
     "@xchainjs/xchain-bitcoincash": "^2.3.3",
@@ -52,9 +56,15 @@
     "@xchainjs/xchain-utxo-providers": "^2.1.2",
     "@xchainjs/xchain-wallet": "^2.0.39",
     "axios": "1.20.0",
-    "pinia": "^2.1.7",
+    "pinia": "^4.1.1",
     "qr-scanner": "^1.4.2",
-    "qrcode": "^1.5.3",
-    "vite-plugin-node-polyfills": "^0.19.0"
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^4.3.5",
+    "vite-plugin-node-polyfills": "^0.28.0"
+  },
+  "overrides": {
+    "@cosmjs/encoding": {
+      "@scure/base": "2.2.0"
+    }
   }
 }

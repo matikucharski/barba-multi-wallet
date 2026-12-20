@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { decryptFromKeystore } from '@xchainjs/xchain-crypto';
-import type { FormError, FormSubmitEvent } from '#ui/types';
+import type { FormError, FormSubmitEvent } from '@nuxt/ui';
 import { readKeystoreFile } from '~/util/fileUtils';
-const { t } = useI18n();
 
-interface InputFileEvent extends Event {
-  target: HTMLInputElement;
-}
+const { t } = useI18n();
 
 interface KeystoreFormType {
   keystore: string,
@@ -15,7 +12,7 @@ interface KeystoreFormType {
 const toast = useToast();
 const walletStore = useWalletStore();
 
-const keystoreFile = ref(null) as unknown as Ref<File>;
+const keystoreFile = ref<File | null>(null);
 
 const state = reactive({
   keystore: undefined,
@@ -26,14 +23,15 @@ const isLoading = ref(false);
 
 const validate = (state: any): FormError[] => {
   const errors = [];
-  if (!state.keystore) { errors.push({ path: 'keystore', message: t('required') }); }
-  if (!state.password) { errors.push({ path: 'password', message: t('required') }); }
+  if (!state.keystore) { errors.push({ name: 'keystore', message: t('required') }); }
+  if (!state.password) { errors.push({ name: 'password', message: t('required') }); }
   return errors;
 };
 
-function onKeystoreChange(event: InputFileEvent) {
-  keystoreFile.value = event.target?.files?.[0];
-}
+// the form state only tracks the file name, the File itself is kept in keystoreFile
+watch(keystoreFile, (file) => {
+  state.keystore = file?.name;
+});
 
 // const togglePasswordVisibility = (node: any, _e: any) => {
 //   node.props.suffixIcon = node.props.suffixIcon === 'eye' ? 'eyeClosed' : 'eye';
@@ -64,19 +62,19 @@ async function decryptKeystore(event: FormSubmitEvent<KeystoreFormType>) {
         });
         await navigateTo('/swap');
       } catch (err: Error | any) {
-        form.value.setErrors([{ path: 'password', message: t('errors.invalidPassword') }]);
+        form.value.setErrors([{ name: 'password', message: t('errors.invalidPassword') }]);
       } finally {
         isLoading.value = false;
       }
     } catch (err: Error | any) {
-      form.value.setErrors([{ path: 'keystore', message: `${t('errors.keystoreCorrupted')}. Error: ${err?.message}` }]);
-      toast.add({ title: `${t('errors.keystoreCorrupted')}. Error: ${err?.message}`, color: 'red' });
+      form.value.setErrors([{ name: 'keystore', message: `${t('errors.keystoreCorrupted')}. Error: ${err?.message}` }]);
+      toast.add({ title: `${t('errors.keystoreCorrupted')}. Error: ${err?.message}`, color: 'error' });
     } finally {
       isLoading.value = false;
     }
   } else {
-    form.value.setErrors([{ path: 'keystore', message: `${t('errors.wrongKeystoreType')}.` }]);
-    toast.add({ title: `${t('errors.wrongKeystoreType')}.`, color: 'red' });
+    form.value.setErrors([{ name: 'keystore', message: `${t('errors.wrongKeystoreType')}.` }]);
+    toast.add({ title: `${t('errors.wrongKeystoreType')}.`, color: 'error' });
     isLoading.value = false;
   }
   return true;
@@ -86,19 +84,18 @@ async function decryptKeystore(event: FormSubmitEvent<KeystoreFormType>) {
 <template>
   <UForm
     ref="form"
-    v-model="state"
     class="space-y-4"
     :validate="validate"
     :state="state"
     @submit="decryptKeystore"
   >
-    <UFormGroup size="xl" label="Keystore" name="keystore">
-      <UInput v-model="state.keystore" type="file" accept=".txt,.json" @input="onKeystoreChange" />
-    </UFormGroup>
+    <UFormField size="xl" label="Keystore" name="keystore">
+      <UFileUpload v-model="keystoreFile" accept=".txt,.json" layout="list" :label="$t('chooseKeystore')" description=".json / .txt" class="w-full" />
+    </UFormField>
 
-    <UFormGroup size="xl" :label="$t('password')" name="password">
-      <UInput v-model="state.password" type="password" />
-    </UFormGroup>
+    <UFormField size="xl" :label="$t('password')" name="password">
+      <UInput v-model="state.password" type="password" class="w-full" />
+    </UFormField>
 
     <UButton size="xl" type="submit" :loading="isLoading" :disabled="isLoading">
       {{ $t('submit') }}
@@ -106,7 +103,7 @@ async function decryptKeystore(event: FormSubmitEvent<KeystoreFormType>) {
 
     <UButton
       size="md"
-      color="blue"
+      color="secondary"
       type="button"
       variant="link"
       to="/create"

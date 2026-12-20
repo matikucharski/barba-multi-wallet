@@ -4,8 +4,7 @@
 
 <template>
   <UContainer>
-    <UPage>
-      <template #left />
+    <UPage class="max-w-2xl mx-auto">
       <UPageHeader
         :headline="$t('register')"
         :title="$t('registerTitle')"
@@ -14,8 +13,7 @@
       <UPageBody>
         <CreateKeystore />
       </UPageBody>
-      <template #right />
-    </upage>
+    </UPage>
   </UContainer>
 </template>
 

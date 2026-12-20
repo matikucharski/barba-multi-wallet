@@ -4,7 +4,7 @@ export type Balance = {
   asset: AnyAsset;
   amount: BaseAmount;
 };
-export type ParsedBalance = Omit<Balance, 'amount'> & {assetString: string, assetStringShort: string, assetType: AssetType, amount: number, amountRaw: BaseAmount};
+export type ParsedBalance = Omit<Balance, 'amount'> & { assetString: string, assetStringShort: string, assetType: AssetType, amount: number, amountRaw: BaseAmount };
 
 export interface InputEvent extends Event {
   target: HTMLInputElement;
@@ -45,7 +45,7 @@ export type ThorchainTransaction = {
   txHash: string;
   inputAmount: string;
   outputAmount?: string;
-}
+};
 
 export type ThorchainTransactionParsed = {
   txId: string;
@@ -55,7 +55,7 @@ export type ThorchainTransactionParsed = {
   assetIn: AnyAsset;
   assetOut: AnyAsset;
   createdAt: Date;
-}
+};
 
 export type WalletTransactionStatus = 'pending' | 'reverted' | 'success';
 export type WalletTransaction = {
@@ -68,7 +68,7 @@ export type WalletTransaction = {
   amountBaseOut?: string | null;
   estimatedSwapDuration: number;
   createdAt: Date;
-}
+};
 
 export type WalletTransactionParsed = {
   type: 'swap' | 'transfer';
@@ -80,7 +80,7 @@ export type WalletTransactionParsed = {
   assetOut: AnyAsset;
   estimatedSwapDuration: number;
   createdAt: Date;
-}
+};
 
 export type RawTradeAsset = {
   asset: string;
@@ -88,4 +88,4 @@ export type RawTradeAsset = {
   owner: string;
   last_add_height: number;
   last_withdraw_height: number;
-}
+};

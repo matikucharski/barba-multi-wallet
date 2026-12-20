@@ -18,7 +18,8 @@ export const useTransactionsStore = defineStore('transactions', {
     async getTransactions() {
       const swapHistory = await thorchainQuery.getSwapHistory({ addresses: [walletStore.thorAddress] });
       this.$patch({
-        transactionsCount: swapHistory.count,
+        // Midgard returns -1 when the total count is not available
+        transactionsCount: swapHistory.count >= 0 ? swapHistory.count : swapHistory.swaps.length,
         transactions: swapHistory.swaps.slice(0, 6).map((swap: Swap) => { // take 6 last transactions
           return {
             status: swap.status,
@@ -96,6 +97,6 @@ export const useTransactionsStore = defineStore('transactions', {
   },
   persist: {
     key: 'wallet-transactions',
-    storage: persistedState.localStorage
+    storage: piniaPluginPersistedstate.localStorage()
   }
 });

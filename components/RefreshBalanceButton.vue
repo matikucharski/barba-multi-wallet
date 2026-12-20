@@ -6,10 +6,10 @@ const { isLoadingBalances } = storeToRefs(walletStore);
 
 <template>
   <UButton
-    :icon="isLoadingBalances ? '' : 'i-heroicons-arrow-path-16-solid'"
+    icon="i-heroicons-arrow-path-16-solid"
     size="xs"
     :loading="isLoadingBalances"
-    color="gray"
+    color="neutral"
     square
     variant="ghost"
     :title="$t('refresh')"

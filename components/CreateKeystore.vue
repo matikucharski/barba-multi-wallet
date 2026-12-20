@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { encryptToKeyStore, generatePhrase } from '@xchainjs/xchain-crypto';
-import type { FormError, FormSubmitEvent } from '#ui/types';
+import type { FormError, FormSubmitEvent } from '@nuxt/ui';
 import { copyToClipboard, saveBlob } from '~/util/fileUtils';
 
 const { t } = useI18n();
@@ -19,10 +19,10 @@ const state = reactive({
 });
 const validate = (state: any): FormError[] => {
   const errors = [];
-  if (!state.password) { errors.push({ path: 'password', message: t('required') }); }
-  if (!state.repeatPassword) { errors.push({ path: 'repeatPassword', message: t('required') }); }
+  if (!state.password) { errors.push({ name: 'password', message: t('required') }); }
+  if (!state.repeatPassword) { errors.push({ name: 'repeatPassword', message: t('required') }); }
   if (state.password !== state.repeatPassword) {
-    errors.push({ path: 'repeatPassword', message: t('passwordNotMatch') });
+    errors.push({ name: 'repeatPassword', message: t('passwordNotMatch') });
   }
   return errors;
 };
@@ -46,7 +46,7 @@ async function downloadKeystore (event: FormSubmitEvent<FormType>) {
     } catch (err: Error | any) {
       // eslint-disable-next-line no-console
       console.error('encrypt keystore error', err);
-      toast.add({ title: err.message, color: 'red' });
+      toast.add({ title: err.message, color: 'error' });
     } finally {
       isLoading.value = false;
     }
@@ -59,38 +59,37 @@ async function downloadKeystore (event: FormSubmitEvent<FormType>) {
 <template>
   <UForm
     ref="form"
-    v-model="state"
     class="space-y-4"
     :validate="validate"
     :state="state"
     @submit="downloadKeystore"
   >
-    <UFormGroup size="xl" name="seed">
+    <UFormField size="xl" name="seed">
       <template #label>
         {{ $t('seedPhrase') }}
 
         <UButton
           class="m-0 p-0 align-text-bottom"
-          color="gray"
+          color="neutral"
           size="sm"
           icon="i-heroicons-document-duplicate"
           square
           variant="ghost"
           :title="$t('copySeed')"
-          @click="()=> { copyToClipboard(seed); toast.add({ color: 'green', title: 'Copied', timeout: 2000 }); }"
+          @click="() => { copyToClipboard(seed); toast.add({ color: 'success', title: 'Copied', duration: 2000 }); }"
         />
       </template>
       <UCard class="mb-3 mt-1">
         <SeedShow :seed="seed" />
       </UCard>
-    </UFormGroup>
-    <UFormGroup size="xl" :label="$t('password')" name="password">
-      <UInput v-model="state.password" type="password" autocomplete="new-password" />
-    </UFormGroup>
+    </UFormField>
+    <UFormField size="xl" :label="$t('password')" name="password">
+      <UInput v-model="state.password" type="password" class="w-full" autocomplete="new-password" />
+    </UFormField>
 
-    <UFormGroup size="xl" :label="$t('repeatPassword')" name="repeatPassword">
-      <UInput v-model="state.repeatPassword" type="password" autocomplete="new-password" />
-    </UFormGroup>
+    <UFormField size="xl" :label="$t('repeatPassword')" name="repeatPassword">
+      <UInput v-model="state.repeatPassword" type="password" class="w-full" autocomplete="new-password" />
+    </UFormField>
 
     <UButton size="xl" type="submit" :loading="isLoading" :disabled="isLoading || isDownloadKeystoreDisabled">
       {{ $t('downloadKeystore') }}
@@ -101,7 +100,7 @@ async function downloadKeystore (event: FormSubmitEvent<FormType>) {
       class="ml-3"
       :trailing="false"
       size="xl"
-      color="blue"
+      color="secondary"
       type="button"
       to="/"
     >

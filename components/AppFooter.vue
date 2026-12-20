@@ -23,10 +23,16 @@
     </template>
 
     <template #right>
-      <UButton square color="gray" variant="ghost" to="https://x.com/thordefi" target="_blank">
-        <UIcon name="i-simple-icons-x" dynamic />
-      </UButton>
-      <!--      <UButton color="gray" variant="ghost" to="https://x.com/thordefi" target="_blank">-->
+      <UButton
+        square
+        color="neutral"
+        variant="ghost"
+        icon="i-simple-icons-x"
+        to="https://x.com/thordefi"
+        target="_blank"
+        aria-label="X"
+      />
+      <!--      <UButton color="neutral" variant="ghost" to="https://x.com/thordefi" target="_blank">-->
       <!--        <UIcon name="i-simple-icons-telegram" dynamic />-->
       <!--      </UButton>-->
     </template>

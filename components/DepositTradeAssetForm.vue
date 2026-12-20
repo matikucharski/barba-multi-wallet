@@ -66,6 +66,7 @@ async function setMaxAmount() {
     if (isChainAsset(inputAsset.value)) {
       const feesWithRates = await getFeesWithRatesForAsset(inputAsset.value, getAddressForAsset.value(inputAsset.value), `TRADE+:${destinationAddress.value}`);
       const fastestFeeWithOverhead = baseToAsset(feesWithRates.fees.fastest.times(1.5)); // TODO - store it in separate store and refresh in background but value here should be taken from store
+      // eslint-disable-next-line no-console
       console.log('%c MATIdebug: ', 'background: #222; color: #bada55', fastestFeeWithOverhead.amount().toString(), baseToAsset(feesWithRates.fees.fast).amount().toString(), baseToAsset(feesWithRates.fees.average).amount().toString());
       const maxMinusFee = assetAmount(balance.amount, await getDecimalsForAsset(inputAsset.value)).minus(fastestFeeWithOverhead).amount().toNumber();
       inputAmount.value = maxMinusFee < 0 ? 0 : maxMinusFee;
@@ -146,7 +147,7 @@ async function depositAsset(seed: string) {
     txUrl.value = depositResult.url;
     txHash.value = depositResult.hash;
     inputAmount.value = 0;
-    toast.add({ title: t('successSent'), color: 'green' });
+    toast.add({ title: t('successSent'), color: 'success' });
   } catch (err: Error | any) {
     txError.value = err.message;
   } finally {
@@ -158,24 +159,23 @@ async function depositAsset(seed: string) {
 
 <template>
   <UCard>
-    <div class="flex flex-col sm:flex-row">
+    <div class="flex flex-col sm:flex-row gap-2">
       <UInput
         v-model.lazy.number="inputAmount"
         type="text"
         pattern="\d+"
         size="xl"
         min="0"
-        class="pr-0 sm:pr-2 mb-2 sm:mb-0"
+        class="flex-1"
         autocomplete="off"
-        :ui="{ icon: { trailing: { pointer: '' } } }"
         @input="filterNumber"
       >
         <template #trailing>
           <UButton
-            color="gray"
+            color="neutral"
             variant="ghost"
             label="max"
-            :padded="false"
+            size="xs"
             @click="setMaxAmount"
           />
         </template>
@@ -185,30 +185,30 @@ async function depositAsset(seed: string) {
     <!--    <small class="text-red-600">Raz dwa trzy cztery</small>-->
   </UCard>
   <UCard>
-    <UFormGroup :error="addressError" :description="$t('depositAssetAddressDescription')">
+    <UFormField :error="addressError" :description="$t('depositAssetAddressDescription')">
       <UInput
         v-model.lazy="destinationAddress"
         type="text"
         size="xl"
         autocomplete="off"
-        :ui="{ icon: { trailing: { pointer: '' } } }"
+        class="w-full"
         :placeholder="$t('destinationAddress')"
       >
         <template #trailing>
           <UButton
-            color="gray"
+            color="neutral"
             variant="link"
             icon="i-heroicons-qr-code"
-            :padded="false"
+            size="xs"
             @click="isQrCodeModalOpened = true"
           />
         </template>
       </UInput>
-    </UFormGroup>
-    <UFormGroup class="pt-4">
+    </UFormField>
+    <UFormField class="pt-4">
       <UButton
         v-if="!isEstimationFine"
-        color="sky"
+        color="info"
         size="xl"
         :disabled="isEstimateButtonDisabled"
         :loading="isLoading"
@@ -226,7 +226,7 @@ async function depositAsset(seed: string) {
       >
         {{ $t('sendDepositTradeAssetTransactionButtonLabel') }}
       </UButton>
-    </UFormGroup>
+    </UFormField>
   </UCard>
   <UCard v-if="txHash">
     Transaction hash:
@@ -238,7 +238,7 @@ async function depositAsset(seed: string) {
   <UAlert
     v-if="txError"
     icon="i-heroicons-exclamation-triangle"
-    color="red"
+    color="error"
     variant="outline"
     title="Transfer errors"
     :description="txError"

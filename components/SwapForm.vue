@@ -67,7 +67,7 @@ const swapDuration = ref(null as number | null);
 const estimateErrors = ref([]) as Ref<string[]>;
 const estimateWarning = ref('');
 const estimateExpirationDate = ref(null) as Ref<null | Date | string>;
-const pairPrice = ref(null) as Ref<null|AssetAmount>;
+const pairPrice = ref(null) as Ref<null | AssetAmount>;
 const invertPairPrice = ref(false) as Ref<boolean>;
 let estimation = null;
 // *** ESTIMATE DATA END ***
@@ -218,7 +218,7 @@ async function estimateSwap() {
     // swapDuration.value = await thorchainQuery.outboundDelay(estimation.txEstimate.netOutput);
     handleErrorsArray(estimation.txEstimate.errors);
   } catch (err: Error | any) {
-    toast.add({ color: 'red', title: `Error while calculating swap: ${err.message}` });
+    toast.add({ color: 'error', title: `Error while calculating swap: ${err.message}` });
   } finally {
     isCalculatingSwap.value = false;
   }
@@ -270,7 +270,7 @@ async function doSwap(seed: string) {
     txHash.value = swapResult.hash;
     swapStatus.value = 'waiting';
   } catch (err: Error | any) {
-    toast.add({ color: 'red', title: `Error doing swap: ${err.message}` });
+    toast.add({ color: 'error', title: `Error doing swap: ${err.message}` });
     estimateErrors.value.push(err.message);
     // eslint-disable-next-line no-console
     console.log('Error doing swap', err);
@@ -319,26 +319,26 @@ function outputAssets() {
 <template>
   <UCard>
     <ChainSelect v-model:chain="inputChain" :option-chains="chainOptions" @chain-selected="selectFirstAssetFromChain" />
-    <div class="flex flex-col sm:flex-row pb-3">
+    <div class="flex flex-col sm:flex-row gap-2 pb-3">
       <UInput
         v-model.lazy.number="inputAmount"
         type="text"
         pattern="\d+"
         size="xl"
         min="0"
-        class="pr-0 sm:pr-2 mb-2 sm:mb-0"
+        class="flex-1"
         autocomplete="off"
-        :ui="{ icon: { trailing: { pointer: '' } } }"
-        :color="inputAmountError ? 'red' : 'white'"
+        :color="inputAmountError ? 'error' : 'neutral'"
+        :highlight="!!inputAmountError"
         @input="filterNumber"
         @change="inputAmountError = false"
       >
         <template #trailing>
           <UButton
-            color="gray"
+            color="neutral"
             variant="ghost"
             label="max"
-            :padded="false"
+            size="xs"
             @click="setMaxAmount"
           />
         </template>
@@ -346,10 +346,10 @@ function outputAssets() {
       <AssetInputMenu v-model="inputAsset" size="xl" class="flex-1" :option-assets="getAssetsFromBalance(inputChain.chain)" :balances="getParsedAllBalances" />
     </div>
 
-    <UDivider icon="i-heroicons-arrows-up-down-16-solid" />
+    <USeparator icon="i-heroicons-arrows-up-down-16-solid" />
 
-    <div class="flex flex-col sm:flex-row pt-3">
-      <UInput v-model="expectedOutput" disabled :loading="isCalculatingSwap" class="pr-0 sm:pr-2 mb-2 sm:mb-0" size="xl" />
+    <div class="flex flex-col sm:flex-row gap-2 pt-3">
+      <UInput v-model="expectedOutput" disabled :loading="isCalculatingSwap" class="flex-1" size="xl" />
       <AssetInputMenu v-model="outputAsset" size="xl" class="flex-1" :option-assets="outputAssets()" :balances="getParsedAllBalances" />
     </div>
     <div v-if="inputAsset && outputAsset" class="mt-3">
@@ -369,14 +369,14 @@ function outputAssets() {
 
   <UCard>
     <div class="p-0 flex items-center space-x-2">
-      <UFormGroup :label="$t('streamingSwap')" :description="$t('streamingSwapDescription')">
-        <UToggle v-model="isStreamingSwap" size="lg" />
-      </UFormGroup>
+      <UFormField :label="$t('streamingSwap')" :description="$t('streamingSwapDescription')">
+        <USwitch v-model="isStreamingSwap" size="lg" />
+      </UFormField>
     </div>
     <div v-if="isStreamingSwap">
-      <UFormGroup :label="$t('streamingSwapInterval')" :description="$t('streamingSwapIntervalDescription')">
-        <UInput v-model.number="streamingSwapInterval" placeholder="Streaming swap interval" type="number" min="1" />
-      </UFormGroup>
+      <UFormField :label="$t('streamingSwapInterval')" :description="$t('streamingSwapIntervalDescription')">
+        <UInput v-model.number="streamingSwapInterval" placeholder="Streaming swap interval" type="number" min="1" class="w-full" />
+      </UFormField>
     </div>
   </UCard>
   <div class="p-3 flex items-center space-x-2">
@@ -391,7 +391,7 @@ function outputAssets() {
       {{ $t('estimateSwap') }}
     </UButton>
 
-    <UButton v-if="canSwap" size="xl" :loading="isDoingSwap" :disabled="!canDoSwap()" @click="()=>isConfirmPasswordModalOpen = true">
+    <UButton v-if="canSwap" size="xl" :loading="isDoingSwap" :disabled="!canDoSwap()" @click="() => isConfirmPasswordModalOpen = true">
       {{ $t('swap') }}
     </UButton>
   </div>
@@ -411,7 +411,7 @@ function outputAssets() {
         v-for="error in estimateErrors"
         :key="error"
         icon="i-heroicons-exclamation-triangle"
-        color="red"
+        color="error"
         variant="outline"
         title="Swap errors"
         :description="error"

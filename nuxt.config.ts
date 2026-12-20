@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
+
 export default defineNuxtConfig({
   ssr: false,
   app: {
@@ -20,37 +21,57 @@ export default defineNuxtConfig({
       script: [{ innerHTML: 'var exports = {};' }] // it makes possible to use crypto-browserify polyfill
     }
   },
+  css: ['~/assets/css/main.css'],
   nitro: {
     preset: 'static'
   },
+  compatibilityDate: '2026-12-01',
   devtools: { enabled: true },
-  vite: {
-    plugins: [
-      nodePolyfills({
-        globals: {
-          Buffer: true, // can also be 'build', 'dev', or false
-          global: true,
-          process: true
-        },
-        exclude: ['buffer']
-      })
-    ]
+  hooks: {
+    // Node polyfills are needed by the crypto libraries in the browser bundle only.
+    // Applied to the server build they would alias node built-ins (e.g. node:module) to empty mocks and break it.
+    'vite:extendConfig'(config, { isClient }) {
+      if (isClient) {
+        config.plugins.push(nodePolyfills({
+          globals: {
+            Buffer: true, // can also be 'build', 'dev', or false
+            global: true,
+            process: true
+          },
+          exclude: ['buffer']
+        }));
+      }
+    }
   },
-  extends: ['@nuxt/ui-pro'],
   modules: [
-    '@pinia/nuxt',
-    '@pinia-plugin-persistedstate/nuxt',
     '@nuxt/ui',
-    '@nuxtjs/eslint-module',
+    '@pinia/nuxt',
+    'pinia-plugin-persistedstate/nuxt',
+    '@nuxt/eslint',
     '@nuxtjs/i18n'
   ],
   eslint: {
-    lintOnStart: false
+    config: {
+      stylistic: {
+        semi: true,
+        quotes: 'single',
+        indent: 2,
+        commaDangle: 'never',
+        braceStyle: '1tbs',
+        arrowParens: false
+      }
+    }
+  },
+  icon: {
+    // SPA without server: bundle used icons into the client instead of fetching them at runtime
+    clientBundle: {
+      scan: true
+    }
   },
   i18n: {
-    locales: ['en', 'pl'],
+    locales: [{ code: 'en', language: 'en-US' }, { code: 'pl', language: 'pl-PL' }],
     defaultLocale: 'pl',
-    vueI18n: './i18n.config.ts', // if you are using custom path, default
+    vueI18n: 'i18n.config.ts', // resolved from the i18n/ directory
     strategy: 'no_prefix',
     detectBrowserLanguage: {
       useCookie: true,

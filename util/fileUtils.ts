@@ -1,4 +1,5 @@
 import type { Keystore } from '@xchainjs/xchain-crypto';
+
 export function readKeystoreFile(file: File): Promise<Keystore> {
   let fileContent;
   const reader = new FileReader();

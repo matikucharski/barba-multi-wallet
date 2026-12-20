@@ -1,9 +1,11 @@
 <template>
-  <NuxtLayout>
-    <NuxtPage />
-    <UNotifications />
-  </NuxtLayout>
+  <UApp>
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
+  </UApp>
 </template>
+
 <script setup lang="ts">
 import axios from 'axios';
 import { register9Rheader } from '@xchainjs/xchain-util';

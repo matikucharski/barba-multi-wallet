@@ -264,9 +264,9 @@ export const useWalletStore = defineStore('wallet', {
     }
   },
   persist: {
-    paths: ['keystore', 'chainsToShow'],
+    pick: ['keystore', 'chainsToShow'],
     key: 'portfel-storage',
-    storage: persistedState.localStorage
+    storage: piniaPluginPersistedstate.localStorage()
   }
 });
 // 'isSignedIn', 'thorAddress', 'bchAddress', 'btcAddress', 'ltcAddress', 'dogeAddress'

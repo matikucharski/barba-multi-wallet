@@ -10,12 +10,12 @@ defineProps<Props>();
 
 <template>
   <UButton
-    :icon="getLoadingChainBalance(chain) ? '' : 'i-heroicons-arrow-path-16-solid'"
+    icon="i-heroicons-arrow-path-16-solid"
     size="sm"
     :loading="getLoadingChainBalance(chain)"
-    color="gray"
+    color="neutral"
     square
-    variant="solid"
+    variant="subtle"
     :title="$t('refresh')"
     @click="walletStore.fetchChainBalance(chain)"
   />

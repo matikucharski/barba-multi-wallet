@@ -26,45 +26,44 @@ async function shareKeystoreLink() {
       title: 'Export wallet settings',
       url
     }).then(() => {
-      toast.add({ title: t('shareInfo'), color: 'green' });
+      toast.add({ title: t('shareInfo'), color: 'success' });
     }).catch((err: Error) => {
       // eslint-disable-next-line no-console
       console.error(err);
       return copyToClipboard(url);
     }).then(_ =>
-      toast.add({ title: t('copyInfo'), color: 'green' })
+      toast.add({ title: t('copyInfo'), color: 'success' })
     );
   } else {
     await copyToClipboard(url);
-    toast.add({ title: t('copyInfo'), color: 'green' });
+    toast.add({ title: t('copyInfo'), color: 'success' });
   }
 }
 </script>
 
 <template>
-  <UDashboardPage>
-    <NuxtLoadingIndicator />
-    <UDashboardPanel grow>
+  <UDashboardPanel id="settings">
+    <template #header>
       <UDashboardNavbar :title="$t('settings')" />
-      <UDashboardPanelContent class="pb-24">
-        <UDashboardSection :title="$t('shareWallet')" :description="$t('shareWalletDescription')">
-          <template #links>
-            <UButton @click="shareKeystoreLink">
-              {{ $t('shareWallet') }}
-            </UButton>
-          </template>
-        </UDashboardSection>
-        <UDivider class="mb-4" />
-        <UDashboardSection :title="$t('forgetWalletAndLogout')" :description="$t('forgetWalletAndLogoutDescription')">
-          <template #links>
-            <UButton color="amber" :disabled="isLoading" @click="forgetWallet">
-              {{ $t('forgetWalletAndLogout') }}
-            </UButton>
-          </template>
-        </UDashboardSection>
-      </UDashboardPanelContent>
-    </UDashboardPanel>
-  </UDashboardPage>
+    </template>
+    <template #body>
+      <AppSection :title="$t('shareWallet')" :description="$t('shareWalletDescription')">
+        <template #links>
+          <UButton @click="shareKeystoreLink">
+            {{ $t('shareWallet') }}
+          </UButton>
+        </template>
+      </AppSection>
+      <USeparator />
+      <AppSection :title="$t('forgetWalletAndLogout')" :description="$t('forgetWalletAndLogoutDescription')">
+        <template #links>
+          <UButton color="warning" :disabled="isLoading" @click="forgetWallet">
+            {{ $t('forgetWalletAndLogout') }}
+          </UButton>
+        </template>
+      </AppSection>
+    </template>
+  </UDashboardPanel>
 </template>
 
 <style scoped>
