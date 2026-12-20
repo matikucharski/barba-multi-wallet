@@ -15,6 +15,7 @@ import type { Client as ThorClient } from '@xchainjs/xchain-thorchain';
 import type { FeeRates, FeesWithRates, XChainClient } from '@xchainjs/xchain-client';
 import { Wallet } from '@xchainjs/xchain-wallet';
 import { getChainForAsset, isChainUTXOChain } from '~/util/index';
+import { THORNODE_URL } from '~/api/thorchainEndpoints';
 import type { RawTradeAsset } from '~/types';
 
 export const ALL_INTEGRATED_CHAINS = ['THOR', 'BTC', 'BCH', 'LTC', 'DOGE'];
@@ -123,5 +124,5 @@ export async function getTradingAssetsBalance(address: string): Promise<RawTrade
   if (!address || address.length === 0) {
     return [];
   }
-  return (await $fetch(`https://thornode.ninerealms.com/thorchain/trade/account/${address}`)) || [];
+  return (await $fetch(`${THORNODE_URL}/thorchain/trade/account/${address}`)) || [];
 }

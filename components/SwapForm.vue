@@ -13,6 +13,7 @@ import { TxType } from '@xchainjs/xchain-thorchain-query';
 import type { InputEvent, WalletTransaction } from '~/types';
 import { AssetRuneNative } from '~/util/thorClient';
 import { thorchainCheckTx, thorchainQuery } from '~/api/thorchainMidgard';
+import { THORCHAIN_TRACKER_URL } from '~/api/thorchainEndpoints';
 import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
 import { chainFullNameMap, getDecimalsForAsset, isChainAsset, AssetBTC, getChainForAsset } from '~/util';
 import { utxoAssets, assetsForTrading, allAssets } from '~/util/whitelistedAssets';
@@ -94,7 +95,7 @@ watchEffect(async (_onCleanup) => {
 
 watchEffect((_onCleanup) => {
   if (inputAmount.value && inputAsset.value) {
-    if (eqAsset(inputAsset.value, AssetBTC) && inputAmount.value <= 0.0015) { // it is error on ninerealms api endpoint always thrown
+    if (eqAsset(inputAsset.value, AssetBTC) && inputAmount.value <= 0.0015) { // it is error on thornode api endpoint always thrown
       inputAmountError.value = 'Amount too small';
     }
   }
@@ -422,7 +423,7 @@ function outputAssets() {
     <h3>Swap data:</h3>
     <p>
       Transaction url:
-      <UButton :to="`https://track.ninerealms.com/${txHash}`" target="_blank" variant="link">
+      <UButton :to="`${THORCHAIN_TRACKER_URL}/${txHash}`" target="_blank" variant="link">
         {{ txHash }}
       </UButton>
     </p>

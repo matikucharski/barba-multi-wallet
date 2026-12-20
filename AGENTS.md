@@ -6,7 +6,7 @@ This document provides instructions for AI agents and developers working on the 
 
 ### Commands
 - **Install Dependencies:** `npm install`
-- **Development Server:** `npm run dev`
+- **Development Server:** `npm run dev` (this runs app on http://localhost:7777/)
 - **Build for Production:** `npm run build`
 - **Deploy (Wrangler):** `npm run buildanddeploy`
 - **Lint Code:** `npm run lint` (Uses ESLint with auto-fix)
@@ -103,3 +103,6 @@ This document provides instructions for AI agents and developers working on the 
 5.  **Refactoring:**
     - If modifying a Store, ensure you update the `state` type definition if adding new fields.
     - If modifying `nuxt.config.ts`, restart the dev server to apply changes.
+
+If you need latest docs for any package use `context7`.
+If you need to debug running website on local use `chrome-devtools`
