@@ -7,8 +7,6 @@ import type {
 } from '~/types';
 // import { getDecimalsForAssetSync } from '~/util';
 
-const walletStore = useWalletStore();
-
 export const useTransactionsStore = defineStore('transactions', {
   state: () => ({
     transactions: [] as ThorchainTransaction[],
@@ -16,6 +14,7 @@ export const useTransactionsStore = defineStore('transactions', {
   }),
   actions: {
     async getTransactions() {
+      const walletStore = useWalletStore();
       const swapHistory = await thorchainQuery.getSwapHistory({ addresses: [walletStore.thorAddress] });
       this.$patch({
         // Midgard returns -1 when the total count is not available

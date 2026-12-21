@@ -1,5 +1,5 @@
 export default defineAppConfig({
-  title: 'Krypto Wiedza',
+  title: 'Barba Wallet',
   ui: {
     colors: {
       primary: 'green',

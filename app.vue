@@ -21,11 +21,10 @@ const appConfig = useAppConfig();
 useSeoMeta({
   title: appConfig.title,
   description: 'Twój klucz, twoje krypto',
-  ogTitle: 'Krypto Wiedza',
+  ogTitle: 'Barba Wallet',
   ogDescription: 'Your key, your crypto',
   ogImage: '/171923842_padded_logo.png',
-  ogUrl: 'https://kryptowiedza.com',
-  twitterTitle: 'Krypto Wiedza',
+  twitterTitle: 'Barba Wallet',
   twitterDescription: 'Twój klucz, twoje krypto',
   twitterImage: '/171923842_padded_logo.png',
   twitterCard: 'summary'

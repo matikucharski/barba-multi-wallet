@@ -10,13 +10,17 @@ This document provides instructions for AI agents and developers working on the 
 - **Development Server:** `npm run dev` (this runs app on http://localhost:7777/)
 - **Build for Production:** `npm run build`
 - **Deploy (Wrangler):** `npm run buildanddeploy`
+- **Run Tests:** `npm test`
 - **Lint Code:** `npm run lint` (Uses ESLint with auto-fix; flat config in `eslint.config.mjs`, generated base from `@nuxt/eslint`)
 - **Type Check:** `npx nuxt typecheck`
 - **Generate Static:** `npm run generate`
 
 ### Testing
-- **Status:** There are currently no automated test scripts (e.g., Jest, Vitest) configured in `package.json`.
-- **Action:** If instructed to run tests, verify if a test runner has been added. If adding tests is part of the task, prefer **Vitest** for Nuxt compatibility.
+- **Run Tests:** `npm test` (Vitest with the `nuxt` environment from `@nuxt/test-utils`, config in `vitest.config.ts`; `npm run test:watch` for watch mode).
+- **Location:** `tests/**/*.spec.ts` (stores, swap quote, components). Import stores/components explicitly with `~/` aliases.
+- **Network:** Tests never call real endpoints. `tests/helpers/replayNetwork.ts` replays traffic recorded from the app (`tests/fixtures/swap-trade-assets.capture.json`) on the http level with MSW; unrecorded requests fail the test. Use `network.override(urlPart, body, status)` for error and edge cases.
+- **Recording:** `npm run test:record -- <thor address> [FROM,TO,AMOUNT]` re-records the fixture from the running dev server with headless Brave (watch-only, stops at the swap estimate, nothing is signed or broadcast).
+- **Nuxt context:** Do not call composables like `useRuntimeConfig()` or `useXStore()` at module top level in stores; call them inside state/actions so modules can be imported in tests.
 
 ## 2. Code Style & Conventions
 
@@ -94,7 +98,7 @@ This document provides instructions for AI agents and developers working on the 
 
 ## 4. Workflow for Agents
 1.  **Analyze:** Read related files first. Check `package.json` for dependencies before importing new packages.
-2.  **Lint:** Always run `npm run lint` after modifying files to ensure formatting compliance. This project uses `eslint --fix`, so running it can save manual formatting effort.
+2.  **Lint & Test:** Always run `npm run lint` and `npm test` after modifying files to ensure formatting compliance. This project uses `eslint --fix`, so running it can save manual formatting effort.
 3.  **Convention:** Match existing patterns.
     - If you see `@ts-ignore`, try to fix the type issue first. Use it only if strictly necessary to match existing style or deal with library inconsistencies.
     - Prefer `const` over `let`.
