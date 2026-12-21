@@ -19,7 +19,7 @@
 <template>
   <UFooter>
     <template #left>
-      kryptowiedza.com © {{ new Date().getFullYear() }}
+      Barba Wallet © {{ new Date().getFullYear() }}
     </template>
 
     <template #right>

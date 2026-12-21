@@ -13,7 +13,7 @@ const isLoading = ref(false);
 
 function forgetWallet() {
   isLoading.value = true;
-  walletStore.logout();
+  walletStore.forgetWallet();
   navigateTo('/');
 }
 

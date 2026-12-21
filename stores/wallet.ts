@@ -12,7 +12,10 @@ import { getClientForChain, getTradingAssetsBalance } from '~/util/walletUtils';
 import type { Balance, Keystore, ParsedBalance } from '~/types';
 import { isChainAsset } from '~/util';
 
-const config = useRuntimeConfig();
+// affiliate fee (in basis points) used until the discount for the wallet address is known
+function getDefaultAffiliateFee() {
+  return useRuntimeConfig().public.affiliateBps || 50;
+}
 
 // eslint-disable-next-line no-console
 console.log('init wallet store');
@@ -22,7 +25,7 @@ export const useWalletStore = defineStore('wallet', {
   state: () => ({
     isSignedIn: false,
     keystore: null as null | Keystore,
-    affFee: config.public.affiliateBps || 50,
+    affFee: getDefaultAffiliateFee(),
     thorAddress: null as string,
     bchAddress: null as string,
     btcAddress: null as string,
@@ -110,7 +113,7 @@ export const useWalletStore = defineStore('wallet', {
     async getAffiliateFeeDiscount() {
       if (this.thorAddress) {
         try {
-          const affFeeBps = await $fetch(config.public.checkAdd, {
+          const affFeeBps = await $fetch(useRuntimeConfig().public.checkAdd, {
             query: {
               address: this.thorAddress
             }
@@ -128,7 +131,7 @@ export const useWalletStore = defineStore('wallet', {
       this.$patch({
         isSignedIn: false,
         keystore,
-        affFee: config.public.affiliateBps || 50,
+        affFee: getDefaultAffiliateFee(),
         thorAddress: null,
         bchAddress: null,
         btcAddress: null,
@@ -153,7 +156,7 @@ export const useWalletStore = defineStore('wallet', {
     logoutAndPersistKeystore() {
       this.$patch({
         isSignedIn: false,
-        affFee: config.public.affiliateBps || 50,
+        affFee: getDefaultAffiliateFee(),
         thorAddress: null,
         bchAddress: null,
         btcAddress: null,
@@ -176,10 +179,10 @@ export const useWalletStore = defineStore('wallet', {
       });
     },
     forgetWallet() {
-      this.$patch({
-        isSignedIn: false,
-        keystore: null
-      });
+      // drops the keystore together with addresses and balances
+      this.logout();
+      // swap history belongs to the forgotten wallet and is persisted in localStorage, so it has to be purged too
+      useTransactionsStore().$reset();
     }
   },
   getters: {

@@ -5,15 +5,15 @@ export default defineNuxtConfig({
   ssr: false,
   app: {
     head: {
-      title: 'Krypto Wiedza',
+      title: 'Barba Wallet',
       meta: [
-        { property: 'og:title', content: 'Krypto Wiedza' },
+        { property: 'og:title', content: 'Barba Wallet' },
         { name: 'description', content: 'Twój klucz, twoje krypto' },
         { property: 'og:description', content: 'Twój klucz, twoje krypto' },
         { property: 'og:image', content: '/171923842_padded_logo.png' },
-        { property: 'og:url', content: 'https://kryptowiedza.com' },
         { property: 'og:type', content: 'website' },
-        { name: 'twitter:title', content: 'Krypto Wiedza' },
+        { property: 'og:site_name', content: 'Barba Wallet' },
+        { name: 'twitter:title', content: 'Barba Wallet' },
         { name: 'twitter:description', content: 'Twój klucz, twoje krypto' },
         { name: 'twitter:image', content: '/171923842_padded_logo.png' },
         { name: 'twitter:card', content: 'summary' }
@@ -30,8 +30,9 @@ export default defineNuxtConfig({
   hooks: {
     // Node polyfills are needed by the crypto libraries in the browser bundle only.
     // Applied to the server build they would alias node built-ins (e.g. node:module) to empty mocks and break it.
+    // Tests (Vitest) run in Node where the real built-ins are available, so they are skipped there as well.
     'vite:extendConfig'(config, { isClient }) {
-      if (isClient) {
+      if (isClient && !process.env.VITEST) {
         config.plugins.push(nodePolyfills({
           globals: {
             Buffer: true, // can also be 'build', 'dev', or false

@@ -1,4 +1,4 @@
-# Wallet core
+# Barba Wallet
 
 Please create .env file with proper variables:
 
@@ -70,3 +70,26 @@ yarn preview
 # bun
 bun run preview
 ```
+
+## Tests
+
+Unit tests run with Vitest inside a Nuxt runtime (`@nuxt/test-utils`):
+
+```bash
+npm test
+```
+
+Tests do not touch the network. They replay THORChain traffic recorded from the real app
+(`tests/fixtures/swap-trade-assets.capture.json`) through `tests/helpers/replayNetwork.ts`;
+a request which is missing in the recording fails the test.
+
+To record the traffic again (requests, responses and timing of balances, pools, swap quote for
+trade assets and swap history), start the dev server and run the recorder. It drives a headless
+Brave with a temporary profile through the DevTools protocol, opens the wallet watch-only for the given
+public address and stops at the swap estimate, so nothing is signed or broadcast:
+
+```bash
+npm run test:record -- <thor address with trade asset balances> BTC.BTC,LTC.LTC,0.01
+```
+
+Use `BROWSER_BIN` to record with another Chromium based browser.

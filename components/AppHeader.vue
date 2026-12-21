@@ -12,7 +12,7 @@ function logout() {
 </script>
 
 <template>
-  <UHeader title="Synth Swaps" :to="isSignedIn ? '/swap' : '/'" :toggle="false">
+  <UHeader title="Barba Wallet" :to="isSignedIn ? '/swap' : '/'" :toggle="false">
     <template #title>
       <LogoImages />
     </template>
