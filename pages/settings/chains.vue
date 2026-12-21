@@ -64,7 +64,7 @@ async function connectNewChains(seed: string) {
     });
     await walletStore.fetchSupportedAddresses(seed);
     isConfirmPasswordModalOpen.value = false;
-    toast.add({ title: t('successSaveChains'), color: 'green' });
+    toast.add({ title: t('successSaveChains'), color: 'success' });
   } finally {
     isLoading.value = false;
   }
@@ -72,38 +72,36 @@ async function connectNewChains(seed: string) {
 </script>
 
 <template>
-  <UDashboardPage>
-    <NuxtLoadingIndicator />
-    <UDashboardPanel grow>
+  <UDashboardPanel id="settings-chains">
+    <template #header>
       <UDashboardNavbar :title="$t('chainsSettings')" />
-      <UDashboardPanelContent>
-        <UDashboardSection
-          :title="$t('selectChains')"
-          :description="$t('chainsSettingsDescription')"
-          orientation="horizontal"
-          class="px-4 py-6"
-        >
-          <UCard :ui="{ body: { base: 'divide-y divide-gray-200 dark:divide-gray-800 gap-4 flex flex-col' } }">
-            <UFormGroup
-              v-for="chain in chains"
-              :key="chain.name"
-              :name="chain.name"
-              :label="chain.label"
-              :description="chain.description"
-              class="flex items-center justify-between pt-4 first:pt-0 gap-2"
-              :ui="{ container: 'flex' }"
-            >
-              <UToggle v-model="chainsVisibility[chain.name]" @update:model-value="(val: boolean) => onChange(chain.name, val)" />
-            </UFormGroup>
-            <div class="pt-4">
-              <UButton color="primary" variant="solid" :label="$t('saveAndReconnect')" @click="isConfirmPasswordModalOpen = true" />
-            </div>
-          </UCard>
-        </UDashboardSection>
-      </UDashboardPanelContent>
-    </UDashboardPanel>
-  </UDashboardPage>
-  <ConfirmKeystorePassword v-model:is-open="isConfirmPasswordModalOpen" v-model:is-loading="isLoading" @confirm="connectNewChains" />
+    </template>
+    <template #body>
+      <AppSection
+        :title="$t('selectChains')"
+        :description="$t('chainsSettingsDescription')"
+        orientation="horizontal"
+      >
+        <UCard :ui="{ body: 'divide-y divide-default gap-4 flex flex-col' }">
+          <UFormField
+            v-for="chain in chains"
+            :key="chain.name"
+            :name="chain.name"
+            :label="chain.label"
+            :description="chain.description"
+            class="flex items-center justify-between pt-4 first:pt-0 gap-2"
+            :ui="{ container: 'flex mt-0' }"
+          >
+            <USwitch :model-value="chainsVisibility[chain.name]" @update:model-value="(val: boolean) => onChange(chain.name, val)" />
+          </UFormField>
+          <div class="pt-4">
+            <UButton color="primary" variant="solid" :label="$t('saveAndReconnect')" @click="isConfirmPasswordModalOpen = true" />
+          </div>
+        </UCard>
+      </AppSection>
+      <ConfirmKeystorePassword v-model:is-open="isConfirmPasswordModalOpen" v-model:is-loading="isLoading" @confirm="connectNewChains" />
+    </template>
+  </UDashboardPanel>
 </template>
 
 <style scoped>

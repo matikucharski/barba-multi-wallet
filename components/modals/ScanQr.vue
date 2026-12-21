@@ -49,17 +49,23 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <UModal v-model="isOpen">
-    <UCard :ui="{ ring: '', divide: 'divide-y divide-gray-100 dark:divide-gray-800' }">
+  <UModal v-model:open="isOpen" title="Scan QR code">
+    <template #body>
       <video ref="videoRef" />
-
-      <template #footer>
-        <USelect v-if="availableCameras.length" v-model="selectedCamera" :options="availableCameras" value-attribute="id" @change="setCamera" />
-        <UButton size="xl" class="mt-3" @click="isOpen=false">
-          {{ $t('close') }}
-        </UButton>
-      </template>
-    </UCard>
+    </template>
+    <template #footer>
+      <USelect
+        v-if="availableCameras.length"
+        v-model="selectedCamera"
+        :items="availableCameras"
+        value-key="id"
+        class="flex-1 min-w-0"
+        @update:model-value="setCamera"
+      />
+      <UButton size="xl" @click="isOpen=false">
+        {{ $t('close') }}
+      </UButton>
+    </template>
   </UModal>
 </template>
 

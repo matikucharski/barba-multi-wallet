@@ -132,7 +132,7 @@ async function withdrawAsset(seed: string) {
     txUrl.value = withdrawResult.url;
     txHash.value = withdrawResult.hash;
     inputAmount.value = 0;
-    toast.add({ title: t('successSent'), color: 'green' });
+    toast.add({ title: t('successSent'), color: 'success' });
   } catch (err: Error | any) {
     txError.value = err.message;
   } finally {
@@ -144,24 +144,23 @@ async function withdrawAsset(seed: string) {
 
 <template>
   <UCard>
-    <div class="flex flex-col sm:flex-row">
+    <div class="flex flex-col sm:flex-row gap-2">
       <UInput
         v-model.lazy.number="inputAmount"
         type="text"
         pattern="\d+"
         size="xl"
         min="0"
-        class="pr-0 sm:pr-2 mb-2 sm:mb-0"
+        class="flex-1"
         autocomplete="off"
-        :ui="{ icon: { trailing: { pointer: '' } } }"
         @input="filterNumber"
       >
         <template #trailing>
           <UButton
-            color="gray"
+            color="neutral"
             variant="ghost"
             label="max"
-            :padded="false"
+            size="xs"
             @click="setMaxAmount"
           />
         </template>
@@ -171,34 +170,34 @@ async function withdrawAsset(seed: string) {
     <!--    <small class="text-red-600">Raz dwa trzy cztery</small>-->
   </UCard>
   <UCard>
-    <UFormGroup :error="addressError" description="address">
+    <UFormField :error="addressError" description="address">
       <UInput
         v-model.lazy="destinationAddress"
         type="text"
         size="xl"
         autocomplete="off"
-        :ui="{ icon: { trailing: { pointer: '' } } }"
+        class="w-full"
         :placeholder="$t('destinationAddress')"
       >
         <template #trailing>
           <UButton
-            color="gray"
+            color="neutral"
             variant="link"
             icon="i-heroicons-qr-code"
-            :padded="false"
+            size="xs"
             @click="isQrCodeModalOpened = true"
           />
         </template>
       </UInput>
-    </UFormGroup>
-    <UFormGroup class="pt-4">
-      <UButton v-if="!isEstimationFine" color="sky" size="xl" :disabled="isEstimateButtonDisabled" @click="estimateWithdrawAsset()">
+    </UFormField>
+    <UFormField class="pt-4">
+      <UButton v-if="!isEstimationFine" color="info" size="xl" :disabled="isEstimateButtonDisabled" @click="estimateWithdrawAsset()">
         {{ $t('estimateWithdrawTradeAssetButtonLabel') }}
       </UButton>
       <UButton v-else color="primary" size="xl" :disabled="isWithdrawButtonDisabled" @click="isConfirmPasswordModalOpen = true">
         {{ $t('sendWithdrawTradeAssetTransactionButtonLabel') }}
       </UButton>
-    </UFormGroup>
+    </UFormField>
   </UCard>
   <UCard v-if="txHash">
     Transaction hash:
@@ -210,7 +209,7 @@ async function withdrawAsset(seed: string) {
   <UAlert
     v-if="txError"
     icon="i-heroicons-exclamation-triangle"
-    color="red"
+    color="error"
     variant="outline"
     title="Transfer errors"
     :description="txError"

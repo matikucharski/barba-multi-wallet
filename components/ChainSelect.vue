@@ -15,20 +15,19 @@ const selectedChain = defineModel('chain', { required: true }) as ModelRef<Detai
 <template>
   <USelectMenu
     :model-value="selectedChain"
-    :options="props.optionChains"
+    :items="props.optionChains"
     selected-icon="i-heroicons-check-circle-solid"
-    option-attribute="ticker"
+    label-key="chainFullName"
     :placeholder="$t('selectAsset')"
-    searchable
-    :search-attributes="['chainFullName', 'chain']"
-    :ui-menu="{option: {size: 'text-small'}}"
-    @update:model-value="(val)=>{selectedChain = val; emit('chainSelected', val.chain);}"
+    :filter-fields="['chainFullName', 'chain']"
+    class="w-full mb-2"
+    @update:model-value="(val: DetailedChain) => { selectedChain = val; emit('chainSelected', val.chain); }"
   >
-    <template v-if="selectedChain" #label>
-      <UAvatar v-if="selectedChain" :src="coinLogoMap[selectedChain.chain]" :alt="selectedChain?.chain" size="xs" class="mx-0" />
+    <template v-if="selectedChain" #default>
+      <UAvatar :src="coinLogoMap[selectedChain.chain]" :alt="selectedChain?.chain" size="xs" class="mx-0" />
       <span class="truncate">{{ selectedChain.chainFullName }} {{ (selectedChain.chain) }}</span>
     </template>
-    <template #option="{ option: chain } : { option: DetailedChain }">
+    <template #item="{ item: chain }">
       <UAvatar :src="coinLogoMap[chain.chain]" :alt="chain.chain" size="xs" class="mx-0" />
       <span class="truncate">{{ chain.chainFullName }} {{ (chain.chain) }}</span>
     </template>

@@ -7,18 +7,16 @@ definePageMeta({
 </script>
 
 <template>
-  <UDashboardPage>
-    <UDashboardPanel grow>
+  <UDashboardPanel id="send">
+    <template #header>
       <UDashboardNavbar :title="$t('send')" />
-      <UContainer class="overflow-auto">
-        <UPage>
-          <UPageBody>
-            <SendForm />
-          </UPageBody>
-        </UPage>
-      </UContainer>
-    </UDashboardPanel>
-  </UDashboardPage>
+    </template>
+    <template #body>
+      <div class="w-full max-w-2xl mx-auto flex flex-col gap-4">
+        <SendForm />
+      </div>
+    </template>
+  </UDashboardPanel>
 </template>
 
 <style scoped>

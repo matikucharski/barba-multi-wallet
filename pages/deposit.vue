@@ -6,18 +6,16 @@ definePageMeta({
 </script>
 
 <template>
-  <UDashboardPage>
-    <UDashboardPanel grow>
+  <UDashboardPanel id="deposit">
+    <template #header>
       <UDashboardNavbar :title="$t('depositTradeToken')" />
-      <UContainer class="overflow-auto">
-        <UPage>
-          <UPageBody>
-            <DepositTradeAssetForm />
-          </UPageBody>
-        </UPage>
-      </UContainer>
-    </UDashboardPanel>
-  </UDashboardPage>
+    </template>
+    <template #body>
+      <div class="w-full max-w-2xl mx-auto flex flex-col gap-4">
+        <DepositTradeAssetForm />
+      </div>
+    </template>
+  </UDashboardPanel>
 </template>
 
 <style scoped>

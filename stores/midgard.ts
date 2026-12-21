@@ -33,6 +33,6 @@ export const useMidgardStore = defineStore('midgard', {
   },
   persist: {
     key: 'midgard-storage',
-    storage: persistedState.localStorage
+    storage: piniaPluginPersistedstate.localStorage()
   }
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { locale } = useI18n();
+const { locale, setLocale } = useI18n();
 const languageOptions = [
   {
     id: 'pl',
@@ -16,7 +16,14 @@ const languageOptions = [
 </script>
 
 <template>
-  <USelectMenu v-model="locale" value-attribute="id" :options="languageOptions" />
+  <USelectMenu
+    :model-value="locale"
+    value-key="id"
+    :items="languageOptions"
+    :search-input="false"
+    class="w-20"
+    @update:model-value="(code: string) => setLocale(code as 'en' | 'pl')"
+  />
 </template>
 
 <style scoped>

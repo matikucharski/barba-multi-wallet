@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { type AnyAsset, assetAmount, assetToBase, baseToAsset, eqAsset } from '@xchainjs/xchain-util';
 import type { Ref } from 'vue';
-import { FeeOption } from '@xchainjs/xchain-client';
+import type { FeeOption } from '@xchainjs/xchain-client';
 import type { InputEvent, ParsedBalance } from '~/types';
 import { chainFullNameMap, getChainAssetForAsset, isAssetUTXOChain, isChainAsset } from '~/util';
 import {
@@ -101,7 +101,7 @@ async function transferAsset(seed: string) {
     destinationAddress.value = '';
     memo.value = '';
     inputAmount.value = 0;
-    toast.add({ title: t('successSent'), color: 'green' });
+    toast.add({ title: t('successSent'), color: 'success' });
   } catch (err: Error | any) {
     transferError.value = err.message;
   } finally {
@@ -155,24 +155,23 @@ watchEffect(async () => {
 <template>
   <UCard>
     <ChainSelect v-model:chain="inputChain" :option-chains="chainOptions" />
-    <div class="flex flex-col sm:flex-row">
+    <div class="flex flex-col sm:flex-row gap-2">
       <UInput
         v-model.lazy.number="inputAmount"
         type="text"
         pattern="\d+"
         size="xl"
         min="0"
-        class="pr-0 sm:pr-2 mb-2 sm:mb-0"
+        class="flex-1"
         autocomplete="off"
-        :ui="{ icon: { trailing: { pointer: '' } } }"
         @input="filterNumber"
       >
         <template #trailing>
           <UButton
-            color="gray"
+            color="neutral"
             variant="ghost"
             label="max"
-            :padded="false"
+            size="xs"
             @click="setMaxAmount"
           />
         </template>
@@ -182,36 +181,37 @@ watchEffect(async () => {
   <!--    <small class="text-red-600">Raz dwa trzy cztery</small>-->
   </UCard>
   <UCard>
-    <UFormGroup :error="addressError" description="address">
+    <UFormField :error="addressError" description="address">
       <UInput
         v-model.lazy="destinationAddress"
         type="text"
         size="xl"
         autocomplete="off"
-        :ui="{ icon: { trailing: { pointer: '' } } }"
+        class="w-full"
         :placeholder="$t('destinationAddress')"
       >
         <template #trailing>
           <UButton
-            color="gray"
+            color="neutral"
             variant="link"
             icon="i-heroicons-qr-code"
-            :padded="false"
+            size="xs"
             @click="isQrCodeModalOpened = true"
           />
         </template>
       </UInput>
-    </UFormGroup>
-    <UFormGroup class="pt-1">
+    </UFormField>
+    <UFormField class="pt-1">
       <UTextarea
         v-model.trim.lazy="memo"
         size="xl"
+        class="w-full"
         :placeholder="$t('memo')"
       />
-    </UFormGroup>
-    <UFormGroup class="pt-1" description="Transaction speed">
-      <URadioGroup v-model="transactionSpeed" :options="transactionSpeedOptions" />
-    </UFormGroup>
+    </UFormField>
+    <UFormField class="pt-1" description="Transaction speed">
+      <URadioGroup v-model="transactionSpeed" :items="transactionSpeedOptions" />
+    </UFormField>
   </UCard>
   <UCard>
     <div>
@@ -234,7 +234,7 @@ watchEffect(async () => {
   <UAlert
     v-if="transferError"
     icon="i-heroicons-exclamation-triangle"
-    color="red"
+    color="error"
     variant="outline"
     title="Transfer errors"
     :description="transferError"

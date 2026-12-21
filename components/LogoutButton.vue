@@ -9,7 +9,7 @@ function logout() {
 </script>
 
 <template>
-  <UButton v-if="isSignedIn" :label="$t('logout')" color="amber" variant="ghost" @click="logout" />
+  <UButton v-if="isSignedIn" :label="$t('logout')" color="warning" variant="ghost" @click="logout" />
 </template>
 
 <style scoped>

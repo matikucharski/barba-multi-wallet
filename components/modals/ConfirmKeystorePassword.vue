@@ -32,24 +32,17 @@ async function decryptKeystore() {
 </script>
 
 <template>
-  <UModal v-model="isOpen">
-    <UCard :ui="{ ring: '', divide: 'divide-y divide-gray-100 dark:divide-gray-800' }">
-      <template #header>
-        <h2 class="text-lg">
-          Please provide password
-        </h2>
-      </template>
-
-      <UFormGroup size="xl" :label="$t('password')" name="password" :error="error">
-        <UInput v-model="password" type="password" />
-      </UFormGroup>
-
-      <template #footer>
-        <UButton size="xl" :loading="isLoading" :disabled="isLoading" @click="decryptKeystore">
-          {{ $t('submit') }}
-        </UButton>
-      </template>
-    </UCard>
+  <UModal v-model:open="isOpen" title="Please provide password">
+    <template #body>
+      <UFormField size="xl" :label="$t('password')" name="password" :error="error">
+        <UInput v-model="password" type="password" class="w-full" autofocus @keyup.enter="decryptKeystore" />
+      </UFormField>
+    </template>
+    <template #footer>
+      <UButton size="xl" :loading="isLoading" :disabled="isLoading" @click="decryptKeystore">
+        {{ $t('submit') }}
+      </UButton>
+    </template>
   </UModal>
 </template>
 

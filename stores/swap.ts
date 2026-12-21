@@ -7,7 +7,7 @@ export const useSwapStore = defineStore('swap', {
     isSwapInProgress: false,
     expectedAmount: 0,
     txId: '',
-    outputAsset: null,
+    outputAsset: null as AnyAsset,
     inputAmount: 0
   })
 });

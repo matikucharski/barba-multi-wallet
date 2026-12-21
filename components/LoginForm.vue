@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormError, FormSubmitEvent, Form } from '#ui/types';
+import type { FormError, FormSubmitEvent } from '@nuxt/ui';
 import { decryptFromKeystore } from '@xchainjs/xchain-crypto';
 
 // const toast = useToast();
@@ -14,11 +14,11 @@ const isLoading = ref(false);
 const state = reactive({
   password: undefined
 });
-const form = ref<Form<KeystoreFormType>>();
+const form = ref();
 
 const validate = (state: any): FormError[] => {
   const errors = [];
-  if (!state.password) { errors.push({ path: 'password', message: t('required') }); }
+  if (!state.password) { errors.push({ name: 'password', message: t('required') }); }
   return errors;
 };
 
@@ -42,7 +42,7 @@ async function login(event: FormSubmitEvent<KeystoreFormType>) {
     });
     await navigateTo('/swap');
   } catch (err: Error | any) {
-    form.value.setErrors([{ path: 'password', message: t('errors.invalidPassword') }]);
+    form.value.setErrors([{ name: 'password', message: t('errors.invalidPassword') }]);
   } finally {
     isLoading.value = false;
   }
@@ -56,15 +56,14 @@ function forgetWallet() {
 <template>
   <UForm
     ref="form"
-    v-model="state"
     class="space-y-4"
     :validate="validate"
     :state="state"
     @submit="login"
   >
-    <UFormGroup size="xl" :label="$t('password')" name="password">
-      <UInput v-model="state.password" type="password" />
-    </UFormGroup>
+    <UFormField size="xl" :label="$t('password')" name="password">
+      <UInput v-model="state.password" type="password" class="w-full" />
+    </UFormField>
 
     <div class="flex items-center space-x-2">
       <UButton size="xl" type="submit" :loading="isLoading" :disabled="isLoading">
@@ -73,7 +72,7 @@ function forgetWallet() {
 
       <UButton
         size="xl"
-        color="amber"
+        color="warning"
         type="button"
         :loading="isLoading"
         :disabled="isLoading"

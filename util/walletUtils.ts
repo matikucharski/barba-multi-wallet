@@ -10,7 +10,7 @@ import type {
   BaseAmount,
   Chain
 } from '@xchainjs/xchain-util';
-import { Client as UTXOClient } from '@xchainjs/xchain-utxo';
+import type { Client as UTXOClient } from '@xchainjs/xchain-utxo';
 import type { Client as ThorClient } from '@xchainjs/xchain-thorchain';
 import type { FeeRates, FeesWithRates, XChainClient } from '@xchainjs/xchain-client';
 import { Wallet } from '@xchainjs/xchain-wallet';
@@ -20,7 +20,7 @@ import type { RawTradeAsset } from '~/types';
 
 export const ALL_INTEGRATED_CHAINS = ['THOR', 'BTC', 'BCH', 'LTC', 'DOGE'];
 
-export async function getClientForChain(chain: Chain): Promise<ThorClient|UTXOClient> {
+export async function getClientForChain(chain: Chain): Promise<ThorClient | UTXOClient> {
   if (chain === THORChain) {
     const { thorClient } = await import('./thorClient');
     return thorClient;

@@ -19,15 +19,14 @@ function saveAddress() {
 </script>
 
 <template>
-  <UFormGroup :label="$t('destinationAddress')" :error="error">
+  <UFormField :label="$t('destinationAddress')" :error="error">
     <UInput
       v-model.lazy="address"
       type="text"
       size="xl"
       autocomplete="off"
       :disabled="!editMode"
-      :ui="{ icon: { trailing: { pointer: '' } } }"
-      class="pr-2"
+      class="w-full"
       @keydown.enter="saveAddress"
     >
       <template #trailing>
@@ -52,7 +51,7 @@ function saveAddress() {
         />
       </template>
     </UInput>
-  </UFormGroup>
+  </UFormField>
 </template>
 
 <style scoped>

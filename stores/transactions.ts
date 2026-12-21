@@ -97,6 +97,6 @@ export const useTransactionsStore = defineStore('transactions', {
   },
   persist: {
     key: 'wallet-transactions',
-    storage: persistedState.localStorage
+    storage: piniaPluginPersistedstate.localStorage()
   }
 });

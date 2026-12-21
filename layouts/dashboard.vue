@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { NavigationMenuItem } from '@nuxt/ui';
+
 const walletStore = useWalletStore();
 const transactionsStore = useTransactionsStore();
 const { isSignedIn } = storeToRefs(walletStore);
@@ -9,26 +11,22 @@ const isWalletOpen = ref(false);
 const isTransactionSidebarOpen = ref(false);
 
 defineShortcuts({
-  W: {
-    handler: () => {
-      isWalletOpen.value = !isWalletOpen.value;
-    }
+  w: () => {
+    isWalletOpen.value = !isWalletOpen.value;
   },
-  T: {
-    handler: () => {
-      isTransactionSidebarOpen.value = !isTransactionSidebarOpen.value;
-    }
+  t: () => {
+    isTransactionSidebarOpen.value = !isTransactionSidebarOpen.value;
   }
 });
 
-const links = computed(() => [{
+const links = computed<NavigationMenuItem[]>(() => [{
   label: t('wallet'),
   icon: 'i-heroicons-wallet-solid',
   tooltip: {
     text: t('wallet'),
-    shortcuts: ['w']
+    kbds: ['w']
   },
-  click: () => { isWalletOpen.value = !isWalletOpen.value; }
+  onSelect: () => { isWalletOpen.value = !isWalletOpen.value; }
 }, {
   label: t('swap'),
   icon: 'i-heroicons-arrows-right-left-16-solid',
@@ -40,16 +38,15 @@ const links = computed(() => [{
 }, {
   label: t('transactions'),
   icon: 'i-heroicons-inbox',
+  slot: 'transactions',
   tooltip: {
     text: t('transactions'),
-    shortcuts: ['t']
+    kbds: ['t']
   },
-  badge: numberOfTransactions.value.toString(),
-  click: () => { isTransactionSidebarOpen.value = !isTransactionSidebarOpen.value; }
+  onSelect: () => { isTransactionSidebarOpen.value = !isTransactionSidebarOpen.value; }
 }, {
   label: t('settings'),
   icon: 'i-heroicons-cog-8-tooth',
-  collapsible: true,
   defaultOpen: route.path.startsWith('/settings'),
   children: [
     {
@@ -65,33 +62,40 @@ const links = computed(() => [{
 </script>
 
 <template>
-  <UDashboardLayout>
-    <UDashboardPanel :width="300" :resizable="{ min: 200, max: 400 }" collapsible>
-      <UDashboardNavbar>
-        <template #left>
-          <LogoFullImages />
-        </template>
-      </UDashboardNavbar>
+  <NuxtLoadingIndicator />
+  <UDashboardGroup storage="local" storage-key="wallet-dashboard" unit="px">
+    <UDashboardSidebar
+      resizable
+      collapsible
+      :min-size="200"
+      :default-size="300"
+      :max-size="400"
+      :ui="{ footer: 'border-t border-default' }"
+    >
+      <template #header="{ collapsed }">
+        <LogoFullImages v-if="!collapsed" />
+      </template>
 
-      <UDashboardSidebar>
-        <UDashboardSidebarLinks :links="links">
-          <template #badge="{ link }">
-            <template v-if="link.icon === 'i-heroicons-inbox'">
-              <LoadingBadge v-if="isAnyPendingTransaction" />
-              <UBadge v-else color="gray" variant="solid" size="xs" :label="link.badge as string" />
-            </template>
+      <template #default="{ collapsed }">
+        <UNavigationMenu :collapsed="collapsed" :items="links" orientation="vertical">
+          <template #transactions-trailing>
+            <LoadingBadge v-if="isAnyPendingTransaction" />
+            <UBadge v-else color="neutral" variant="solid" size="sm" :label="numberOfTransactions.toString()" />
           </template>
-        </UDashboardSidebarLinks>
-        <template #footer>
+        </UNavigationMenu>
+      </template>
+
+      <template #footer="{ collapsed }">
+        <div class="flex items-center gap-2" :class="collapsed ? 'flex-col' : 'w-full'">
           <UColorModeButton />
           <LanguageSelect />
-          <LogoutButton />
-        </template>
-      </UDashboardSidebar>
-    </UDashboardPanel>
+          <LogoutButton class="ms-auto" />
+        </div>
+      </template>
+    </UDashboardSidebar>
     <LazyWalletSidebar v-if="isSignedIn" v-model:is-sidebar-open="isWalletOpen" />
     <LazyTransactionsSidebar v-if="isSignedIn" v-model:is-sidebar-open="isTransactionSidebarOpen" />
 
     <slot />
-  </UDashboardLayout>
+  </UDashboardGroup>
 </template>
