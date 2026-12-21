@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build --dotenv production.env",
-    "buildanddeploy": "nuxt build && wrangler pages deploy .output/public/",
+    "buildanddeploy": "npm run build && wrangler pages deploy .output/public/ --project-name mojportfel",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
