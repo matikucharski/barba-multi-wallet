@@ -24,6 +24,7 @@ export interface CaptureEntry {
   body: any
 }
 export interface Capture {
+  capturedAt?: string
   address: string
   swap?: { from: string, to: string, amount: string }
   entries: CaptureEntry[]

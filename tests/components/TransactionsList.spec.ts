@@ -33,6 +33,8 @@ describe('list of transactions', () => {
   }
 
   beforeEach(() => {
+    // USD prices of transactions older than 40 days come from another api
+    vi.useFakeTimers({ now: new Date(capture.capturedAt), toFake: ['Date'] });
     network = replayNetwork({ capture });
     vi.spyOn(console, 'log').mockImplementation(() => {});
     Element.prototype.scrollIntoView = vi.fn();
@@ -43,6 +45,7 @@ describe('list of transactions', () => {
     await flushPromises();
     wrapper.unmount();
     vi.restoreAllMocks();
+    vi.useRealTimers();
     useTransactionsStore().clear();
     useWalletStore().$reset();
     network.restore();
@@ -55,18 +58,22 @@ describe('list of transactions', () => {
     expect(wrapper.text()).toContain(t('transactionHistory.types.swap'));
   });
 
-  it('shows sent and received coins', async () => {
+  it('shows sent and received coins with their USD value', async () => {
+    const [{ height, date }] = recorded('first-page').actions;
+    const runePrice = Number(capture.entries.find(({ url }) => url.endsWith(`network?height=${height}`)).body.rune_price_in_tor) / 1e8;
     const transfer = (from: string, to: string) => {
       const createSide = (address: string) => [{ address, coins: [{ asset: 'THOR.RUNE', amount: '150000000' }], txID: `HASH-${from}` }];
-      return { type: 'send', status: 'success', date: '1797955868829447584', height: '29209504', in: createSide(from), out: createSide(to), metadata: {} };
+      return { type: 'send', status: 'success', date, height, in: createSide(from), out: createSide(to), metadata: {} };
     };
     await mountWith([transfer(capture.address, 'thor1other'), transfer('thor1other', capture.address)]);
 
     const [sent, received] = items();
     expect(sent.text()).toContain(t('transactionHistory.types.sent'));
-    expect(sent.find('[data-test=amounts]').text()).toBe('−1.5 RUNE');
+    expect(sent.find('[data-test=amounts]').text()).toContain('−1.5 RUNE');
+    await expect.poll(() => sent.find('[data-test=usd]').exists()).toBe(true);
+    expect(sent.find('[data-test=usd]').text().replace(',', '.')).toContain((1.5 * runePrice).toFixed(2));
     expect(received.text()).toContain(t('transactionHistory.types.received'));
-    expect(received.find('[data-test=amounts]').text()).toBe('+1.5 RUNE');
+    expect(received.find('[data-test=amounts]').text()).toContain('+1.5 RUNE');
   });
 
   it('changes pages', async () => {

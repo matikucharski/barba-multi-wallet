@@ -45,6 +45,8 @@ export type ThorchainTransactionType
 export type TransactionCoin = {
   asset: AnyAsset;
   amount: string;
+  /** Value at the time of the transaction, when it is known */
+  usdValue?: number;
 };
 export type ThorchainTransaction = {
   /** Unique in the list. The hash is not, because one transaction can do several things. */

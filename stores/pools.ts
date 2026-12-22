@@ -1,11 +1,7 @@
 import { defineStore } from 'pinia';
 import type { AnyAsset } from '@xchainjs/xchain-util';
 import { thorchainQuery } from '~/api/thorchainMidgard';
-
-// trade, secured and synth assets use the pool of their L1 asset
-function getPoolName({ chain, symbol }: { chain: string, symbol: string }) {
-  return `${chain}.${symbol}`.toUpperCase();
-}
+import { getPoolName } from '~/util';
 
 export const usePoolsStore = defineStore('pools', {
   state: () => ({

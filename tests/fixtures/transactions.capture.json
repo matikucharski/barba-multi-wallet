@@ -1,6 +1,6 @@
 {
  "description": "THORChain transactions recorded with tests/tools/record-transactions.mjs",
- "capturedAt": "2026-12-22T16:26:03.881Z",
+ "capturedAt": "2026-12-22T16:59:54.501Z",
  "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
  "entries": [
   {
@@ -8,412 +8,24 @@
    "method": "GET",
    "url": "https://gateway.liquify.com/chain/thorchain_midgard/v2/actions?address=thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws&limit=10&nextPageToken=9223372036854775807",
    "status": 200,
-   "startedAt": "2026-12-22T16:25:51.295Z",
-   "ttfbMs": 287,
-   "durationMs": 290,
+   "startedAt": "2026-12-22T16:59:36.327Z",
+   "ttfbMs": 321,
+   "durationMs": 327,
    "body": {
     "actions": [
      {
-      "date": "1797956702775949950",
-      "height": "29209645",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "28074962438",
-          "asset": "TRON~TRX"
-         }
-        ],
-        "txID": "89A80578C442D28450DF3AC4757133DB8798AF603CE61EAC958612C7412DD87D"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.18072881763737522",
-        "isStreamingSwap": false,
-        "liquidityFee": "35202127",
-        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:7841439598/1/1",
-        "networkFees": [],
-        "outPriceUSD": "0.997115807597865",
-        "swapSlip": "20",
-        "swapTarget": "7841439598",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "7843008200",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "height": "29209645",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "7843008200",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "txID": "89A80578C442D28450DF3AC4757133DB8798AF603CE61EAC958612C7412DD87D"
-       }
-      ],
-      "pools": [
-       "TRON.TRX",
-       "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956679726028933",
-      "height": "29209641",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "28219639890",
-          "asset": "TRON~TRX"
-         }
-        ],
-        "txID": "648149406684B3F42F8C6648D1EA1BA5641EB3E37E389DBB63C85DECDE48DA60"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.1808084227647384",
-        "isStreamingSwap": false,
-        "liquidityFee": "35402699",
-        "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:7883414119/0/1",
-        "networkFees": [],
-        "outPriceUSD": "0.996936075065302",
-        "swapSlip": "20",
-        "swapTarget": "7883414119",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "7889137100",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "height": "29209641",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "7889137100",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "txID": "648149406684B3F42F8C6648D1EA1BA5641EB3E37E389DBB63C85DECDE48DA60"
-       }
-      ],
-      "pools": [
-       "TRON.TRX",
-       "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956662188220955",
-      "height": "29209638",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "7933765165",
-          "asset": "TRON~TRX"
-         }
-        ],
-        "txID": "F64E3A8251970696662BFD7830273A33ECA53E5FA28773F7154057F9C13E61AB"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.1808100954439467",
-        "isStreamingSwap": false,
-        "liquidityFee": "9952221",
-        "memo": "SWAP:BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:2214633781/1/1",
-        "networkFees": [],
-        "outPriceUSD": "1",
-        "swapSlip": "20",
-        "swapTarget": "2214633781",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "2215003210",
-          "asset": "BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
-         }
-        ],
-        "height": "29209638",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "2215003210",
-          "asset": "BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
-         }
-        ],
-        "txID": "F64E3A8251970696662BFD7830273A33ECA53E5FA28773F7154057F9C13E61AB"
-       }
-      ],
-      "pools": [
-       "TRON.TRX",
-       "BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956662188220955",
-      "height": "29209638",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "28353026462",
-          "asset": "TRON~TRX"
-         }
-        ],
-        "txID": "2A4E937BDE2EEB000F81CF59AF0C00554A611654CA668DABE5134431F1C60771"
-       }
-      ],
-      "metadata": {
-       "refund": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:7920672395/1/1",
-        "networkFees": [],
-        "reason": "emit asset 7918138500 less than price limit 7920672395",
-        "txType": "swap"
-       }
-      },
-      "out": [],
-      "pools": [],
-      "status": "pending",
-      "type": "refund"
-     },
-     {
-      "date": "1797956608966523833",
-      "height": "29209629",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "31428076305",
-          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
-         }
-        ],
-        "txID": "09FBA0BE3172B203D4971DDD82E8F8CA8A485BD03E18F3834B878A86774995CF"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "1.0189272623641321",
-        "isStreamingSwap": false,
-        "liquidityFee": "141250548",
-        "memo": "SWAP:BTC~BTC:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:694353/1/1",
-        "networkFees": [],
-        "outPriceUSD": "45314.821369263744",
-        "swapSlip": "20",
-        "swapTarget": "694353",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "694492",
-          "asset": "BTC~BTC"
-         }
-        ],
-        "height": "29209629",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "694492",
-          "asset": "BTC~BTC"
-         }
-        ],
-        "txID": "09FBA0BE3172B203D4971DDD82E8F8CA8A485BD03E18F3834B878A86774995CF"
-       }
-      ],
-      "pools": [
-       "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
-       "BTC.BTC"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956590911375845",
-      "height": "29209626",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "23061274136",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "E57B952604B47EDEF86F13C4814744E6CB8D7DA28869BF58913C8CB0E462096B"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.45623094758656163",
-        "isStreamingSwap": false,
-        "liquidityFee": "23065236",
-        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:10272577506/1/1",
-        "networkFees": [],
-        "outPriceUSD": "0.9989423713213046",
-        "swapSlip": "10",
-        "swapTarget": "10272577506",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "10279330700",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "height": "29209626",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "10279330700",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "txID": "E57B952604B47EDEF86F13C4814744E6CB8D7DA28869BF58913C8CB0E462096B"
-       }
-      ],
-      "pools": [
-       "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956572829109241",
-      "height": "29209623",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "28445980122",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "E0ACA431CE0F1517411FDF47989178FB953D9C2BA2F22B41EC798267DC5EBCEA"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.45623094758656163",
-        "isStreamingSwap": false,
-        "liquidityFee": "28452009",
-        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:12679674265/1/1",
-        "networkFees": [],
-        "outPriceUSD": "0.9986691425698496",
-        "swapSlip": "10",
-        "swapTarget": "12679674265",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "12683103700",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "height": "29209623",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "12683103700",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "txID": "E0ACA431CE0F1517411FDF47989178FB953D9C2BA2F22B41EC798267DC5EBCEA"
-       }
-      ],
-      "pools": [
-       "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956549745599773",
-      "height": "29209619",
+      "date": "1797958725809932830",
+      "height": "29209985",
       "in": [
        {
         "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
         "coins": [
          {
-          "amount": "51889813552",
+          "amount": "63054535748",
           "asset": "THOR.RUNE"
          }
         ],
-        "txID": "24A8350B0894DC332E0FCC761C071019189C5252E8445D93ECEECC8A3C6E08CD"
+        "txID": "22C1E6F9029AD087A93C414C4CAA9A1FB42C6AC46E8F9D1FDA35A5FC5A98EE10"
        }
       ],
       "metadata": {
@@ -434,11 +46,11 @@
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "51889813552",
+          "amount": "63054535748",
           "asset": "THOR.RUNE"
          }
         ],
-        "txID": "24A8350B0894DC332E0FCC761C071019189C5252E8445D93ECEECC8A3C6E08CD"
+        "txID": "22C1E6F9029AD087A93C414C4CAA9A1FB42C6AC46E8F9D1FDA35A5FC5A98EE10"
        }
       ],
       "pools": [],
@@ -446,32 +58,91 @@
       "type": "send"
      },
      {
-      "date": "1797956462379871086",
-      "height": "29209604",
+      "date": "1797958702972954272",
+      "height": "29209981",
       "in": [
        {
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "9706780000",
-          "asset": "BCH~BCH"
+          "amount": "42719190788",
+          "asset": "TRON~TRX"
          }
         ],
-        "txID": "0ADD3B195434C13D48D6BCF0C60C72973D1E0DE22F7E597BADE241A2DE19766B"
+        "txID": "19F63B52984F3CF87D1E78E32A69FA9CCD3D41B44559F5741744D230DB21C273"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:11918481527/1/1",
+        "networkFees": [],
+        "reason": "emit asset 11898766100 less than price limit 11918481527",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958601921546626",
+      "height": "29209964",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "120148513554",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "B976EE298A48EBB45D56AB9A425867EDB45F42C3492C5AF5F3795A33DFB923AA"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:120392258439/0/2",
+        "networkFees": [],
+        "reason": "emit asset 60027551400 less than price limit 60196129220",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958601921546626",
+      "height": "29209964",
+      "in": [
+       {
+        "address": "t1cA1aBuAJSxvFmLwy6vfW3DKqaTfje1zGa",
+        "coins": [
+         {
+          "amount": "158040000",
+          "asset": "ZEC.ZEC"
+         }
+        ],
+        "txID": "39362DA642E437620F09F479AEED0C2184CC3AD002275B68D9030409F47A445F"
        }
       ],
       "metadata": {},
       "out": [
        {
-        "address": "qp7gmcaqvz93av5w3r95c4xka42gra8dhqfj7uducx",
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "9706637973",
-          "asset": "BCH.BCH"
+          "amount": "158040000",
+          "asset": "ZEC~ZEC"
          }
         ],
-        "height": "29209607",
-        "txID": "95BFBE42AE7F5833148626013F52477497C8E1C9F1726D12FE513469A3318ECD"
+        "txID": "39362DA642E437620F09F479AEED0C2184CC3AD002275B68D9030409F47A445F"
        }
       ],
       "pools": [],
@@ -479,32 +150,182 @@
       "type": "trade"
      },
      {
-      "date": "1797956438990582427",
-      "height": "29209600",
+      "date": "1797958596108558563",
+      "height": "29209963",
       "in": [
        {
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "34507402301",
+          "amount": "48705230283",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "63A2137530558FA3A395E329735DB0500AD2BE15F8CFF35CE7B8479A605FA2C3"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:48798081031/1/1",
+        "networkFees": [],
+        "reason": "emit asset 48679749900 less than price limit 48798081031",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958577888084090",
+      "height": "29209960",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "51081456898",
+          "asset": "XRP~XRP"
+         }
+        ],
+        "txID": "14E3EAB3F95499EE9DF8D592E82155BD2CA2AB09B28A3F63F729CCF00AD07922"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:37864529979/1/1",
+        "networkFees": [],
+        "reason": "emit asset 37796126000 less than price limit 37864529979",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958559541924598",
+      "height": "29209957",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "120123553224",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "F770A482023D07FBB825AFFEB65E3317C3EDC0B8C9C1BFB19364A4A438D4860D"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:120367247517/0/2",
+        "networkFees": [],
+        "reason": "emit asset 60020027500 less than price limit 60183623759",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958553741233227",
+      "height": "29209956",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "47057950269",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "67F6D55302E61095D2E63885283F429CF4EEE5C1FCC012C0A8C993050AD64E22"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:47153280557/1/1",
+        "networkFees": [],
+        "reason": "emit asset 47038939800 less than price limit 47153280557",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958522188002780",
+      "height": "29209951",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "48764492974",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "7A5E7CC6F88AC0909E31EC1024BBA8A6137ECABDB728881C237AA1D6078BE336"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:48862348575/1/1",
+        "networkFees": [],
+        "reason": "emit asset 48743865300 less than price limit 48862348575",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958516289041265",
+      "height": "29209950",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "35776153720",
           "asset": "TRON~TRX"
          }
         ],
-        "txID": "7D3F416DFFD96998DE6396B07B23E9647E89920159ECF469D3A0D2B94A80CB3D"
+        "txID": "3659A8535135614D0E660F8573DEB9E93E1389C2DD2EA62CAAD279526D457E15"
        }
       ],
       "metadata": {
        "swap": {
         "affiliateAddress": "",
         "affiliateFee": "0",
-        "inPriceUSD": "0.18085641112840367",
+        "inPriceUSD": "0.18040965408871773",
         "isStreamingSwap": false,
-        "liquidityFee": "43158461",
-        "memo": "SWAP:BTC~BTC:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:212387/1/1",
+        "liquidityFee": "44757025",
+        "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:9983410265/0/1",
         "networkFees": [],
-        "outPriceUSD": "45330.44036523753",
+        "outPriceUSD": "0.994713602854427",
         "swapSlip": "20",
-        "swapTarget": "212387",
+        "swapTarget": "9983410265",
         "txType": "swap"
        }
       },
@@ -513,269 +334,61 @@
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "212400",
-          "asset": "BTC~BTC"
+          "amount": "9987925600",
+          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
          }
         ],
-        "height": "29209600",
+        "height": "29209950",
         "txID": ""
        },
        {
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "212400",
-          "asset": "BTC~BTC"
+          "amount": "9987925600",
+          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
          }
         ],
-        "txID": "7D3F416DFFD96998DE6396B07B23E9647E89920159ECF469D3A0D2B94A80CB3D"
+        "txID": "3659A8535135614D0E660F8573DEB9E93E1389C2DD2EA62CAAD279526D457E15"
        }
       ],
       "pools": [
        "TRON.TRX",
-       "BTC.BTC"
+       "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
       ],
       "status": "success",
       "type": "swap"
      }
     ],
     "meta": {
-     "nextPageToken": "292096009000000027",
-     "prevPageToken": "292096459000000033"
+     "nextPageToken": "292099509000000054",
+     "prevPageToken": "292099851000100001"
     }
    }
   },
   {
    "phase": "second-page",
    "method": "GET",
-   "url": "https://gateway.liquify.com/chain/thorchain_midgard/v2/actions?address=thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws&limit=10&nextPageToken=292096009000000027",
+   "url": "https://gateway.liquify.com/chain/thorchain_midgard/v2/actions?address=thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws&limit=10&nextPageToken=292099509000000054",
    "status": 200,
-   "startedAt": "2026-12-22T16:25:51.586Z",
+   "startedAt": "2026-12-22T16:59:36.654Z",
    "ttfbMs": 56,
-   "durationMs": 58,
+   "durationMs": 57,
    "body": {
     "actions": [
      {
-      "date": "1797956432905103389",
-      "height": "29209599",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "41839722796",
-          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
-         }
-        ],
-        "txID": "4FFD064A815F8C9B3BB39D932507715B6DCB6B3F6039860A5E099DE774153682"
-       }
-      ],
-      "metadata": {
-       "refund": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "memo": "SWAP:BTC~BTC:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:923622/1/1",
-        "networkFees": [],
-        "reason": "emit asset 923230 less than price limit 923622",
-        "txType": "swap"
-       }
-      },
-      "out": [],
-      "pools": [],
-      "status": "pending",
-      "type": "refund"
-     },
-     {
-      "date": "1797956391805961079",
-      "height": "29209592",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "47890772355",
-          "asset": "TRON~TRX"
-         }
-        ],
-        "txID": "FDB35917B8123356A08F77B832E2C890B2FE55836054E4E654A28D574BDEE32A"
-       }
-      ],
-      "metadata": {
-       "refund": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "memo": "SWAP:BTC~BTC:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:295139/1/1",
-        "networkFees": [],
-        "reason": "emit asset 294681 less than price limit 295139",
-        "txType": "swap"
-       }
-      },
-      "out": [],
-      "pools": [],
-      "status": "pending",
-      "type": "refund"
-     },
-     {
-      "date": "1797956343766909000",
-      "height": "29209584",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "1165427717",
-          "asset": "AVAX~AVAX"
-         }
-        ],
-        "txID": "41E5F49C338C228AC36DBA5EC5723A8D3F014ECABC5D86F8E15394ACB0FE2107"
-       }
-      ],
-      "metadata": {
-       "refund": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "memo": "SWAP:BTC~BTC:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:143388/1/1",
-        "networkFees": [],
-        "reason": "emit asset 143272 less than price limit 143388",
-        "txType": "swap"
-       }
-      },
-      "out": [],
-      "pools": [],
-      "status": "pending",
-      "type": "refund"
-     },
-     {
-      "date": "1797956312314298516",
-      "height": "29209579",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "50278076911",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "34561003B4BFC1490FFAA66A81F7FF821EA3EEF3CAD5D1E26D9707EE7827BABA"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.45623094758656163",
-        "isStreamingSwap": false,
-        "liquidityFee": "50274867",
-        "memo": "SWAP:BTC~BTC:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:494429/1/1",
-        "networkFees": [],
-        "outPriceUSD": "45318.844173477555",
-        "swapSlip": "10",
-        "swapTarget": "494429",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "494548",
-          "asset": "BTC~BTC"
-         }
-        ],
-        "height": "29209579",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "494548",
-          "asset": "BTC~BTC"
-         }
-        ],
-        "txID": "34561003B4BFC1490FFAA66A81F7FF821EA3EEF3CAD5D1E26D9707EE7827BABA"
-       }
-      ],
-      "pools": [
-       "BTC.BTC"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956282046275559",
-      "height": "29209574",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "178817972802",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "4C1B63132D33A85D24CAD97CD6CE3E51DDF4FB2F9E30A742AE44E69B1C36E271"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.45623094758656163",
-        "isStreamingSwap": false,
-        "liquidityFee": "178746466",
-        "memo": "SWAP:BTC~BTC:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:1758723/1/1",
-        "networkFees": [],
-        "outPriceUSD": "45316.6808531948",
-        "swapSlip": "10",
-        "swapTarget": "1758723",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "1759095",
-          "asset": "BTC~BTC"
-         }
-        ],
-        "height": "29209574",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "1759095",
-          "asset": "BTC~BTC"
-         }
-        ],
-        "txID": "4C1B63132D33A85D24CAD97CD6CE3E51DDF4FB2F9E30A742AE44E69B1C36E271"
-       }
-      ],
-      "pools": [
-       "BTC.BTC"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956282046275559",
-      "height": "29209574",
+      "date": "1797958503558874852",
+      "height": "29209948",
       "in": [
        {
         "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
         "coins": [
          {
-          "amount": "50280076911",
+          "amount": "51530319850",
           "asset": "THOR.RUNE"
          }
         ],
-        "txID": "65208225FE1631303636B4799E2E270F7603F60670FED1B60D6D83B136066C24"
+        "txID": "1F4F5D9ADF4D8365DC8F831930C1D75A68AB9DF2EBACF3B793BE3D71CD6C833E"
        }
       ],
       "metadata": {
@@ -796,11 +409,11 @@
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "50280076911",
+          "amount": "51530319850",
           "asset": "THOR.RUNE"
          }
         ],
-        "txID": "65208225FE1631303636B4799E2E270F7603F60670FED1B60D6D83B136066C24"
+        "txID": "1F4F5D9ADF4D8365DC8F831930C1D75A68AB9DF2EBACF3B793BE3D71CD6C833E"
        }
       ],
       "pools": [],
@@ -808,27 +421,27 @@
       "type": "send"
      },
      {
-      "date": "1797956174024716906",
-      "height": "29209556",
+      "date": "1797958491918942957",
+      "height": "29209946",
       "in": [
        {
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "78200632031",
+          "amount": "120131750830",
           "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
          }
         ],
-        "txID": "374CAC2A6C50D0915A5F616B79AE2C8A35C3822F14267454D9826F6E64DB986E"
+        "txID": "249484C163B227538A79EE10C4AEE8711E47052F805AA3B930CD759D2DE5269D"
        }
       ],
       "metadata": {
        "refund": {
         "affiliateAddress": "",
         "affiliateFee": "0",
-        "memo": "SWAP:BTC~BTC:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:1728218/1/1",
+        "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:120372845415/0/2",
         "networkFees": [],
-        "reason": "emit asset 1726287 less than price limit 1728218",
+        "reason": "emit asset 60026025800 less than price limit 60186422708",
         "txType": "swap"
        }
       },
@@ -838,32 +451,201 @@
       "type": "refund"
      },
      {
-      "date": "1797956103738781429",
-      "height": "29209544",
+      "date": "1797958486118176643",
+      "height": "29209945",
       "in": [
        {
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "38569614227",
-          "asset": "THOR.RUNE"
+          "amount": "54526526562",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
          }
         ],
-        "txID": "47FC3BE98BA91688D8A5D625029A0AE2FBD80F081CEE88556ECA8AB891BE4FED"
+        "txID": "AE3161DAC370D30F199F147391362A1CE5FFD142A9CB107CE258217694A04CEA"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:54629732968/1/1",
+        "networkFees": [],
+        "reason": "emit asset 54497272300 less than price limit 54629732968",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958474005915198",
+      "height": "29209943",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "120162838208",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "FDA61C7E5E43E8ADC00C7BE6EAD34961BB47E1F4DAA19C2471A225C704C29BF7"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:120406611356/0/2",
+        "networkFees": [],
+        "reason": "emit asset 60036025000 less than price limit 60203305678",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958468214113346",
+      "height": "29209942",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "43083421693",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "27599E4E596221A0B2C0FAAFB5CC78036C0E35AB9389FCB0311EFDD1EB964DAA"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:43171077256/1/1",
+        "networkFees": [],
+        "reason": "emit asset 43067137000 less than price limit 43171077256",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958449968584930",
+      "height": "29209939",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "5450446850",
+          "asset": "BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
+         }
+        ],
+        "txID": "CA91FBD24173B6CEAE9745E8793A3B6BC3069E4F98D34A776B2A5E6C421FEF88"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "=:THOR.RUNE:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:12246399524/0/2",
+        "networkFees": [],
+        "reason": "emit asset 6115647528 less than price limit 6123199762",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958444252306987",
+      "height": "29209938",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "179929114572",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "D13A98CD7EDF1343D58AB1F9A0242B3E16E3B33919D9D292DA17343EE00FE293"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:180292354956/0/3",
+        "networkFees": [],
+        "reason": "emit asset 59915922000 less than price limit 60097451652",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958437958942987",
+      "height": "29209937",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "8175572211",
+          "asset": "BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
+         }
+        ],
+        "txID": "CA91FBD2416AADAC19ED9A292ED489C8A9285C4E253599FF6B2E23B4334908EE"
        }
       ],
       "metadata": {
        "swap": {
         "affiliateAddress": "",
         "affiliateFee": "0",
-        "inPriceUSD": "0.45623094758656163",
-        "isStreamingSwap": false,
-        "liquidityFee": "38580695",
-        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:17180426497/1/1",
+        "inPriceUSD": "1",
+        "isStreamingSwap": true,
+        "liquidityFee": "18444912",
+        "memo": "=:THOR.RUNE:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:18372499239/0/3",
         "networkFees": [],
-        "outPriceUSD": "0.9995396050644744",
+        "outPriceUSD": "0.45475427948378605",
+        "streamingSwapMeta": {
+         "count": "3",
+         "depositedCoin": {
+          "amount": "8175572211",
+          "asset": "BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
+         },
+         "inCoin": {
+          "amount": "8175572211",
+          "asset": "BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
+         },
+         "interval": "0",
+         "lastHeight": "29209937",
+         "outCoin": {
+          "amount": "18377082325",
+          "asset": "THOR.RUNE"
+         },
+         "outEstimation": "18377008776",
+         "quantity": "3"
+        },
         "swapSlip": "10",
-        "swapTarget": "17180426497",
+        "swapTarget": "6121086506",
         "txType": "swap"
        }
       },
@@ -872,153 +654,96 @@
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "17184755700",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
+          "amount": "18377082325",
+          "asset": "THOR.RUNE"
          }
         ],
-        "height": "29209544",
+        "height": "29209937",
         "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "17184755700",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "txID": "47FC3BE98BA91688D8A5D625029A0AE2FBD80F081CEE88556ECA8AB891BE4FED"
        }
       ],
       "pools": [
-       "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
+       "BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
       ],
       "status": "success",
       "type": "swap"
      },
      {
-      "date": "1797956097353797870",
-      "height": "29209543",
+      "date": "1797958437958942987",
+      "height": "29209937",
       "in": [
        {
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "14230400061",
+          "amount": "8155737603",
+          "asset": "BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
+         }
+        ],
+        "txID": "CA91FBD2425BF93BBD6E28EFA6B09BD85E863F8957D1217555F5BB7AF4D2D2C4"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "=:THOR.RUNE:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:18336144591/0/3",
+        "networkFees": [],
+        "reason": "emit asset 6098650642 less than price limit 6112048197",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958431434372553",
+      "height": "29209936",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "2719743146",
+          "asset": "BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
+         }
+        ],
+        "txID": "CA91FBD24FB53894A48E7825FE40F4A46B13CDAA5866F11929A6FA4D22600803"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "=:THOR.RUNE:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:18339881595/0/3",
+        "networkFees": [],
+        "reason": "swap has been completed",
+        "txType": "swap"
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "12226994638",
           "asset": "THOR.RUNE"
          }
         ],
-        "txID": "AC0DBFB1126F3D96317080AE4A8D1791557C701ED1B38883FA96475614C092B4"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.45623094758656163",
-        "isStreamingSwap": false,
-        "liquidityFee": "14629455",
-        "memo": "SWAP:BSC~USDT-0X55D398326F99059FF775485246999027B3197955:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:6341025824/1/1",
-        "networkFees": [],
-        "outPriceUSD": "0.5182660016475106",
-        "swapSlip": "10",
-        "swapTarget": "6341025824",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "6343187794",
-          "asset": "BSC~USDT-0X55D398326F99059FF775485246999027B3197955"
-         }
-        ],
-        "height": "29209543",
+        "height": "29209936",
         "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "6343187794",
-          "asset": "BSC~USDT-0X55D398326F99059FF775485246999027B3197955"
-         }
-        ],
-        "txID": "AC0DBFB1126F3D96317080AE4A8D1791557C701ED1B38883FA96475614C092B4"
        }
       ],
-      "pools": [
-       "BSC.USDT-0X55D398326F99059FF775485246999027B3197955"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956097353797870",
-      "height": "29209543",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "11476132",
-          "asset": "ZEC~ZEC"
-         }
-        ],
-        "txID": "A8F69607A9F8B82B439884E23DDBAB01D3585183F1284AE94DFF46581A499299"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "615.90916481341",
-        "isStreamingSwap": false,
-        "liquidityFee": "30485744",
-        "memo": "SWAP:AVAX~USDC-0XB97EF9EF8734C71904D8002F8B6BC66DD9C48A6E:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:6896789419/1/1",
-        "networkFees": [],
-        "outPriceUSD": "1.0102614585910377",
-        "swapSlip": "20",
-        "swapTarget": "6896789419",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "6900243200",
-          "asset": "AVAX~USDC-0XB97EF9EF8734C71904D8002F8B6BC66DD9C48A6E"
-         }
-        ],
-        "height": "29209543",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "6900243200",
-          "asset": "AVAX~USDC-0XB97EF9EF8734C71904D8002F8B6BC66DD9C48A6E"
-         }
-        ],
-        "txID": "A8F69607A9F8B82B439884E23DDBAB01D3585183F1284AE94DFF46581A499299"
-       }
-      ],
-      "pools": [
-       "ZEC.ZEC",
-       "AVAX.USDC-0XB97EF9EF8734C71904D8002F8B6BC66DD9C48A6E"
-      ],
-      "status": "success",
-      "type": "swap"
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
      }
     ],
     "meta": {
-     "nextPageToken": "292095439000000016",
-     "prevPageToken": "292095999000000015"
+     "nextPageToken": "292099369000000193",
+     "prevPageToken": "292099481000150001"
     }
    }
   },
@@ -1027,245 +752,77 @@
    "method": "GET",
    "url": "https://gateway.liquify.com/chain/thorchain_midgard/v2/actions?address=thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws&limit=10",
    "status": 200,
-   "startedAt": "2026-12-22T16:25:51.586Z",
-   "ttfbMs": 12233,
-   "durationMs": 12235,
+   "startedAt": "2026-12-22T16:59:36.655Z",
+   "ttfbMs": 12223,
+   "durationMs": 12225,
    "body": {
     "actions": [
      {
-      "date": "1797956738544677478",
-      "height": "29209651",
+      "date": "1797958725809932830",
+      "height": "29209985",
       "in": [
        {
-        "address": "t1cA1aBuAJSxvFmLwy6vfW3DKqaTfje1zGa",
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
         "coins": [
          {
-          "amount": "105850000",
-          "asset": "ZEC.ZEC"
+          "amount": "63054535748",
+          "asset": "THOR.RUNE"
          }
         ],
-        "txID": "CFD4073168D923F28683D4E045086B86106D21CEEE40540F902022E654B7D344"
+        "txID": "22C1E6F9029AD087A93C414C4CAA9A1FB42C6AC46E8F9D1FDA35A5FC5A98EE10"
        }
       ],
-      "metadata": {},
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
       "out": [
        {
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "105850000",
-          "asset": "ZEC~ZEC"
+          "amount": "63054535748",
+          "asset": "THOR.RUNE"
          }
         ],
-        "txID": "CFD4073168D923F28683D4E045086B86106D21CEEE40540F902022E654B7D344"
+        "txID": "22C1E6F9029AD087A93C414C4CAA9A1FB42C6AC46E8F9D1FDA35A5FC5A98EE10"
        }
       ],
       "pools": [],
       "status": "success",
-      "type": "trade"
+      "type": "send"
      },
      {
-      "date": "1797956702775949950",
-      "height": "29209645",
+      "date": "1797958702972954272",
+      "height": "29209981",
       "in": [
        {
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "28074962438",
+          "amount": "42719190788",
           "asset": "TRON~TRX"
          }
         ],
-        "txID": "89A80578C442D28450DF3AC4757133DB8798AF603CE61EAC958612C7412DD87D"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.18072881763737522",
-        "isStreamingSwap": false,
-        "liquidityFee": "35202127",
-        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:7841439598/1/1",
-        "networkFees": [],
-        "outPriceUSD": "0.997115807597865",
-        "swapSlip": "20",
-        "swapTarget": "7841439598",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "7843008200",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "height": "29209645",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "7843008200",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "txID": "89A80578C442D28450DF3AC4757133DB8798AF603CE61EAC958612C7412DD87D"
-       }
-      ],
-      "pools": [
-       "TRON.TRX",
-       "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956679726028933",
-      "height": "29209641",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "28219639890",
-          "asset": "TRON~TRX"
-         }
-        ],
-        "txID": "648149406684B3F42F8C6648D1EA1BA5641EB3E37E389DBB63C85DECDE48DA60"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.1808084227647384",
-        "isStreamingSwap": false,
-        "liquidityFee": "35402699",
-        "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:7883414119/0/1",
-        "networkFees": [],
-        "outPriceUSD": "0.996936075065302",
-        "swapSlip": "20",
-        "swapTarget": "7883414119",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "7889137100",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "height": "29209641",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "7889137100",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "txID": "648149406684B3F42F8C6648D1EA1BA5641EB3E37E389DBB63C85DECDE48DA60"
-       }
-      ],
-      "pools": [
-       "TRON.TRX",
-       "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956662188220955",
-      "height": "29209638",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "7933765165",
-          "asset": "TRON~TRX"
-         }
-        ],
-        "txID": "F64E3A8251970696662BFD7830273A33ECA53E5FA28773F7154057F9C13E61AB"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.1808100954439467",
-        "isStreamingSwap": false,
-        "liquidityFee": "9952221",
-        "memo": "SWAP:BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:2214633781/1/1",
-        "networkFees": [],
-        "outPriceUSD": "1",
-        "swapSlip": "20",
-        "swapTarget": "2214633781",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "2215003210",
-          "asset": "BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
-         }
-        ],
-        "height": "29209638",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "2215003210",
-          "asset": "BSC~USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
-         }
-        ],
-        "txID": "F64E3A8251970696662BFD7830273A33ECA53E5FA28773F7154057F9C13E61AB"
-       }
-      ],
-      "pools": [
-       "TRON.TRX",
-       "BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956662188220955",
-      "height": "29209638",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "28353026462",
-          "asset": "TRON~TRX"
-         }
-        ],
-        "txID": "2A4E937BDE2EEB000F81CF59AF0C00554A611654CA668DABE5134431F1C60771"
+        "txID": "19F63B52984F3CF87D1E78E32A69FA9CCD3D41B44559F5741744D230DB21C273"
        }
       ],
       "metadata": {
        "refund": {
         "affiliateAddress": "",
         "affiliateFee": "0",
-        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:7920672395/1/1",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:11918481527/1/1",
         "networkFees": [],
-        "reason": "emit asset 7918138500 less than price limit 7920672395",
+        "reason": "emit asset 11898766100 less than price limit 11918481527",
         "txType": "swap"
        }
       },
@@ -1275,265 +832,282 @@
       "type": "refund"
      },
      {
-      "date": "1797956608966523833",
-      "height": "29209629",
+      "date": "1797958601921546626",
+      "height": "29209964",
       "in": [
        {
         "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "31428076305",
+          "amount": "120148513554",
           "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
          }
         ],
-        "txID": "09FBA0BE3172B203D4971DDD82E8F8CA8A485BD03E18F3834B878A86774995CF"
+        "txID": "B976EE298A48EBB45D56AB9A425867EDB45F42C3492C5AF5F3795A33DFB923AA"
        }
       ],
       "metadata": {
-       "swap": {
+       "refund": {
         "affiliateAddress": "",
         "affiliateFee": "0",
-        "inPriceUSD": "1.0189272623641321",
-        "isStreamingSwap": false,
-        "liquidityFee": "141250548",
-        "memo": "SWAP:BTC~BTC:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:694353/1/1",
+        "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:120392258439/0/2",
         "networkFees": [],
-        "outPriceUSD": "45314.821369263744",
-        "swapSlip": "20",
-        "swapTarget": "694353",
+        "reason": "emit asset 60027551400 less than price limit 60196129220",
         "txType": "swap"
        }
       },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "694492",
-          "asset": "BTC~BTC"
-         }
-        ],
-        "height": "29209629",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "694492",
-          "asset": "BTC~BTC"
-         }
-        ],
-        "txID": "09FBA0BE3172B203D4971DDD82E8F8CA8A485BD03E18F3834B878A86774995CF"
-       }
-      ],
-      "pools": [
-       "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
-       "BTC.BTC"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956590911375845",
-      "height": "29209626",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "23061274136",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "E57B952604B47EDEF86F13C4814744E6CB8D7DA28869BF58913C8CB0E462096B"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.45623094758656163",
-        "isStreamingSwap": false,
-        "liquidityFee": "23065236",
-        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:10272577506/1/1",
-        "networkFees": [],
-        "outPriceUSD": "0.9989423713213046",
-        "swapSlip": "10",
-        "swapTarget": "10272577506",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "10279330700",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "height": "29209626",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "10279330700",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "txID": "E57B952604B47EDEF86F13C4814744E6CB8D7DA28869BF58913C8CB0E462096B"
-       }
-      ],
-      "pools": [
-       "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956572829109241",
-      "height": "29209623",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "28445980122",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "E0ACA431CE0F1517411FDF47989178FB953D9C2BA2F22B41EC798267DC5EBCEA"
-       }
-      ],
-      "metadata": {
-       "swap": {
-        "affiliateAddress": "",
-        "affiliateFee": "0",
-        "inPriceUSD": "0.45623094758656163",
-        "isStreamingSwap": false,
-        "liquidityFee": "28452009",
-        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:12679674265/1/1",
-        "networkFees": [],
-        "outPriceUSD": "0.9986691425698496",
-        "swapSlip": "10",
-        "swapTarget": "12679674265",
-        "txType": "swap"
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "12683103700",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "height": "29209623",
-        "txID": ""
-       },
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "12683103700",
-          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-         }
-        ],
-        "txID": "E0ACA431CE0F1517411FDF47989178FB953D9C2BA2F22B41EC798267DC5EBCEA"
-       }
-      ],
-      "pools": [
-       "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
-      ],
-      "status": "success",
-      "type": "swap"
-     },
-     {
-      "date": "1797956549745599773",
-      "height": "29209619",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "51889813552",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "24A8350B0894DC332E0FCC761C071019189C5252E8445D93ECEECC8A3C6E08CD"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "51889813552",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "24A8350B0894DC332E0FCC761C071019189C5252E8445D93ECEECC8A3C6E08CD"
-       }
-      ],
+      "out": [],
       "pools": [],
-      "status": "success",
-      "type": "send"
+      "status": "pending",
+      "type": "refund"
      },
      {
-      "date": "1797956462379871086",
-      "height": "29209604",
+      "date": "1797958601921546626",
+      "height": "29209964",
       "in": [
        {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "address": "t1cA1aBuAJSxvFmLwy6vfW3DKqaTfje1zGa",
         "coins": [
          {
-          "amount": "9706780000",
-          "asset": "BCH~BCH"
+          "amount": "158040000",
+          "asset": "ZEC.ZEC"
          }
         ],
-        "txID": "0ADD3B195434C13D48D6BCF0C60C72973D1E0DE22F7E597BADE241A2DE19766B"
+        "txID": "39362DA642E437620F09F479AEED0C2184CC3AD002275B68D9030409F47A445F"
        }
       ],
       "metadata": {},
       "out": [
        {
-        "address": "qp7gmcaqvz93av5w3r95c4xka42gra8dhqfj7uducx",
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
         "coins": [
          {
-          "amount": "9706637973",
-          "asset": "BCH.BCH"
+          "amount": "158040000",
+          "asset": "ZEC~ZEC"
          }
         ],
-        "height": "29209607",
-        "txID": "95BFBE42AE7F5833148626013F52477497C8E1C9F1726D12FE513469A3318ECD"
+        "txID": "39362DA642E437620F09F479AEED0C2184CC3AD002275B68D9030409F47A445F"
        }
       ],
       "pools": [],
       "status": "success",
       "type": "trade"
+     },
+     {
+      "date": "1797958596108558563",
+      "height": "29209963",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "48705230283",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "63A2137530558FA3A395E329735DB0500AD2BE15F8CFF35CE7B8479A605FA2C3"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:48798081031/1/1",
+        "networkFees": [],
+        "reason": "emit asset 48679749900 less than price limit 48798081031",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958577888084090",
+      "height": "29209960",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "51081456898",
+          "asset": "XRP~XRP"
+         }
+        ],
+        "txID": "14E3EAB3F95499EE9DF8D592E82155BD2CA2AB09B28A3F63F729CCF00AD07922"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:37864529979/1/1",
+        "networkFees": [],
+        "reason": "emit asset 37796126000 less than price limit 37864529979",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958559541924598",
+      "height": "29209957",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "120123553224",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "F770A482023D07FBB825AFFEB65E3317C3EDC0B8C9C1BFB19364A4A438D4860D"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:120367247517/0/2",
+        "networkFees": [],
+        "reason": "emit asset 60020027500 less than price limit 60183623759",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958553741233227",
+      "height": "29209956",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "47057950269",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "67F6D55302E61095D2E63885283F429CF4EEE5C1FCC012C0A8C993050AD64E22"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:47153280557/1/1",
+        "networkFees": [],
+        "reason": "emit asset 47038939800 less than price limit 47153280557",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958522188002780",
+      "height": "29209951",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "48764492974",
+          "asset": "ETH~USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+         }
+        ],
+        "txID": "7A5E7CC6F88AC0909E31EC1024BBA8A6137ECABDB728881C237AA1D6078BE336"
+       }
+      ],
+      "metadata": {
+       "refund": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "memo": "SWAP:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:48862348575/1/1",
+        "networkFees": [],
+        "reason": "emit asset 48743865300 less than price limit 48862348575",
+        "txType": "swap"
+       }
+      },
+      "out": [],
+      "pools": [],
+      "status": "pending",
+      "type": "refund"
+     },
+     {
+      "date": "1797958516289041265",
+      "height": "29209950",
+      "in": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "35776153720",
+          "asset": "TRON~TRX"
+         }
+        ],
+        "txID": "3659A8535135614D0E660F8573DEB9E93E1389C2DD2EA62CAAD279526D457E15"
+       }
+      ],
+      "metadata": {
+       "swap": {
+        "affiliateAddress": "",
+        "affiliateFee": "0",
+        "inPriceUSD": "0.18040965408871773",
+        "isStreamingSwap": false,
+        "liquidityFee": "44757025",
+        "memo": "=:TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:9983410265/0/1",
+        "networkFees": [],
+        "outPriceUSD": "0.994713602854427",
+        "swapSlip": "20",
+        "swapTarget": "9983410265",
+        "txType": "swap"
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "9987925600",
+          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
+         }
+        ],
+        "height": "29209950",
+        "txID": ""
+       },
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "9987925600",
+          "asset": "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
+         }
+        ],
+        "txID": "3659A8535135614D0E660F8573DEB9E93E1389C2DD2EA62CAAD279526D457E15"
+       }
+      ],
+      "pools": [
+       "TRON.TRX",
+       "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
+      ],
+      "status": "success",
+      "type": "swap"
      }
     ],
     "count": "-1",
     "meta": {
-     "nextPageToken": "292096041000130008",
-     "prevPageToken": "292096511000020002"
+     "nextPageToken": "292099509000000054",
+     "prevPageToken": "292099851000100001"
     }
    }
   },
@@ -1542,11 +1116,363 @@
    "method": "GET",
    "url": "https://gateway.liquify.com/chain/thorchain_midgard/v2/actions?address=thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws&type=send&limit=10&nextPageToken=9223372036854775807",
    "status": 200,
-   "startedAt": "2026-12-22T16:25:51.588Z",
-   "ttfbMs": 234,
-   "durationMs": 235,
+   "startedAt": "2026-12-22T16:59:36.657Z",
+   "ttfbMs": 236,
+   "durationMs": 238,
    "body": {
     "actions": [
+     {
+      "date": "1797958725809932830",
+      "height": "29209985",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "63054535748",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "22C1E6F9029AD087A93C414C4CAA9A1FB42C6AC46E8F9D1FDA35A5FC5A98EE10"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "63054535748",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "22C1E6F9029AD087A93C414C4CAA9A1FB42C6AC46E8F9D1FDA35A5FC5A98EE10"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797958503558874852",
+      "height": "29209948",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "51530319850",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "1F4F5D9ADF4D8365DC8F831930C1D75A68AB9DF2EBACF3B793BE3D71CD6C833E"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "51530319850",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "1F4F5D9ADF4D8365DC8F831930C1D75A68AB9DF2EBACF3B793BE3D71CD6C833E"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797958413102879765",
+      "height": "29209933",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "62302886612",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "96B39BD0BD4AABB1B186379D5667B66BC0589E8F5F132EC3BB73AFEF6CE4C26D"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "62302886612",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "96B39BD0BD4AABB1B186379D5667B66BC0589E8F5F132EC3BB73AFEF6CE4C26D"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797957903846167815",
+      "height": "29209847",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "54898610368",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "55D24541AC81A4131970A6BF015392AB77F2DCD58D3714E93BE287B82E8C4678"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "54898610368",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "55D24541AC81A4131970A6BF015392AB77F2DCD58D3714E93BE287B82E8C4678"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797957631482627854",
+      "height": "29209801",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "53987689943",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "02B9E649FD311FEA366CF8B5FE88E4C33780D6ED01A8E3CF6A82FC5B17E6D4D9"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "53987689943",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "02B9E649FD311FEA366CF8B5FE88E4C33780D6ED01A8E3CF6A82FC5B17E6D4D9"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797957520751960430",
+      "height": "29209782",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "64867641982",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "4F42F9C728098497511356392F7D7BD84988975D8EDDC4FF009A1131E8F7CDBA"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "64867641982",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "4F42F9C728098497511356392F7D7BD84988975D8EDDC4FF009A1131E8F7CDBA"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797957333422899627",
+      "height": "29209751",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "51995508444",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "168FCA11A1A55898A3C64CAEA99C88DD0B82117CC24716143640D7E6E20BFA34"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "51995508444",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "168FCA11A1A55898A3C64CAEA99C88DD0B82117CC24716143640D7E6E20BFA34"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797957131620280056",
+      "height": "29209717",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "62097141655",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "817E5CF831AC4D406A2FDC7375152D5B28ED624959C4991325347A2513B676FA"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "62097141655",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "817E5CF831AC4D406A2FDC7375152D5B28ED624959C4991325347A2513B676FA"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
      {
       "date": "1797956549745599773",
       "height": "29209619",
@@ -1629,358 +1555,6 @@
          }
         ],
         "txID": "65208225FE1631303636B4799E2E270F7603F60670FED1B60D6D83B136066C24"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797956020520841162",
-      "height": "29209530",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "52445720692",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "C0292D2347DDE9C0E37BDAF921033BF69D210D662204A535C6878B5511C6310E"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "52445720692",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "C0292D2347DDE9C0E37BDAF921033BF69D210D662204A535C6878B5511C6310E"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955868829447584",
-      "height": "29209504",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "121817570733",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "63E0CEEA07AE3BCC2E0AFBAF67AAEF3C706C60ACCE6216DCB256C1B5BC29376C"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "121817570733",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "63E0CEEA07AE3BCC2E0AFBAF67AAEF3C706C60ACCE6216DCB256C1B5BC29376C"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955728484699818",
-      "height": "29209481",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "108964270645",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "0DFBB8952D6B1BA5B5D332E4268E07633D71FAA00478C9F3D00C2EE8FDCA24A4"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "108964270645",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "0DFBB8952D6B1BA5B5D332E4268E07633D71FAA00478C9F3D00C2EE8FDCA24A4"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955638675328072",
-      "height": "29209466",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "109935742254",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "D71FAADFF859A359D025D15CFC26CE8804B0233ED992430DDF7406E25F3DAF57"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "109935742254",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "D71FAADFF859A359D025D15CFC26CE8804B0233ED992430DDF7406E25F3DAF57"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955387167754744",
-      "height": "29209423",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "89697955192",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "2E2EF493EBE0EE3CBCE52C0C71F4DE7C71419AF6A80D9EB40A9A9CAC7805D89A"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "89697955192",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "2E2EF493EBE0EE3CBCE52C0C71F4DE7C71419AF6A80D9EB40A9A9CAC7805D89A"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955281075840819",
-      "height": "29209405",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "52621860066",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "07034B735502BD07E1E2D60F0536870871D5B27A1BE17708F88D83E96FBACDEA"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "52621860066",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "07034B735502BD07E1E2D60F0536870871D5B27A1BE17708F88D83E96FBACDEA"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955232379264243",
-      "height": "29209397",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "1",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "37763BD1D729774E5F96DA9B7B1C0774F2F5700C2186B8CEF9A209B6FE8691D3"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "12d4af86dec01c0114bef0a9c0b7ee588c65e2",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "1",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "37763BD1D729774E5F96DA9B7B1C0774F2F5700C2186B8CEF9A209B6FE8691D3"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797954917230259779",
-      "height": "29209344",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "63262374395",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "B1EB580D08089B09EF2D3775B7C7EB2337293D47E97AA1273DAB9E58A856D053"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "63262374395",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "B1EB580D08089B09EF2D3775B7C7EB2337293D47E97AA1273DAB9E58A856D053"
        }
       ],
       "pools": [],
@@ -1989,8 +1563,8 @@
      }
     ],
     "meta": {
-     "nextPageToken": "292093441000100001",
-     "prevPageToken": "292096191000110001"
+     "nextPageToken": "292095741000040001",
+     "prevPageToken": "292099851000100001"
     }
    }
   },
@@ -1999,11 +1573,363 @@
    "method": "GET",
    "url": "https://gateway.liquify.com/chain/thorchain_midgard/v2/actions?address=thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws&type=send&limit=10",
    "status": 200,
-   "startedAt": "2026-12-22T16:25:51.589Z",
-   "ttfbMs": 12292,
-   "durationMs": 12292,
+   "startedAt": "2026-12-22T16:59:36.659Z",
+   "ttfbMs": 12298,
+   "durationMs": 12300,
    "body": {
     "actions": [
+     {
+      "date": "1797958725809932830",
+      "height": "29209985",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "63054535748",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "22C1E6F9029AD087A93C414C4CAA9A1FB42C6AC46E8F9D1FDA35A5FC5A98EE10"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "63054535748",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "22C1E6F9029AD087A93C414C4CAA9A1FB42C6AC46E8F9D1FDA35A5FC5A98EE10"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797958503558874852",
+      "height": "29209948",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "51530319850",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "1F4F5D9ADF4D8365DC8F831930C1D75A68AB9DF2EBACF3B793BE3D71CD6C833E"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "51530319850",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "1F4F5D9ADF4D8365DC8F831930C1D75A68AB9DF2EBACF3B793BE3D71CD6C833E"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797958413102879765",
+      "height": "29209933",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "62302886612",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "96B39BD0BD4AABB1B186379D5667B66BC0589E8F5F132EC3BB73AFEF6CE4C26D"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "62302886612",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "96B39BD0BD4AABB1B186379D5667B66BC0589E8F5F132EC3BB73AFEF6CE4C26D"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797957903846167815",
+      "height": "29209847",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "54898610368",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "55D24541AC81A4131970A6BF015392AB77F2DCD58D3714E93BE287B82E8C4678"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "54898610368",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "55D24541AC81A4131970A6BF015392AB77F2DCD58D3714E93BE287B82E8C4678"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797957631482627854",
+      "height": "29209801",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "53987689943",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "02B9E649FD311FEA366CF8B5FE88E4C33780D6ED01A8E3CF6A82FC5B17E6D4D9"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "53987689943",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "02B9E649FD311FEA366CF8B5FE88E4C33780D6ED01A8E3CF6A82FC5B17E6D4D9"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797957520751960430",
+      "height": "29209782",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "64867641982",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "4F42F9C728098497511356392F7D7BD84988975D8EDDC4FF009A1131E8F7CDBA"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "64867641982",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "4F42F9C728098497511356392F7D7BD84988975D8EDDC4FF009A1131E8F7CDBA"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797957333422899627",
+      "height": "29209751",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "51995508444",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "168FCA11A1A55898A3C64CAEA99C88DD0B82117CC24716143640D7E6E20BFA34"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "51995508444",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "168FCA11A1A55898A3C64CAEA99C88DD0B82117CC24716143640D7E6E20BFA34"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
+     {
+      "date": "1797957131620280056",
+      "height": "29209717",
+      "in": [
+       {
+        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
+        "coins": [
+         {
+          "amount": "62097141655",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "817E5CF831AC4D406A2FDC7375152D5B28ED624959C4991325347A2513B676FA"
+       }
+      ],
+      "metadata": {
+       "send": {
+        "code": "0",
+        "memo": "",
+        "networkFees": [
+         {
+          "amount": "20000000",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "reason": ""
+       }
+      },
+      "out": [
+       {
+        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+        "coins": [
+         {
+          "amount": "62097141655",
+          "asset": "THOR.RUNE"
+         }
+        ],
+        "txID": "817E5CF831AC4D406A2FDC7375152D5B28ED624959C4991325347A2513B676FA"
+       }
+      ],
+      "pools": [],
+      "status": "success",
+      "type": "send"
+     },
      {
       "date": "1797956549745599773",
       "height": "29209619",
@@ -2086,358 +2012,6 @@
          }
         ],
         "txID": "65208225FE1631303636B4799E2E270F7603F60670FED1B60D6D83B136066C24"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797956020520841162",
-      "height": "29209530",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "52445720692",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "C0292D2347DDE9C0E37BDAF921033BF69D210D662204A535C6878B5511C6310E"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "52445720692",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "C0292D2347DDE9C0E37BDAF921033BF69D210D662204A535C6878B5511C6310E"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955868829447584",
-      "height": "29209504",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "121817570733",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "63E0CEEA07AE3BCC2E0AFBAF67AAEF3C706C60ACCE6216DCB256C1B5BC29376C"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "121817570733",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "63E0CEEA07AE3BCC2E0AFBAF67AAEF3C706C60ACCE6216DCB256C1B5BC29376C"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955728484699818",
-      "height": "29209481",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "108964270645",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "0DFBB8952D6B1BA5B5D332E4268E07633D71FAA00478C9F3D00C2EE8FDCA24A4"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "108964270645",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "0DFBB8952D6B1BA5B5D332E4268E07633D71FAA00478C9F3D00C2EE8FDCA24A4"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955638675328072",
-      "height": "29209466",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "109935742254",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "D71FAADFF859A359D025D15CFC26CE8804B0233ED992430DDF7406E25F3DAF57"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "109935742254",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "D71FAADFF859A359D025D15CFC26CE8804B0233ED992430DDF7406E25F3DAF57"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955387167754744",
-      "height": "29209423",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "89697955192",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "2E2EF493EBE0EE3CBCE52C0C71F4DE7C71419AF6A80D9EB40A9A9CAC7805D89A"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "89697955192",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "2E2EF493EBE0EE3CBCE52C0C71F4DE7C71419AF6A80D9EB40A9A9CAC7805D89A"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955281075840819",
-      "height": "29209405",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "52621860066",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "07034B735502BD07E1E2D60F0536870871D5B27A1BE17708F88D83E96FBACDEA"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "52621860066",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "07034B735502BD07E1E2D60F0536870871D5B27A1BE17708F88D83E96FBACDEA"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797955232379264243",
-      "height": "29209397",
-      "in": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "1",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "37763BD1D729774E5F96DA9B7B1C0774F2F5700C2186B8CEF9A209B6FE8691D3"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "12d4af86dec01c0114bef0a9c0b7ee588c65e2",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "1",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "37763BD1D729774E5F96DA9B7B1C0774F2F5700C2186B8CEF9A209B6FE8691D3"
-       }
-      ],
-      "pools": [],
-      "status": "success",
-      "type": "send"
-     },
-     {
-      "date": "1797954917230259779",
-      "height": "29209344",
-      "in": [
-       {
-        "address": "thor1mtqtupwgjwn397w3dx9fqmqgzrfzq3240frash",
-        "coins": [
-         {
-          "amount": "63262374395",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "B1EB580D08089B09EF2D3775B7C7EB2337293D47E97AA1273DAB9E58A856D053"
-       }
-      ],
-      "metadata": {
-       "send": {
-        "code": "0",
-        "memo": "",
-        "networkFees": [
-         {
-          "amount": "20000000",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "reason": ""
-       }
-      },
-      "out": [
-       {
-        "address": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
-        "coins": [
-         {
-          "amount": "63262374395",
-          "asset": "THOR.RUNE"
-         }
-        ],
-        "txID": "B1EB580D08089B09EF2D3775B7C7EB2337293D47E97AA1273DAB9E58A856D053"
        }
       ],
       "pools": [],
@@ -2447,10 +2021,991 @@
     ],
     "count": "-1",
     "meta": {
-     "nextPageToken": "292093441000100001",
-     "prevPageToken": "292096191000110001"
+     "nextPageToken": "292095741000040001",
+     "prevPageToken": "292099851000100001"
     }
    }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209985",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.961Z",
+   "ttfbMs": 237,
+   "durationMs": 240,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209981",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.965Z",
+   "ttfbMs": 56,
+   "durationMs": 56,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/TRON.TRX?height=29209981",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.966Z",
+   "ttfbMs": 227,
+   "durationMs": 229,
+   "body": {
+    "asset_tor_price": "27890429"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209964",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.969Z",
+   "ttfbMs": 62,
+   "durationMs": 63,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48?height=29209964",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.971Z",
+   "ttfbMs": 259,
+   "durationMs": 264,
+   "body": {
+    "asset_tor_price": "100094331"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/ZEC.ZEC?height=29209964",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.975Z",
+   "ttfbMs": 259,
+   "durationMs": 261,
+   "body": {
+    "asset_tor_price": "60511739918"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209963",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.977Z",
+   "ttfbMs": 323,
+   "durationMs": 324,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48?height=29209963",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.981Z",
+   "ttfbMs": 316,
+   "durationMs": 317,
+   "body": {
+    "asset_tor_price": "100094984"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209960",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.984Z",
+   "ttfbMs": 337,
+   "durationMs": 338,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/XRP.XRP?height=29209960",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.987Z",
+   "ttfbMs": 337,
+   "durationMs": 338,
+   "body": {
+    "asset_tor_price": "74114575"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209957",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.989Z",
+   "ttfbMs": 383,
+   "durationMs": 385,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48?height=29209957",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.991Z",
+   "ttfbMs": 385,
+   "durationMs": 386,
+   "body": {
+    "asset_tor_price": "100098005"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209956",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.992Z",
+   "ttfbMs": 436,
+   "durationMs": 438,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48?height=29209956",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.993Z",
+   "ttfbMs": 427,
+   "durationMs": 429,
+   "body": {
+    "asset_tor_price": "100098658"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209951",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.995Z",
+   "ttfbMs": 485,
+   "durationMs": 486,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48?height=29209951",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.996Z",
+   "ttfbMs": 488,
+   "durationMs": 489,
+   "body": {
+    "asset_tor_price": "100101920"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209950",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.997Z",
+   "ttfbMs": 547,
+   "durationMs": 548,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/TRON.TRX?height=29209950",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.998Z",
+   "ttfbMs": 542,
+   "durationMs": 543,
+   "body": {
+    "asset_tor_price": "27911006"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T?height=29209950",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:48.999Z",
+   "ttfbMs": 586,
+   "durationMs": 587,
+   "body": {
+    "asset_tor_price": "99838050"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209948",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.000Z",
+   "ttfbMs": 592,
+   "durationMs": 593,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209946",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.001Z",
+   "ttfbMs": 641,
+   "durationMs": 643,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48?height=29209946",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.002Z",
+   "ttfbMs": 630,
+   "durationMs": 638,
+   "body": {
+    "asset_tor_price": "100104747"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209945",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.003Z",
+   "ttfbMs": 697,
+   "durationMs": 698,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48?height=29209945",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.004Z",
+   "ttfbMs": 688,
+   "durationMs": 689,
+   "body": {
+    "asset_tor_price": "100105400"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209943",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.005Z",
+   "ttfbMs": 719,
+   "durationMs": 720,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48?height=29209943",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.005Z",
+   "ttfbMs": 739,
+   "durationMs": 740,
+   "body": {
+    "asset_tor_price": "100106270"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209942",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.006Z",
+   "ttfbMs": 774,
+   "durationMs": 775,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48?height=29209942",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.007Z",
+   "ttfbMs": 769,
+   "durationMs": 770,
+   "body": {
+    "asset_tor_price": "100106922"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209939",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.008Z",
+   "ttfbMs": 824,
+   "durationMs": 825,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D?height=29209939",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.009Z",
+   "ttfbMs": 815,
+   "durationMs": 816,
+   "body": {
+    "asset_tor_price": "100128155"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209938",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.010Z",
+   "ttfbMs": 866,
+   "durationMs": 867,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48?height=29209938",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.011Z",
+   "ttfbMs": 857,
+   "durationMs": 858,
+   "body": {
+    "asset_tor_price": "100109098"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209937",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.011Z",
+   "ttfbMs": 921,
+   "durationMs": 924,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D?height=29209937",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.012Z",
+   "ttfbMs": 921,
+   "durationMs": 923,
+   "body": {
+    "asset_tor_price": "100303343"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209936",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.012Z",
+   "ttfbMs": 972,
+   "durationMs": 974,
+   "body": {
+    "rune_price_in_tor": "44622994"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pool/BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D?height=29209936",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.013Z",
+   "ttfbMs": 970,
+   "durationMs": 973,
+   "body": {
+    "asset_tor_price": "100304540"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209933",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.014Z",
+   "ttfbMs": 1026,
+   "durationMs": 1026,
+   "body": {
+    "rune_price_in_tor": "44618811"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209847",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.014Z",
+   "ttfbMs": 1030,
+   "durationMs": 1031,
+   "body": {
+    "rune_price_in_tor": "44684004"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209801",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.015Z",
+   "ttfbMs": 1085,
+   "durationMs": 1086,
+   "body": {
+    "rune_price_in_tor": "44657099"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209782",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.015Z",
+   "ttfbMs": 1097,
+   "durationMs": 1098,
+   "body": {
+    "rune_price_in_tor": "44648561"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209751",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.016Z",
+   "ttfbMs": 1138,
+   "durationMs": 1140,
+   "body": {
+    "rune_price_in_tor": "44647991"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209717",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.016Z",
+   "ttfbMs": 1136,
+   "durationMs": 1139,
+   "body": {
+    "rune_price_in_tor": "44588256"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209619",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.017Z",
+   "ttfbMs": 1187,
+   "durationMs": 1188,
+   "body": {
+    "rune_price_in_tor": "44588256"
+   }
+  },
+  {
+   "phase": "prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/network?height=29209574",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:49.018Z",
+   "ttfbMs": 1200,
+   "durationMs": 1201,
+   "body": {
+    "rune_price_in_tor": "44574568"
+   }
+  },
+  {
+   "phase": "old-prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_midgard/v2/history/rune?interval=hour&from=1790164800&to=1790168400",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:50.220Z",
+   "ttfbMs": 288,
+   "durationMs": 289,
+   "body": {
+    "intervals": [
+     {
+      "endTime": "1790168400",
+      "runePriceUSD": "0.6404912165676557",
+      "startTime": "1790164800"
+     }
+    ],
+    "meta": {
+     "endRunePriceUSD": "0.6404912165676557",
+     "endTime": "1790168400",
+     "startRunePriceUSD": "0.6404912165676557",
+     "startTime": "1790164800"
+    }
+   }
+  },
+  {
+   "phase": "old-prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_midgard/v2/history/depths/BTC.BTC?interval=hour&from=1790164800&to=1790168400",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:50.221Z",
+   "ttfbMs": 1274,
+   "durationMs": 1275,
+   "body": {
+    "intervals": [
+     {
+      "assetDepth": "17751314886",
+      "assetPrice": "133645.74257386834",
+      "assetPriceUSD": "85598.92425022468",
+      "closePriceUSD": "85844.3571444548",
+      "endTime": "1790168400",
+      "highPriceUSD": "85936.59865563222",
+      "liquidityUnits": "232461951305480",
+      "lowPriceUSD": "85620.23738792425",
+      "luvi": "NaN",
+      "membersCount": "2996",
+      "openPriceUSD": "85877.47634346643",
+      "runeDepth": "2372387659602033",
+      "startTime": "1790164800",
+      "synthSupply": "54049458601",
+      "synthUnits": "-677444253636898",
+      "units": "-444982302331418"
+     }
+    ],
+    "meta": {
+     "endAssetDepth": "17751314886",
+     "endLPUnits": "232461951305480",
+     "endMemberCount": "2996",
+     "endRuneDepth": "2372387659602033",
+     "endSynthUnits": "-677444253636898",
+     "endTime": "1790168400",
+     "luviIncrease": "NaN",
+     "priceShiftLoss": "0.9999879633504485",
+     "startAssetDepth": "17664590535",
+     "startLPUnits": "232461951305480",
+     "startMemberCount": "2996",
+     "startRuneDepth": "2384077764581808",
+     "startSynthUnits": "-671167539721941",
+     "startTime": "1790164800"
+    }
+   }
+  },
+  {
+   "phase": "old-prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_midgard/v2/pools",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:50.222Z",
+   "ttfbMs": 4278,
+   "durationMs": 4279,
+   "body": [
+    {
+     "asset": "AVAX.AVAX",
+     "assetPriceUSD": "5.299518193016787"
+    },
+    {
+     "asset": "AVAX.SOL-0XFE6B19286885A4F7F55ADAD09C3CD1F906D2478F",
+     "assetPriceUSD": "82.47062741378299"
+    },
+    {
+     "asset": "AVAX.USDC-0XB97EF9EF8734C71904D8002F8B6BC66DD9C48A6E",
+     "assetPriceUSD": "1"
+    },
+    {
+     "asset": "AVAX.USDT-0X9702230A8EA53601F5CD2DC00FDBC13D4DF4A8C7",
+     "assetPriceUSD": "0.9776363123494138"
+    },
+    {
+     "asset": "BASE.ETH",
+     "assetPriceUSD": "1397.8237708402241"
+    },
+    {
+     "asset": "BASE.USDC-0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+     "assetPriceUSD": "1.0045486193062423"
+    },
+    {
+     "asset": "BASE.VVV-0XACFE6019ED1A7DC6F7B508C02D1B04EC88CC21BF",
+     "assetPriceUSD": "29.57646247554526"
+    },
+    {
+     "asset": "BCH.BCH",
+     "assetPriceUSD": "178.64165303611102"
+    },
+    {
+     "asset": "BSC.BNB",
+     "assetPriceUSD": "439.8532474111795"
+    },
+    {
+     "asset": "BSC.BTCB-0X7130D2A12B9BCBFAE4F2634D864A1EE1CE3EAD9C",
+     "assetPriceUSD": "45548.82998449582"
+    },
+    {
+     "asset": "BSC.BUSD-0XE9E7CEA3DEDCA5984780BAFC599BD69ADD087D56",
+     "assetPriceUSD": "1.0099772483936678"
+    },
+    {
+     "asset": "BSC.ETH-0X2170ED0880AC9A755FD29B2688956BD959F933F8",
+     "assetPriceUSD": "1480.9493837944342"
+    },
+    {
+     "asset": "BSC.TWT-0X4B0F1812E5DF2A09796481FF14017E6005508003",
+     "assetPriceUSD": "0.42656499727990915"
+    },
+    {
+     "asset": "BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D",
+     "assetPriceUSD": "0.992738251444788"
+    },
+    {
+     "asset": "BSC.USDT-0X55D398326F99059FF775485246999027B3197955",
+     "assetPriceUSD": "0.5133308944078477"
+    },
+    {
+     "asset": "BTC.BTC",
+     "assetPriceUSD": "44979.92243156224"
+    },
+    {
+     "asset": "DOGE.DOGE",
+     "assetPriceUSD": "0.05374368217886638"
+    },
+    {
+     "asset": "ETH.AAVE-0X7FC66500C84A76AD7E9C93437BFC5AC33E2DDAE9",
+     "assetPriceUSD": "91.57453321934543"
+    },
+    {
+     "asset": "ETH.DAI-0X6B175474E89094C44DA98B954EEDEAC495271D0F",
+     "assetPriceUSD": "1.0053213439933368"
+    },
+    {
+     "asset": "ETH.DPI-0X1494CA1F11D487C2BBE4543E90080AEBA4BA3C2B",
+     "assetPriceUSD": "23.27418490086786"
+    },
+    {
+     "asset": "ETH.ETH",
+     "assetPriceUSD": "1458.6501854539038"
+    },
+    {
+     "asset": "ETH.FOX-0XC770EEFAD204B5180DF6A14EE197D99D808EE52D",
+     "assetPriceUSD": "0.0062142250012484305"
+    },
+    {
+     "asset": "ETH.GUSD-0X056FD409E1D7A124BD7017459DFEA2F387B6D5CD",
+     "assetPriceUSD": "1.0110218935543385"
+    },
+    {
+     "asset": "ETH.LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+     "assetPriceUSD": "7.096367608108069"
+    },
+    {
+     "asset": "ETH.LUSD-0X5F98805A4E8BE255A32880FDEC7F6728C6568BA0",
+     "assetPriceUSD": "1.0261249131851529"
+    },
+    {
+     "asset": "ETH.SNX-0XC011A73EE8576FB46F5E1C5751CA3B9FE0AF2A6F",
+     "assetPriceUSD": "0.42211906154808715"
+    },
+    {
+     "asset": "ETH.TGT-0X108A850856DB3F85D0269A2693D896B394C80325",
+     "assetPriceUSD": "0.004469689454558342"
+    },
+    {
+     "asset": "ETH.THOR-0XA5F2211B9B8170F694421F2046281775E8468044",
+     "assetPriceUSD": "0.03594011538870727"
+    },
+    {
+     "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+     "assetPriceUSD": "1.00742728659042"
+    },
+    {
+     "asset": "ETH.USDP-0X8E870D67F660D95D5BE530380D0EC0BD388289E1",
+     "assetPriceUSD": "1.0093892558531725"
+    },
+    {
+     "asset": "ETH.USDT-0XDAC17F958D2EE523A2206206994597C13D831EC7",
+     "assetPriceUSD": "0.802147290528204"
+    },
+    {
+     "asset": "ETH.VTHOR-0X815C23ECA83261B6EC689B60CC4A58B54BC24D8D",
+     "assetPriceUSD": "0.12371085364498403"
+    },
+    {
+     "asset": "ETH.WBTC-0X2260FAC5E5542A773AA44FBCFEDF7C193BC2C599",
+     "assetPriceUSD": "45853.62909797207"
+    },
+    {
+     "asset": "ETH.XRUNE-0X69FA0FEE221AD11012BAB0FDB45D444D3D2CE71C",
+     "assetPriceUSD": "0.00024780231898832895"
+    },
+    {
+     "asset": "ETH.YFI-0X0BC529C00C6401AEF6D220BE8C6EA1667F6AD93E",
+     "assetPriceUSD": "1982.248495931844"
+    },
+    {
+     "asset": "ETH.YUM-0XCE682C89C63D2850CB2CA898E44D6C7C30D897A6",
+     "assetPriceUSD": "0.0022487619277979033"
+    },
+    {
+     "asset": "GAIA.ATOM",
+     "assetPriceUSD": "0.9543086399052113"
+    },
+    {
+     "asset": "LTC.LTC",
+     "assetPriceUSD": "40.00914315430243"
+    },
+    {
+     "asset": "SOL.SOL",
+     "assetPriceUSD": "58.17829787312212"
+    },
+    {
+     "asset": "THOR.RUJI",
+     "assetPriceUSD": "0.09617732928431129"
+    },
+    {
+     "asset": "THOR.TCY",
+     "assetPriceUSD": "0.1167303011086495"
+    },
+    {
+     "asset": "TRON.TRX",
+     "assetPriceUSD": "0.17907617427215264"
+    },
+    {
+     "asset": "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T",
+     "assetPriceUSD": "0.989076162151098"
+    },
+    {
+     "asset": "XRP.XRP",
+     "assetPriceUSD": "0.609158674439518"
+    },
+    {
+     "asset": "ZEC.ZEC",
+     "assetPriceUSD": "613.2808985811747"
+    }
+   ]
+  },
+  {
+   "phase": "old-prices",
+   "method": "GET",
+   "url": "https://gateway.liquify.com/chain/thorchain_api/thorchain/pools",
+   "status": 200,
+   "startedAt": "2026-12-22T16:59:50.223Z",
+   "ttfbMs": 62,
+   "durationMs": 64,
+   "body": [
+    {
+     "asset": "AVAX.AVAX",
+     "asset_tor_price": "557987837"
+    },
+    {
+     "asset": "AVAX.SOL-0XFE6B19286885A4F7F55ADAD09C3CD1F906D2478F",
+     "asset_tor_price": "8137584278"
+    },
+    {
+     "asset": "AVAX.USDC-0XB97EF9EF8734C71904D8002F8B6BC66DD9C48A6E",
+     "asset_tor_price": "100012695"
+    },
+    {
+     "asset": "AVAX.USDT-0X9702230A8EA53601F5CD2DC00FDBC13D4DF4A8C7",
+     "asset_tor_price": "99977379"
+    },
+    {
+     "asset": "BASE.ETH",
+     "asset_tor_price": "147061856750"
+    },
+    {
+     "asset": "BASE.USDC-0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+     "asset_tor_price": "99999999"
+    },
+    {
+     "asset": "BASE.VVV-0XACFE6019ED1A7DC6F7B508C02D1B04EC88CC21BF",
+     "asset_tor_price": "2918383957"
+    },
+    {
+     "asset": "BCH.BCH",
+     "asset_tor_price": "17627017676"
+    },
+    {
+     "asset": "BSC.BNB",
+     "asset_tor_price": "44161058626"
+    },
+    {
+     "asset": "BSC.BTCB-0X7130D2A12B9BCBFAE4F2634D864A1EE1CE3EAD9C",
+     "asset_tor_price": "4535110297895"
+    },
+    {
+     "asset": "BSC.BUSD-0XE9E7CEA3DEDCA5984780BAFC599BD69ADD087D56",
+     "asset_tor_price": "99656995"
+    },
+    {
+     "asset": "BSC.ETH-0X2170ED0880AC9A755FD29B2688956BD959F933F8",
+     "asset_tor_price": "146916971789"
+    },
+    {
+     "asset": "BSC.TWT-0X4B0F1812E5DF2A09796481FF14017E6005508003",
+     "asset_tor_price": "42090241"
+    },
+    {
+     "asset": "BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D",
+     "asset_tor_price": "100128155"
+    },
+    {
+     "asset": "BSC.USDT-0X55D398326F99059FF775485246999027B3197955",
+     "asset_tor_price": "100042092"
+    },
+    {
+     "asset": "BTC.BTC",
+     "asset_tor_price": "4538086684597"
+    },
+    {
+     "asset": "DOGE.DOGE",
+     "asset_tor_price": "4738151"
+    },
+    {
+     "asset": "ETH.AAVE-0X7FC66500C84A76AD7E9C93437BFC5AC33E2DDAE9",
+     "asset_tor_price": "9035889566"
+    },
+    {
+     "asset": "ETH.DAI-0X6B175474E89094C44DA98B954EEDEAC495271D0F",
+     "asset_tor_price": "99991190"
+    },
+    {
+     "asset": "ETH.DPI-0X1494CA1F11D487C2BBE4543E90080AEBA4BA3C2B",
+     "asset_tor_price": "2296522374"
+    },
+    {
+     "asset": "ETH.ETH",
+     "asset_tor_price": "147019718273"
+    },
+    {
+     "asset": "ETH.FOX-0XC770EEFAD204B5180DF6A14EE197D99D808EE52D",
+     "asset_tor_price": "613173"
+    },
+    {
+     "asset": "ETH.GUSD-0X056FD409E1D7A124BD7017459DFEA2F387B6D5CD",
+     "asset_tor_price": "99799469"
+    },
+    {
+     "asset": "ETH.LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+     "asset_tor_price": "700216444"
+    },
+    {
+     "asset": "ETH.LUSD-0X5F98805A4E8BE255A32880FDEC7F6728C6568BA0",
+     "asset_tor_price": "101306666"
+    },
+    {
+     "asset": "ETH.SNX-0XC011A73EE8576FB46F5E1C5751CA3B9FE0AF2A6F",
+     "asset_tor_price": "41651549"
+    },
+    {
+     "asset": "ETH.TGT-0X108A850856DB3F85D0269A2693D896B394C80325",
+     "asset_tor_price": "441035"
+    },
+    {
+     "asset": "ETH.THOR-0XA5F2211B9B8170F694421F2046281775E8468044",
+     "asset_tor_price": "3546301"
+    },
+    {
+     "asset": "ETH.USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+     "asset_tor_price": "100067798"
+    },
+    {
+     "asset": "ETH.USDP-0X8E870D67F660D95D5BE530380D0EC0BD388289E1",
+     "asset_tor_price": "99854553"
+    },
+    {
+     "asset": "ETH.USDT-0XDAC17F958D2EE523A2206206994597C13D831EC7",
+     "asset_tor_price": "99907837"
+    },
+    {
+     "asset": "ETH.VTHOR-0X815C23ECA83261B6EC689B60CC4A58B54BC24D8D",
+     "asset_tor_price": "12206861"
+    },
+    {
+     "asset": "ETH.WBTC-0X2260FAC5E5542A773AA44FBCFEDF7C193BC2C599",
+     "asset_tor_price": "4542262488141"
+    },
+    {
+     "asset": "ETH.XRUNE-0X69FA0FEE221AD11012BAB0FDB45D444D3D2CE71C",
+     "asset_tor_price": "24451"
+    },
+    {
+     "asset": "ETH.YFI-0X0BC529C00C6401AEF6D220BE8C6EA1667F6AD93E",
+     "asset_tor_price": "195593445829"
+    },
+    {
+     "asset": "ETH.YUM-0XCE682C89C63D2850CB2CA898E44D6C7C30D897A6",
+     "asset_tor_price": "221890"
+    },
+    {
+     "asset": "GAIA.ATOM",
+     "asset_tor_price": "94164034"
+    },
+    {
+     "asset": "LTC.LTC",
+     "asset_tor_price": "4176724077"
+    },
+    {
+     "asset": "SOL.SOL",
+     "asset_tor_price": "5740588439"
+    },
+    {
+     "asset": "THOR.RUJI",
+     "asset_tor_price": "9490059"
+    },
+    {
+     "asset": "THOR.TCY",
+     "asset_tor_price": "11518072"
+    },
+    {
+     "asset": "TRON.TRX",
+     "asset_tor_price": "27905972"
+    },
+    {
+     "asset": "TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T",
+     "asset_tor_price": "99901039"
+    },
+    {
+     "asset": "XRP.XRP",
+     "asset_tor_price": "74067640"
+    },
+    {
+     "asset": "ZEC.ZEC",
+     "asset_tor_price": "60511739918"
+    }
+   ]
   }
  ]
 }

@@ -14,6 +14,8 @@ describe('transactions store', () => {
   const secondPageToken = recorded('first-page').meta.nextPageToken;
 
   beforeEach(() => {
+    // USD prices of transactions older than 40 days come from another api
+    vi.useFakeTimers({ now: new Date(capture.capturedAt), toFake: ['Date'] });
     network = replayNetwork({ capture });
     vi.spyOn(console, 'log').mockImplementation(() => {});
     transactionsStore = useTransactionsStore();
@@ -23,6 +25,7 @@ describe('transactions store', () => {
   afterEach(async () => {
     await flushPromises();
     vi.restoreAllMocks();
+    vi.useRealTimers();
     transactionsStore.clear();
     useWalletStore().$reset();
     network.restore();
@@ -56,19 +59,56 @@ describe('transactions store', () => {
 
   it('notices a pending transaction', async () => {
     const [latest, ...older] = recorded('first-page').actions;
-    network.override('/v2/actions', { ...recorded('first-page'), actions: [{ ...latest, status: 'pending', out: [] }, ...older] });
+    network.override('/v2/actions', { ...recorded('first-page'), actions: [{ ...latest, type: 'swap', status: 'pending', out: [] }, ...older] });
 
     await transactionsStore.loadTransactions();
 
     expect(transactionsStore.isAnyPendingTransaction).toBe(true);
   });
 
+  describe('USD values', () => {
+    const [{ height, date }] = recorded('first-page').actions;
+    const runePrice = Number(capture.entries.find(({ url }) => url.endsWith(`network?height=${height}`)).body.rune_price_in_tor) / 1e8;
+    async function loadTransfer(type: string, metadata = {}) {
+      const createSide = (address: string) => [{ address, coins: [{ asset: 'THOR.RUNE', amount: '1000000000' }], txID: 'A20D30E7' }];
+      const action = { type, status: 'success', date, height, in: createSide(capture.address), out: createSide('thor1other'), metadata };
+      network.override('/v2/actions', { actions: [action], count: '1', meta: { nextPageToken: '1' } });
+      await transactionsStore.loadTransactions();
+      await flushPromises();
+      return transactionsStore.transactions[0];
+    }
+
+    it('are calculated with the price from the block of the transaction', async () => {
+      expect((await loadTransfer('send')).spent[0].usdValue).toBeCloseTo(10 * runePrice);
+    });
+
+    it('are known for all recorded swaps and refunds', async () => {
+      await transactionsStore.loadTransactions();
+
+      const coins = () => transactionsStore.transactions.flatMap(({ spent, received }) => [...spent, ...received]);
+      await expect.poll(() => coins().every(({ usdValue }) => usdValue > 0)).toBe(true);
+    });
+
+    it('are not given for failed transactions', async () => {
+      expect((await loadTransfer('failed')).spent[0].usdValue).toBeUndefined();
+    });
+
+    it('do not break the list when prices can not be loaded', async () => {
+      network.override('/thorchain/', 'error', 400);
+      await transactionsStore.loadTransactions();
+
+      expect(transactionsStore).toMatchObject({ hasError: false, isLoading: false });
+      expect(transactionsStore.transactions).toHaveLength(10);
+    });
+  });
+
   describe('transfer which is an instruction for THORChain', () => {
+    const [{ height, date }] = recorded('first-page').actions;
     const createAction = (type: string, memo: string, metadataName = type) => ({
       type,
       status: 'success',
-      date: '1752288600000000000',
-      height: '21918542',
+      date,
+      height,
       in: [{ address: capture.address, coins: [{ asset: 'THOR.RUNE', amount: '1000000000' }], txID: 'A20D30E7' }],
       out: [] as object[],
       metadata: { [metadataName]: { memo } }

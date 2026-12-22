@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import type { ThorchainTransaction } from '~/types';
 import { fetchTransactions, fetchTransactionsCount, type TransactionFilter, TRANSACTIONS_PER_PAGE } from '~/util/transactions';
+import { fetchUsdPrice } from '~/util/usdPrices';
 
 // only the latest request can change the list, a response to an older one (other page, filter or wallet) is ignored
 let lastRequestId = 0;
@@ -53,6 +54,7 @@ export const useTransactionsStore = defineStore('transactions', {
         this.transactions = transactions;
         this.page = page;
         this.pageTokens = [...this.pageTokens.slice(0, page + 1), ...(nextPageToken ? [nextPageToken] : [])];
+        this.loadUsdValues(); // the list is shown without waiting for them
       } catch (error) {
         // eslint-disable-next-line no-console
         console.log('Error fetching transactions =>', error);
@@ -70,6 +72,14 @@ export const useTransactionsStore = defineStore('transactions', {
       if (!this.isLoading) {
         await this.loadPage(this.page);
       }
+    },
+    async loadUsdValues() {
+      // nothing was moved by a failed transaction
+      const transactions = this.transactions.filter(({ status }) => status !== 'failed');
+      await Promise.all(transactions.flatMap(transaction => [...transaction.spent, ...transaction.received].map(async (coin) => {
+        const price = await fetchUsdPrice(coin.asset, transaction);
+        coin.usdValue = price && price * Number(coin.amount) / 1e8;
+      })));
     },
     async loadTotal() {
       const walletStore = useWalletStore();

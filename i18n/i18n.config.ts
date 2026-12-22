@@ -84,6 +84,7 @@ export default defineI18nConfig(() => ({
       transactions: 'Transactions',
       transactionHistory: {
         filter: 'Show',
+        usdValue: 'Value at the time of the transaction',
         filters: {
           all: 'All',
           swaps: 'Swaps',
@@ -434,6 +435,7 @@ export default defineI18nConfig(() => ({
       transactions: 'Transakcje',
       transactionHistory: {
         filter: 'Pokaż',
+        usdValue: 'Wartość w momencie transakcji',
         filters: {
           all: 'Wszystkie',
           swaps: 'Wymiany',

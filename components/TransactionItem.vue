@@ -64,6 +64,11 @@ function formatCoin({ asset, amount }: TransactionCoin) {
   return `${formatAmount(amount)} ${asset.ticker}`;
 }
 
+function formatUsd(value: number) {
+  const format = (usd: number) => usd.toLocaleString(locale.value, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol' });
+  return value < 0.01 ? `< ${format(0.01)}` : `≈ ${format(value)}`;
+}
+
 function formatPercent(value: number) {
   return `${value.toLocaleString(locale.value)}%`;
 }
@@ -100,9 +105,11 @@ function copy(text: string) {
         <span class="flex flex-col sm:items-end min-w-0 text-sm sm:text-right break-all" :class="{ 'line-through text-muted': isFailed }" data-test="amounts">
           <span v-for="(coin, index) in transaction.spent" :key="`spent-${index}`" class="flex flex-wrap sm:justify-end items-center gap-x-1.5">
             {{ spentSign }}{{ formatCoin(coin) }} <AssetTypeBadge :type="coin.asset.type" />
+            <span v-if="coin.usdValue" class="text-xs text-muted" :title="$t('transactionHistory.usdValue')" data-test="usd">{{ formatUsd(coin.usdValue) }}</span>
           </span>
           <span v-for="(coin, index) in transaction.received" :key="`received-${index}`" class="flex flex-wrap sm:justify-end items-center gap-x-1.5" :class="{ 'text-success': !isFailed }">
             {{ isFailed ? '' : '+' }}{{ formatCoin(coin) }} <AssetTypeBadge :type="coin.asset.type" />
+            <span v-if="coin.usdValue" class="text-xs text-muted" :title="$t('transactionHistory.usdValue')" data-test="usd">{{ formatUsd(coin.usdValue) }}</span>
           </span>
           <span v-if="transaction.targetAsset" class="flex items-center gap-x-1.5 text-muted">
             → {{ transaction.targetAsset.ticker }} <AssetTypeBadge :type="transaction.targetAsset.type" />
