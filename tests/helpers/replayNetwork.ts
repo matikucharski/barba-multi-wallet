@@ -1,10 +1,11 @@
 import { http, HttpResponse, passthrough } from 'msw';
 import { setupServer } from 'msw/node';
 import { vi } from 'vitest';
+import recordedSecuredAssetsCapture from '../fixtures/secured-assets.capture.json';
 import recordedCapture from '../fixtures/swap-trade-assets.capture.json';
 
 /**
- * Replays network traffic recorded in the browser with tests/tools/record-swap-traffic.mjs,
+ * Replays network traffic recorded with the scripts from tests/tools,
  * so stores and components can be tested against real THORChain responses without network access.
  * Requests are intercepted on the http level (MSW), which covers axios used by xchainjs libs and fetch used
  * by the cosmos rpc client. Nuxt's $fetch is replaced as well, because the test runtime routes it on its own.
@@ -40,12 +41,15 @@ export interface ReplayOptions {
    * Multiplier of the recorded response time: 0 (default) responds immediately, 1 responds as slow as the real api did.
    */
   latency?: number
+  /** Recording to replay, the swap of trade assets by default. */
+  capture?: Capture
 }
 
 export const capture = recordedCapture as Capture;
+export const securedAssetsCapture = recordedSecuredAssetsCapture as Capture;
 
-export function findEntry(urlPart: string): CaptureEntry {
-  const entry = capture.entries.find(e => e.url.includes(urlPart));
+export function findEntry(urlPart: string, { entries }: Capture = capture): CaptureEntry {
+  const entry = entries.find(e => e.url.includes(urlPart));
   if (!entry) { throw new Error(`No recorded entry for ${urlPart}`); }
   return entry;
 }
@@ -72,13 +76,14 @@ function parseBody(body: unknown) {
 }
 
 export function replayNetwork(options: ReplayOptions = {}) {
+  const { entries } = options.capture ?? capture;
   const calls: ReplayedCall[] = [];
   const unmatched: ReplayedCall[] = [];
   const overrides: Override[] = [];
 
   async function respond(method: string, url: string, postData?: any): Promise<{ status: number, body: any }> {
     const call = { method: method.toUpperCase(), url, postData };
-    const entry = capture.entries.find((e) => {
+    const entry = entries.find((e) => {
       if (e.method !== call.method || normalizeUrl(e.url) !== normalizeUrl(url)) { return false; }
       // json-rpc calls share one url, they differ by the rpc method and its params
       return !e.postData || (e.postData.method === postData?.method && JSON.stringify(e.postData.params) === JSON.stringify(postData?.params));

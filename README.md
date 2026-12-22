@@ -79,11 +79,10 @@ Unit tests run with Vitest inside a Nuxt runtime (`@nuxt/test-utils`):
 npm test
 ```
 
-Tests do not touch the network. They replay THORChain traffic recorded from the real app
-(`tests/fixtures/swap-trade-assets.capture.json`) through `tests/helpers/replayNetwork.ts`;
-a request which is missing in the recording fails the test.
+Tests do not touch the network. They replay recorded THORChain traffic (`tests/fixtures/*.capture.json`)
+through `tests/helpers/replayNetwork.ts`; a request which is missing in the recording fails the test.
 
-To record the traffic again (requests, responses and timing of balances, pools, swap quote for
+To record the traffic of `swap-trade-assets.capture.json` again (requests, responses and timing of balances, pools, swap quote for
 trade assets and swap history), start the dev server and run the recorder. It drives a headless
 Brave with a temporary profile through the DevTools protocol, opens the wallet watch-only for the given
 public address and stops at the swap estimate, so nothing is signed or broadcast:
@@ -93,3 +92,10 @@ npm run test:record -- <thor address with trade asset balances> BTC.BTC,LTC.LTC,
 ```
 
 Use `BROWSER_BIN` to record with another Chromium based browser.
+
+Responses for secured assets (`secured-assets.capture.json`) come only from public endpoints, so they are
+recorded without the app:
+
+```bash
+npm run test:record:secured
+```

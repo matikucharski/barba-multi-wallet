@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { AssetType } from '@xchainjs/xchain-util';
 import { coinLogoMap } from '~/util/fileUtils';
 
 const isSidebarOpen = defineModel('isSidebarOpen', { required: true }) as Ref<boolean>;
@@ -25,12 +24,7 @@ async function fetchTransactions() {
     >
       <template #title>
         {{ transaction.assetIn.ticker }}
-        <UBadge v-if="transaction.assetIn && transaction.assetIn.type === AssetType.SYNTH" color="info" variant="soft" size="sm">
-          synth
-        </UBadge>
-        <UBadge v-if="transaction.assetIn && transaction.assetIn.type === AssetType.TRADE" color="primary" variant="soft" size="sm">
-          trade
-        </UBadge>
+        <AssetTypeBadge :type="transaction.assetIn.type" />
       </template>
       <template #icon>
         <UAvatar
@@ -57,12 +51,7 @@ async function fetchTransactions() {
     >
       <template #title>
         {{ transaction.assetOut.ticker }}
-        <UBadge v-if="transaction.assetOut && transaction.assetOut.type === AssetType.SYNTH" color="info" variant="soft" size="sm">
-          synth
-        </UBadge>
-        <UBadge v-if="transaction.assetOut && transaction.assetOut.type === AssetType.TRADE" color="primary" variant="soft" size="sm">
-          trade
-        </UBadge>
+        <AssetTypeBadge :type="transaction.assetOut.type" />
       </template>
       <template #icon>
         <UAvatar

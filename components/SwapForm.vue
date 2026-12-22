@@ -16,7 +16,7 @@ import { thorchainCheckTx, thorchainQuery } from '~/api/thorchainMidgard';
 import { THORCHAIN_TRACKER_URL } from '~/api/thorchainEndpoints';
 import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
 import { chainFullNameMap, getDecimalsForAsset, isChainAsset, AssetBTC, getChainForAsset } from '~/util';
-import { utxoAssets, assetsForTrading, allAssets } from '~/util/whitelistedAssets';
+import { utxoAssets, assetsForTrading, allAssets, whitelistedSecuredAssets } from '~/util/whitelistedAssets';
 import { getFeesWithRatesForAsset, getWalletWithSeed } from '~/util/walletUtils';
 import { useSwapStore } from '~/stores/swap';
 // import { bchParams } from '~/util/bchClient';
@@ -42,11 +42,12 @@ const toast = useToast();
 const { thorAddress, getParsedAllBalances, affFee, chainsToShow, getAssetsFromBalance, getAddressForAsset } = storeToRefs(walletStore);
 
 const { swapInputAsset } = storeToRefs(swapStore);
-const inputAsset = ref(swapInputAsset.value || AssetRuneNative) as Ref<AnyAsset>;
+const { isPoolInactive } = storeToRefs(usePoolsStore());
+const inputAsset = ref(AssetRuneNative) as Ref<AnyAsset>;
 const outputAsset = ref() as Ref<AnyAsset>;
 
 const inputAmount = ref(0);
-const inputChain = ref({ chainFullName: 'Thorchain', chain: 'THOR' }); // TODO - get from swapStore
+const inputChain = ref({ chainFullName: 'Thorchain', chain: 'THOR' });
 const destinationAddress = ref(thorAddress.value);
 const isCalculatingSwap = ref(false);
 const isStreamingSwap = ref(false);
@@ -79,6 +80,30 @@ const txUrl = ref('');
 const isConfirmPasswordModalOpen = ref(false);
 const swapStatus = ref(null);
 // *** SWAP DATA END ***
+
+function resetEstimate() {
+  isEstimationValid.value = false;
+  canSwap.value = false;
+  expectedOutput.value = 0;
+  estimateErrors.value = [];
+  inputAmountError.value = false;
+}
+
+useAssetFromWallet(swapInputAsset, isDoingSwap, (asset) => {
+  const chain = getChainForAsset(asset);
+  inputAsset.value = asset;
+  inputAmount.value = 0;
+  inputChain.value = { chain, chainFullName: chainFullNameMap[chain] };
+  resetEstimate();
+});
+
+// not every pair can be swapped, e.g. a trade asset can not be swapped to a secured one
+watch(inputAsset, () => {
+  if (inputAsset.value && outputAsset.value && !outputAssets().some(asset => eqAsset(asset, outputAsset.value))) {
+    outputAsset.value = undefined;
+    resetEstimate();
+  }
+});
 
 watchEffect(async (_onCleanup) => {
   if (inputAmount.value && inputAsset.value && outputAsset.value && affFee.value) {
@@ -121,6 +146,9 @@ watchEffect((_onCleanup) => {
   }
 });
 
+// such assets can not be chosen from the list, but the wallet panel can open the form with one of them
+const inactivePoolAsset = computed(() => [inputAsset.value, outputAsset.value].find(asset => isPoolInactive.value(asset)));
+
 function selectFirstAssetFromChain(chain: Chain) {
   inputAsset.value = walletStore.getAssetsFromBalance(chain)[0];
 }
@@ -136,7 +164,7 @@ const percentageOff = computed(() => {
 // const tAMM = new ThorchainAMM(thorchainQuery);
 
 function canDoEstimate() {
-  return inputAmount.value > 0 && !!inputAsset.value && !!outputAsset.value && !isCalculatingSwap.value && !isDoingSwap.value;
+  return inputAmount.value > 0 && !!inputAsset.value && !!outputAsset.value && !inactivePoolAsset.value && !isCalculatingSwap.value && !isDoingSwap.value;
 }
 function canDoSwap() {
   // add canSwap checking
@@ -309,9 +337,13 @@ function outputAssets() {
     return allAssets;
   }
   if (isTradeAsset(inputAsset.value)) {
-    return assetsForTrading;
+    return assetsForTrading.filter(asset => !eqAsset(asset, inputAsset.value));
   }
-  return utxoAssets;
+  // L1 and secured assets can be swapped with each other. L1 asset and its own secured version are left out,
+  // because deposit and withdraw convert them 1:1 without the swap fee
+  return [...utxoAssets, ...whitelistedSecuredAssets].filter((asset) => {
+    return asset.chain !== inputAsset.value.chain || asset.symbol !== inputAsset.value.symbol;
+  });
 }
 
 </script>
@@ -343,15 +375,16 @@ function outputAssets() {
           />
         </template>
       </UInput>
-      <AssetInputMenu v-model="inputAsset" size="xl" class="flex-1" :option-assets="getAssetsFromBalance(inputChain.chain)" :balances="getParsedAllBalances" />
+      <AssetInputMenu v-model="inputAsset" size="xl" class="flex-1" :option-assets="getAssetsFromBalance(inputChain.chain)" :balances="getParsedAllBalances" is-for-swap />
     </div>
 
     <USeparator icon="i-heroicons-arrows-up-down-16-solid" />
 
     <div class="flex flex-col sm:flex-row gap-2 pt-3">
       <UInput v-model="expectedOutput" disabled :loading="isCalculatingSwap" class="flex-1" size="xl" />
-      <AssetInputMenu v-model="outputAsset" size="xl" class="flex-1" :option-assets="outputAssets()" :balances="getParsedAllBalances" />
+      <AssetInputMenu v-model="outputAsset" size="xl" class="flex-1" :option-assets="outputAssets()" :balances="getParsedAllBalances" is-for-swap />
     </div>
+    <InactivePoolAlert :asset="inactivePoolAsset" class="mt-3" />
     <div v-if="inputAsset && outputAsset" class="mt-3">
       <small>
         1

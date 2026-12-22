@@ -4,6 +4,7 @@ import { decryptFromKeystore } from '@xchainjs/xchain-crypto';
 
 // const toast = useToast();
 const walletStore = useWalletStore();
+const poolsStore = usePoolsStore();
 const { t } = useI18n();
 
 interface KeystoreFormType {
@@ -32,6 +33,7 @@ async function login(event: FormSubmitEvent<KeystoreFormType>) {
       // eslint-disable-next-line no-console
       console.log('Fetched address data');
     });
+    poolsStore.fetchInactivePools();
     await walletStore.purgeAllClients();
     walletStore.fetchAllBalances().catch((err) => {
       // eslint-disable-next-line no-console

@@ -8,11 +8,11 @@ definePageMeta({
 <template>
   <UDashboardPanel id="deposit">
     <template #header>
-      <UDashboardNavbar :title="$t('depositTradeToken')" />
+      <UDashboardNavbar :title="$t('depositAsset')" />
     </template>
     <template #body>
       <div class="w-full max-w-2xl mx-auto flex flex-col gap-4">
-        <DepositTradeAssetForm />
+        <DepositAssetForm />
       </div>
     </template>
   </UDashboardPanel>

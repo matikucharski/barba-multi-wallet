@@ -12,7 +12,8 @@
     "lint": "eslint --fix .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:record": "node tests/tools/record-swap-traffic.mjs"
+    "test:record": "node tests/tools/record-swap-traffic.mjs",
+    "test:record:secured": "node tests/tools/record-secured-assets.mjs"
   },
   "devDependencies": {
     "@iconify-json/eos-icons": "^1.2.4",

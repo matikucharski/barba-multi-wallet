@@ -2,9 +2,12 @@
 import {
   type AnyAsset,
   type Asset,
+  assetToString,
   AssetType,
   type BaseAmount,
-  type Chain, type TokenAsset,
+  type Chain,
+  type SecuredAsset,
+  type TokenAsset,
   type TradeAsset
 } from '@xchainjs/xchain-util';
 import { coinLogoMap } from '~/util/fileUtils';
@@ -35,18 +38,21 @@ interface AssetListParsedBalance {
 const isReceiveModalOpened = ref(false);
 const selectedReceiveAsset = ref(null) as Ref<AnyAsset | null>;
 
-function sendAction() {
+// Actions pass a copy of the asset, so an already opened form notices also the same asset chosen again.
+// It has to be assigned: $patch would merge it into the previous asset instead of replacing it.
+function sendAction(asset: AnyAsset) {
   isSidebarOpen.value = false;
+  transferStore.inputSendAsset = { ...asset };
   navigateTo(localePath('send'));
 }
 function depositAction(asset: Asset | TokenAsset) {
   isSidebarOpen.value = false;
-  transferStore.$patch({ inputDepositAsset: asset });
+  transferStore.inputDepositAsset = { ...asset };
   navigateTo(localePath('deposit'));
 }
-function withdrawAction(asset: TradeAsset) {
+function withdrawAction(asset: TradeAsset | SecuredAsset) {
   isSidebarOpen.value = false;
-  transferStore.$patch({ inputAsset: asset });
+  transferStore.inputAsset = { ...asset };
   navigateTo(localePath('withdraw'));
 }
 function receiveAction(asset: AnyAsset) {
@@ -56,7 +62,7 @@ function receiveAction(asset: AnyAsset) {
 }
 function swapAction(asset: AnyAsset) {
   isSidebarOpen.value = false;
-  swapStore.$patch({ swapInputAsset: asset });
+  swapStore.swapInputAsset = { ...asset };
   navigateTo(localePath('swap'));
 }
 
@@ -110,17 +116,14 @@ function balanceToTable(chain: Chain): AssetListParsedBalance[] {
 
       <AssetCard
         v-for="asset in balanceToTable(chain)"
-        :key="asset.assetString"
+        :key="assetToString(asset.asset)"
         :description="asset.amount.toFixed(asset.amountRaw.decimal)"
       >
         <template #title>
           {{ asset.assetString }}
-          <UBadge v-if="asset && asset.type === AssetType.SYNTH" color="info" variant="soft" size="sm">
-            synth
-          </UBadge>
-          <UBadge v-if="asset && asset.type === AssetType.TRADE" color="primary" variant="soft" size="sm">
-            trade
-          </UBadge>
+          <AssetTypeInfoButton :asset="asset.asset">
+            <AssetTypeBadge :type="asset.type" />
+          </AssetTypeInfoButton>
         </template>
         <template #icon>
           <UAvatar
@@ -131,7 +134,7 @@ function balanceToTable(chain: Chain): AssetListParsedBalance[] {
         </template>
         <template #links>
           <UTooltip v-if="asset && asset.type !== AssetType.TRADE" :text="$t('send')">
-            <UButton color="neutral" variant="ghost" icon="i-heroicons-arrow-right-circle-20-solid" @click="sendAction" />
+            <UButton color="neutral" variant="ghost" icon="i-heroicons-arrow-right-circle-20-solid" @click="sendAction(asset.asset)" />
           </UTooltip>
           <UTooltip v-if="asset && asset.type !== AssetType.TRADE" :text="$t('receive')">
             <UButton color="neutral" variant="ghost" icon="i-heroicons-arrow-left-circle-20-solid" @click="receiveAction(asset.asset)" />
@@ -139,10 +142,10 @@ function balanceToTable(chain: Chain): AssetListParsedBalance[] {
           <UTooltip :text="$t('swap')">
             <UButton color="neutral" variant="ghost" icon="i-heroicons-arrows-right-left-20-solid" @click="swapAction(asset.asset)" />
           </UTooltip>
-          <UTooltip v-if="asset && asset.type === AssetType.TRADE" :text="$t('withdrawTradingAsset')">
-            <UButton color="neutral" variant="ghost" icon="i-heroicons-arrow-up-on-square-20-solid" @click="withdrawAction(asset.asset as TradeAsset)" />
+          <UTooltip v-if="asset && [AssetType.TRADE, AssetType.SECURED].includes(asset.type)" :text="$t('withdrawAsset')">
+            <UButton color="neutral" variant="ghost" icon="i-heroicons-arrow-up-on-square-20-solid" @click="withdrawAction(asset.asset as TradeAsset | SecuredAsset)" />
           </UTooltip>
-          <UTooltip v-if="asset && asset.assetString !== 'THOR.RUNE' && asset.type === AssetType.NATIVE" :text="$t('depositTradingAsset')">
+          <UTooltip v-if="asset && chain !== 'THOR' && asset.type === AssetType.NATIVE" :text="$t('depositAsset')">
             <UButton color="neutral" variant="ghost" icon="i-heroicons-arrow-down-on-square-20-solid" @click="depositAction(asset.asset as Asset | TokenAsset)" />
           </UTooltip>
         </template>

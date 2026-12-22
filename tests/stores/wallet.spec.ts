@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
-import { assetToString, AssetType } from '@xchainjs/xchain-util';
-import { capture, findEntry, replayNetwork } from '../helpers/replayNetwork';
+import { assetFromStringEx, assetToString, AssetType } from '@xchainjs/xchain-util';
+import { capture, findEntry, replayNetwork, securedAssetsCapture } from '../helpers/replayNetwork';
 import { useWalletStore } from '~/stores/wallet';
 import { useTransactionsStore } from '~/stores/transactions';
 import type { Keystore, ThorchainTransaction } from '~/types';
@@ -118,6 +118,38 @@ describe('wallet store', () => {
       expect(walletStore.errorFetchingBalance).toBeTruthy();
       expect(walletStore.isLoadingTHORBalance).toBe(false);
       expect(walletStore.thorBalances).toEqual([]);
+    });
+  });
+
+  describe('secured assets', () => {
+    let network: ReturnType<typeof replayNetwork>;
+
+    beforeEach(() => {
+      network = replayNetwork({ capture: securedAssetsCapture });
+      walletStore.$patch({ thorAddress: securedAssetsCapture.address });
+    });
+    afterEach(() => {
+      network.restore();
+    });
+
+    it('are loaded with the THORChain balance, also from chains which the wallet does not support', async () => {
+      await walletStore.fetchChainBalance('THOR');
+
+      expect(walletStore.errorFetchingBalance).toBeNull();
+      const securedAssets = walletStore.getSecuredAssetsFromBalance;
+      expect(securedAssets.every(asset => asset.type === AssetType.SECURED)).toBe(true);
+      expect(securedAssets.map(asset => assetToString(asset))).toEqual(expect.arrayContaining(['BTC-BTC', 'LTC-LTC', 'SOL-SOL', 'TRON-TRX']));
+      expect(walletStore.getTradeAssetsFromBalance).toEqual([]);
+      // RUNE stays on top of the list
+      expect(walletStore.getParsedThorBalance[0].assetString).toBe('THOR.RUNE');
+    });
+
+    it('belong to the THORChain address, not to the address of their L1 chain', () => {
+      walletStore.$patch({ btcAddress: 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu' });
+
+      expect(walletStore.getAddressForAsset(assetFromStringEx('BTC-BTC'))).toBe(securedAssetsCapture.address);
+      expect(walletStore.getAddressForAsset(assetFromStringEx('BTC~BTC'))).toBe(securedAssetsCapture.address);
+      expect(walletStore.getAddressForAsset(assetFromStringEx('BTC.BTC'))).toBe('bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu');
     });
   });
 });

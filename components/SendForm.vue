@@ -3,7 +3,7 @@ import { type AnyAsset, assetAmount, assetToBase, baseToAsset, eqAsset } from '@
 import type { Ref } from 'vue';
 import type { FeeOption } from '@xchainjs/xchain-client';
 import type { InputEvent, ParsedBalance } from '~/types';
-import { chainFullNameMap, getChainAssetForAsset, isAssetUTXOChain, isChainAsset } from '~/util';
+import { chainFullNameMap, getChainAssetForAsset, getChainForAsset, isAssetUTXOChain, isChainAsset } from '~/util';
 import {
   getExplorerTxUrlForAsset, getFeeRatesForAsset, getFeesWithRatesForAsset,
   getTransferFeesForAsset,
@@ -12,12 +12,16 @@ import {
 } from '~/util/walletUtils';
 import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
 import { AssetRuneNative } from '~/util/thorClient';
+import { useTransferStore } from '~/stores/transfer';
 
 const walletStore = useWalletStore();
+const transferStore = useTransferStore();
 const { t } = useI18n();
 const toast = useToast();
 
 const { getAssetsFromThorBalance, chainsToShow, getAssetsFromBalance, getParsedAllBalances, getAddressForAsset } = storeToRefs(walletStore);
+
+const { inputSendAsset } = storeToRefs(transferStore);
 
 const isQrCodeModalOpened = ref(false);
 const isLoading = ref(false);
@@ -59,6 +63,14 @@ const chainOptions = computed(() => {
 function findBalance(asset: AnyAsset) {
   return getParsedAllBalances.value.find(bal => eqAsset(asset, bal.asset));
 }
+useAssetFromWallet(inputSendAsset, isLoading, (asset) => {
+  if (findBalance(asset)) {
+    const chain = getChainForAsset(asset);
+    inputAsset.value = asset;
+    inputAmount.value = 0;
+    inputChain.value = { chain, chainFullName: chainFullNameMap[chain] };
+  }
+});
 // TODO - make it work with subtracting potential fee for base assets
 async function setMaxAmount() {
   // inputAmountError.value = false;
