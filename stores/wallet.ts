@@ -21,6 +21,12 @@ function getDefaultAffiliateFee() {
 console.log('init wallet store');
 
 type AddressPrefixesType = 'thorAddress';
+
+// THORChain is needed also when it is hidden in settings, because the wallet does all swaps through it
+function withThorchain(chains: Chain[]): Chain[] {
+  return [...new Set(['THOR', ...chains])];
+}
+
 export const useWalletStore = defineStore('wallet', {
   state: () => ({
     isSignedIn: false,
@@ -55,7 +61,7 @@ export const useWalletStore = defineStore('wallet', {
     },
     purgeAllClients() {
       return Promise.all(
-        this.chainsToShow.map(chain => this.purgeClient(chain))
+        withThorchain(this.chainsToShow).map(chain => this.purgeClient(chain))
       );
     },
     async fetchChainAddress(chain: Chain, seed: string, walletIndex = 0) {
@@ -67,7 +73,7 @@ export const useWalletStore = defineStore('wallet', {
     },
     fetchSupportedAddresses(seed: string, walletIndex = 0) {
       return Promise.all(
-        this.chainsToShow.map(chain => this.fetchChainAddress(chain, seed, walletIndex))
+        withThorchain(this.chainsToShow).map(chain => this.fetchChainAddress(chain, seed, walletIndex))
       );
     },
     async fetchChainBalance(chain: Chain) {
@@ -205,6 +211,10 @@ export const useWalletStore = defineStore('wallet', {
         const prefix = chain.toLowerCase();
         return state[`${prefix}Address` as AddressPrefixesType];
       };
+    },
+    /** Addresses of chains enabled in settings and of THORChain */
+    getEnabledAddresses: (state): string[] => {
+      return withThorchain(state.chainsToShow).map(chain => state[`${chain.toLowerCase()}Address` as AddressPrefixesType]).filter(address => !!address);
     },
     getAssetsFromThorBalance: (state) => {
       return state.thorBalances.map(balance => balance.asset);

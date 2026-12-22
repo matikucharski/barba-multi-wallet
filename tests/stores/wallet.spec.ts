@@ -68,6 +68,31 @@ describe('wallet store', () => {
     });
   });
 
+  describe('addresses of enabled chains', () => {
+    const TEST_SEED = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+
+    it('do not include chains disabled in settings', () => {
+      walletStore.$patch({ btcAddress: 'bc1wallet', dogeAddress: 'Dwallet', chainsToShow: ['THOR', 'DOGE'] });
+      expect(walletStore.getEnabledAddresses).toEqual([capture.address, 'Dwallet']);
+
+      walletStore.$patch({ chainsToShow: ['THOR'] });
+      expect(walletStore.getEnabledAddresses).toEqual([capture.address]);
+    });
+
+    it('include THORChain also when it is disabled', async () => {
+      walletStore.$patch({ thorAddress: null, chainsToShow: ['DOGE'] });
+
+      await walletStore.fetchSupportedAddresses(TEST_SEED);
+
+      expect(walletStore.thorAddress).toMatch(/^thor1/);
+      expect(walletStore.getEnabledAddresses).toEqual([walletStore.thorAddress, 'DBus3bamQjgJULBJtYXpEzDWQRwF5iwxgC']);
+
+      await walletStore.purgeAllClients();
+      const { thorClient } = await import('~/util/thorClient');
+      await expect(thorClient.getAddressAsync()).rejects.toThrow();
+    });
+  });
+
   it('does not leave transactions in localStorage', async () => {
     await nextTick();
 

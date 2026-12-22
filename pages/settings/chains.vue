@@ -63,6 +63,7 @@ async function connectNewChains(seed: string) {
       chainsToShow: cachedChainsToShow.value
     });
     await walletStore.fetchSupportedAddresses(seed);
+    await walletStore.purgeAllClients();
     isConfirmPasswordModalOpen.value = false;
     toast.add({ title: t('successSaveChains'), color: 'success' });
   } finally {
