@@ -89,3 +89,34 @@ export type RawTradeAsset = {
   last_add_height: number;
   last_withdraw_height: number;
 };
+
+/**
+ * registering - the memo was sent to THORChain, reference is not known yet
+ * waiting - reference is known, the user can send the deposit
+ * swapping - THORChain has received the deposit
+ * failed - THORChain does not know the registration
+ */
+export type MemolessSwapStatus = 'registering' | 'waiting' | 'swapping' | 'done' | 'refunded' | 'expired' | 'failed';
+/** It is kept in localStorage, so amounts (integers with 8 decimals) are strings. */
+export type MemolessSwap = {
+  registrationHash: string;
+  /** THORChain address of the wallet which made the registration */
+  ownerAddress: string;
+  createdAt: number;
+  status: MemolessSwapStatus;
+  fromAsset: string;
+  toAsset: string;
+  /** Amount without the reference */
+  amount: string;
+  expectedOutput: string;
+  minOutput: string;
+  destinationAddress: string;
+  refundAddress: string;
+  memo: string;
+  reference?: string;
+  expiresAtHeight?: number;
+  depositTxId?: string;
+  depositAmount?: string;
+  output?: string;
+  isPartlyRefunded?: boolean;
+};

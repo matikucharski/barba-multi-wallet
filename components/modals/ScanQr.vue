@@ -21,7 +21,7 @@ watchEffect(async () => {
       (result) => {
         if (result) {
           emit('qrScanned', result.data);
-          navigator?.vibrate(200);
+          navigator.vibrate?.(200); // not available in Safari
           qrScanner.stop();
           isOpen.value = false;
         }
@@ -49,7 +49,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <UModal v-model:open="isOpen" title="Scan QR code">
+  <UModal v-model:open="isOpen" :title="$t('scanQr')">
     <template #body>
       <video ref="videoRef" />
     </template>

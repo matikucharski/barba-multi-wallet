@@ -1,6 +1,7 @@
 import { http, HttpResponse, passthrough } from 'msw';
 import { setupServer } from 'msw/node';
 import { vi } from 'vitest';
+import recordedMemolessCapture from '../fixtures/memoless-swap.capture.json';
 import recordedSecuredAssetsCapture from '../fixtures/secured-assets.capture.json';
 import recordedCapture from '../fixtures/swap-trade-assets.capture.json';
 
@@ -47,6 +48,7 @@ export interface ReplayOptions {
 
 export const capture = recordedCapture as Capture;
 export const securedAssetsCapture = recordedSecuredAssetsCapture as Capture;
+export const memolessCapture = recordedMemolessCapture as Capture;
 
 export function findEntry(urlPart: string, { entries }: Capture = capture): CaptureEntry {
   const entry = entries.find(e => e.url.includes(urlPart));
@@ -124,7 +126,8 @@ export function replayNetwork(options: ReplayOptions = {}) {
     Object.entries(fetchOptions.query ?? {}).forEach(([key, value]) => fullUrl.searchParams.set(key, value));
     const { status, body } = await respond(fetchOptions.method ?? 'GET', fullUrl.toString(), parseBody(fetchOptions.body));
     if (status >= 400) {
-      throw new Error(`[${fetchOptions.method ?? 'GET'}] "${fullUrl}": ${status}`);
+      // FetchError has the parsed response in `data`
+      throw Object.assign(new Error(`[${fetchOptions.method ?? 'GET'}] "${fullUrl}": ${status}`), { data: body });
     }
     return body;
   });

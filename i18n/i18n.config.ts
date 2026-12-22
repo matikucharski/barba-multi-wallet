@@ -77,6 +77,7 @@ export default defineI18nConfig(() => ({
       average: 'Average',
       successSent: 'Successfully sent',
       close: 'Close',
+      scanQr: 'Scan QR code',
       downloadKeystore: 'Download keystore file',
       chooseKeystore: 'Choose keystore file',
       back: 'Back',
@@ -118,6 +119,163 @@ export default defineI18nConfig(() => ({
         short: 'Cannot be swapped now: inactive pool',
         title: '{ticker} cannot be swapped right now',
         description: 'Every swap uses a THORChain liquidity pool, and the {ticker} pool is currently inactive. Swapping will be possible again when THORChain activates the pool.'
+      },
+      memoless: {
+        title: 'Swap from another wallet',
+        link: 'Coins in another wallet? Swap them from there',
+        description: 'Swap coins kept in any other wallet, without connecting it. You get an address and an exact amount to send, and THORChain does the rest.',
+        info: {
+          question: 'How does it work?',
+          title: 'How does a swap from another wallet work?',
+          description: 'Like a parcel locker: you leave instructions and get a number. Here the number is part of the amount you send.',
+          steps: {
+            note: {
+              title: 'You leave instructions',
+              description: 'Barba saves a note on THORChain: which coin you want, where to send it, and where to return your coins if the swap can not be done.'
+            },
+            number: {
+              title: 'THORChain gives you a number',
+              description: 'The note gets a 5-digit number, for example 20002. It works for one transfer and for about 6 hours.'
+            },
+            send: {
+              title: 'You send an exact amount',
+              description: 'You make a normal transfer from any wallet, without connecting it and without a memo. Your number is in the last 5 digits of the amount:'
+            },
+            swap: {
+              title: 'THORChain does the rest',
+              description: 'It reads the number from the amount, finds your note, swaps the coins and sends the result straight to your address.'
+            }
+          },
+          example: '10 AVAX with the number 20002',
+          whatIf: 'Good to know',
+          questions: {
+            cost: {
+              question: 'What does it cost?',
+              answer: 'Saving the note costs usually about 0.04 RUNE from this wallet. You see the fee before you confirm. The fees of the swap are already taken off the estimated result.'
+            },
+            wallets: {
+              question: 'Which wallets can I send from?',
+              answer: 'Any wallet of your own in which you can enter an exact amount. Do not send from an exchange, because its fee can change the amount, or from a smart contract wallet (for example Safe), because THORChain would not notice the coins.'
+            },
+            amount: {
+              question: 'What if I send a different amount?',
+              answer: 'Other last digits are another number. THORChain normally refunds such coins, but if somebody else is using that number, they go to a stranger.'
+            },
+            price: {
+              question: 'What if the price changes?',
+              answer: 'If you would get less than your price limit allows, the coins which were not swapped go back to your refund address, minus the network fee.'
+            },
+            late: {
+              question: 'What if my coins arrive too late?',
+              answer: 'The number expires and the swap is not done. THORChain normally refunds the coins to the address they came from. The time limit on the screen leaves a safe margin.'
+            },
+            unused: {
+              question: 'What if I change my mind?',
+              answer: 'Just do not send the coins. You lose only the fee for saving the note.'
+            },
+            closed: {
+              question: 'Can I close this page?',
+              answer: 'Yes, THORChain finishes the swap without it. Your swaps are saved in this browser until you forget the wallet.'
+            },
+            tokens: {
+              question: 'Can I send tokens, for example USDC?',
+              answer: 'No, only the main coins from the list. THORChain would not notice a token transfer, so the tokens would be lost. You can receive tokens.'
+            }
+          },
+          advice: 'First time? Try a small amount.',
+          adviceDescription: 'Copy the amount and the address with the buttons instead of typing them.',
+          risk: 'Barba never has access to your other wallet or to the coins you send: they go straight to a THORChain vault. A transfer can not be cancelled once it is sent.',
+          docs: 'Memoless swaps in THORChain documentation'
+        },
+        history: 'Your swaps from other wallets',
+        from: 'You send from another wallet',
+        to: 'You receive',
+        network: 'Network: {network}',
+        destinationDescription: 'Your {asset} will arrive here. Check it carefully, a swap can not be undone.',
+        refundAddress: 'Refund address',
+        refundDescription: 'Your own {asset} address, used when the swap can not be done. Do not use an exchange address.',
+        priceLimit: 'Price limit',
+        priceLimitDescription: 'If the price gets worse by more than this before your coins arrive, they are refunded.',
+        youSend: 'You send',
+        youSendHint: 'The exact amount is shown in the next step',
+        youReceive: 'You receive',
+        atLeast: 'At least',
+        atLeastHint: 'Otherwise your coins are refunded, minus the network fee',
+        registrationCost: 'Preparation fee',
+        registrationCostHint: 'Paid now from this wallet, not returned if you do not send the coins',
+        durationHint: 'Estimate of THORChain. Sending your coins and slow networks take extra time',
+        runeMissing: 'You need about {cost} RUNE in this wallet to prepare the swap',
+        register: 'Prepare swap',
+        depositDescription: 'Open the wallet with your {asset} and send exactly this amount on the {network} network:',
+        exactAmount: 'Exact amount',
+        depositAddress: 'THORChain address on {network}',
+        copyAmount: 'Copy amount',
+        copied: 'Copied',
+        qr: {
+          label: 'What the QR code contains',
+          types: {
+            address: 'Address only',
+            payment: 'Address and amount',
+            metamask: 'MetaMask'
+          },
+          hints: {
+            address: 'The code contains only the address. Enter the amount yourself.',
+            payment: 'The code contains the address and the amount. Not every wallet reads the amount, so check that it is exactly {amount}.',
+            metamask: 'Scan it from the home screen of the MetaMask app, not from its Send screen.'
+          }
+        },
+        metaMask: {
+          open: 'Open in MetaMask',
+          amountHint: 'MetaMask rounds the amount on the screen. Tap it and check that it is exactly {amount}.',
+          networkHint: 'The {network} network has to be added in MetaMask first.'
+        },
+        sendBefore: 'Send before {time}',
+        sendBeforeDescription: 'Choose a normal or fast network fee. Coins which arrive too late are not swapped.',
+        afterSending: 'Already sent? Do not send again. This page changes when THORChain confirms the coins, which can take from a minute to over an hour on slow networks.',
+        output: 'Sent to you: {amount} {asset}',
+        partlyRefunded: 'A part of your coins was refunded, because the price limit was reached.',
+        track: 'Track on THORChain',
+        differentDeposit: 'THORChain received {amount} {asset}, which is not the amount you were asked to send',
+        differentDepositDescription: 'If you have not sent it, somebody else used your number. Do not send your coins, prepare a new swap.',
+        warnings: {
+          title: 'Before you send',
+          exactAmount: 'Send exactly this amount. The last 5 digits are your number: with other digits your coins can go to a stranger.',
+          noExchange: 'Do not send from an exchange. Its fee can change the amount, and a refund would go to the exchange.',
+          noContract: 'Do not send from a smart contract wallet (for example Safe). THORChain would not notice your coins.',
+          once: 'Send only once. The number works for one transfer.'
+        },
+        status: {
+          registering: 'Preparing',
+          waiting: 'Waiting for coins',
+          swapping: 'Swapping',
+          done: 'Done',
+          refunded: 'Refunded',
+          expired: 'Expired',
+          failed: 'Failed'
+        },
+        statusDescription: {
+          registering: 'THORChain is preparing your number. It usually takes less than a minute.',
+          waiting: 'Checking the details of your transfer...',
+          swapping: 'THORChain received the coins and is swapping them.',
+          done: 'The swap is finished.',
+          refunded: 'The swap was not possible, so the coins were sent back minus the network fee.',
+          expired: 'The number has expired. Do not send any coins, prepare a new swap. If you have already sent them, THORChain normally refunds them to the address they came from.',
+          failed: 'THORChain did not save this swap. Do not send any coins, prepare a new swap.'
+        },
+        errors: {
+          halted: 'THORChain has paused swaps from other wallets. Do not send any coins now, try again later.',
+          chainHalted: 'The {details} chain is paused on THORChain. Do not send any coins now, try again later.',
+          payoutsPaused: 'THORChain has paused sending coins out on the {details} chain, so your swap or refund would have to wait. Do not send any coins now, try again later.',
+          invalidDestination: 'The destination address is not a correct {details} address',
+          invalidRefund: 'The refund address is not a correct {details} address',
+          amountTooLow: 'The amount is too low. Send at least {details}',
+          addressTooLong: 'These addresses are too long for this swap. Use a shorter one, for example a bc1q address instead of bc1p',
+          unexpectedMemo: 'THORChain returned a swap with different details, so it was stopped. Enter full addresses instead of names',
+          quoteExpired: 'The estimate has expired, make a new one',
+          notConfirmed: 'THORChain does not confirm this swap now. Do not send any coins until the details appear here',
+          tooLate: 'It is too late to send the coins safely. Prepare a new swap',
+          thornode: 'THORChain responded with an error: {details}'
+        }
       },
       errors: {
         invalidPassword: 'Invalid password',
@@ -200,6 +358,7 @@ export default defineI18nConfig(() => ({
       average: 'Przeciętnie',
       successSent: 'Sukces wysyłania',
       close: 'Zamknij',
+      scanQr: 'Zeskanuj kod QR',
       downloadKeystore: 'Pobierz plik keystore',
       chooseKeystore: 'Wybierz plik keystore',
       back: 'Wstecz',
@@ -241,6 +400,163 @@ export default defineI18nConfig(() => ({
         short: 'Wymiana niedostępna: nieaktywna pula',
         title: 'Nie można teraz wymienić {ticker}',
         description: 'Każda wymiana korzysta z puli płynności THORChain, a pula {ticker} jest obecnie nieaktywna. Wymiana będzie znów możliwa, gdy THORChain aktywuje pulę.'
+      },
+      memoless: {
+        title: 'Wymiana z innego portfela',
+        link: 'Masz monety w innym portfelu? Wymień je stamtąd',
+        description: 'Wymień monety z dowolnego innego portfela, bez łączenia go z aplikacją. Dostaniesz adres i dokładną kwotę do wysłania, a resztę zrobi THORChain.',
+        info: {
+          question: 'Jak to działa?',
+          title: 'Jak działa wymiana z innego portfela?',
+          description: 'Jak w paczkomacie: zostawiasz instrukcje i dostajesz numer. Tutaj numer jest częścią kwoty, którą wysyłasz.',
+          steps: {
+            note: {
+              title: 'Zostawiasz instrukcje',
+              description: 'Barba zapisuje w THORChain notatkę: jaką monetę chcesz otrzymać, gdzie ją wysłać i gdzie zwrócić Twoje monety, jeśli wymiana się nie uda.'
+            },
+            number: {
+              title: 'THORChain daje Ci numer',
+              description: 'Notatka dostaje 5-cyfrowy numer, na przykład 20002. Działa on dla jednego przelewu i przez około 6 godzin.'
+            },
+            send: {
+              title: 'Wysyłasz dokładną kwotę',
+              description: 'Robisz zwykły przelew z dowolnego portfela, bez łączenia go z aplikacją i bez memo. Twój numer to ostatnie 5 cyfr kwoty:'
+            },
+            swap: {
+              title: 'THORChain robi resztę',
+              description: 'Odczytuje numer z kwoty, znajduje Twoją notatkę, wymienia monety i wysyła wynik prosto na Twój adres.'
+            }
+          },
+          example: '10 AVAX z numerem 20002',
+          whatIf: 'Warto wiedzieć',
+          questions: {
+            cost: {
+              question: 'Ile to kosztuje?',
+              answer: 'Zapisanie notatki kosztuje zwykle około 0.04 RUNE z tego portfela. Opłatę widzisz przed potwierdzeniem. Opłaty za samą wymianę są już odjęte od szacowanego wyniku.'
+            },
+            wallets: {
+              question: 'Z jakich portfeli mogę wysłać?',
+              answer: 'Z każdego własnego portfela, w którym możesz wpisać dokładną kwotę. Nie wysyłaj z giełdy, bo jej opłata może zmienić kwotę, ani z portfela typu smart contract (na przykład Safe), bo THORChain nie zauważy monet.'
+            },
+            amount: {
+              question: 'Co, jeśli wyślę inną kwotę?',
+              answer: 'Inne ostatnie cyfry to inny numer. THORChain zwykle zwraca takie monety, ale jeśli ktoś inny używa tego numeru, trafią one do obcej osoby.'
+            },
+            price: {
+              question: 'Co, jeśli zmieni się cena?',
+              answer: 'Jeśli wynik byłby niższy, niż pozwala Twój limit ceny, niewymienione monety wracają na adres zwrotu, minus opłata sieciowa.'
+            },
+            late: {
+              question: 'Co, jeśli monety dotrą za późno?',
+              answer: 'Numer wygasa i wymiana się nie odbywa. THORChain zwykle zwraca monety na adres, z którego przyszły. Limit czasu na ekranie ma bezpieczny zapas.'
+            },
+            unused: {
+              question: 'Co, jeśli zmienię zdanie?',
+              answer: 'Po prostu nie wysyłaj monet. Tracisz tylko opłatę za zapisanie notatki.'
+            },
+            closed: {
+              question: 'Czy mogę zamknąć tę stronę?',
+              answer: 'Tak, THORChain dokończy wymianę bez niej. Twoje wymiany są zapisane w tej przeglądarce, dopóki nie zapomnisz portfela.'
+            },
+            tokens: {
+              question: 'Czy mogę wysłać tokeny, na przykład USDC?',
+              answer: 'Nie, tylko główne monety z listy. THORChain nie zauważy przelewu tokenów, więc przepadną. Tokeny możesz natomiast otrzymać.'
+            }
+          },
+          advice: 'Pierwszy raz? Spróbuj z małą kwotą.',
+          adviceDescription: 'Skopiuj kwotę i adres przyciskami zamiast je przepisywać.',
+          risk: 'Barba nigdy nie ma dostępu do Twojego drugiego portfela ani do wysyłanych monet: trafiają one prosto do skarbca THORChain. Wysłanego przelewu nie można anulować.',
+          docs: 'Wymiany bez memo w dokumentacji THORChain'
+        },
+        history: 'Twoje wymiany z innych portfeli',
+        from: 'Wysyłasz z innego portfela',
+        to: 'Otrzymujesz',
+        network: 'Sieć: {network}',
+        destinationDescription: 'Tutaj trafią Twoje {asset}. Sprawdź adres dokładnie, wymiany nie da się cofnąć.',
+        refundAddress: 'Adres zwrotu',
+        refundDescription: 'Twój własny adres {asset}, użyty gdy wymiana się nie uda. Nie podawaj adresu z giełdy.',
+        priceLimit: 'Limit ceny',
+        priceLimitDescription: 'Jeśli cena pogorszy się bardziej, zanim dotrą Twoje monety, zostaną one zwrócone.',
+        youSend: 'Wysyłasz',
+        youSendHint: 'Dokładną kwotę zobaczysz w następnym kroku',
+        youReceive: 'Otrzymasz',
+        atLeast: 'Co najmniej',
+        atLeastHint: 'W przeciwnym razie monety zostaną zwrócone, minus opłata sieciowa',
+        registrationCost: 'Opłata za przygotowanie',
+        registrationCostHint: 'Płacisz teraz z tego portfela, opłata nie wraca, jeśli nie wyślesz monet',
+        durationHint: 'Szacunek THORChain. Wysłanie monet i wolne sieci to dodatkowy czas',
+        runeMissing: 'Aby przygotować wymianę, potrzebujesz w tym portfelu około {cost} RUNE',
+        register: 'Przygotuj wymianę',
+        depositDescription: 'Otwórz portfel, w którym masz {asset}, i wyślij dokładnie tę kwotę w sieci {network}:',
+        exactAmount: 'Dokładna kwota',
+        depositAddress: 'Adres THORChain w sieci {network}',
+        copyAmount: 'Kopiuj kwotę',
+        copied: 'Skopiowano',
+        qr: {
+          label: 'Zawartość kodu QR',
+          types: {
+            address: 'Tylko adres',
+            payment: 'Adres i kwota',
+            metamask: 'MetaMask'
+          },
+          hints: {
+            address: 'Kod zawiera tylko adres. Kwotę wpisz samodzielnie.',
+            payment: 'Kod zawiera adres i kwotę. Nie każdy portfel odczyta kwotę, więc sprawdź, czy wynosi dokładnie {amount}.',
+            metamask: 'Zeskanuj go z ekranu głównego aplikacji MetaMask, a nie z ekranu wysyłania.'
+          }
+        },
+        metaMask: {
+          open: 'Otwórz w MetaMask',
+          amountHint: 'MetaMask zaokrągla kwotę na ekranie. Dotknij jej i sprawdź, czy wynosi dokładnie {amount}.',
+          networkHint: 'Sieć {network} musi być najpierw dodana w MetaMask.'
+        },
+        sendBefore: 'Wyślij przed {time}',
+        sendBeforeDescription: 'Wybierz normalną lub szybką opłatę sieciową. Monety, które dotrą za późno, nie zostaną wymienione.',
+        afterSending: 'Monety już wysłane? Nie wysyłaj ich ponownie. Ta strona zmieni się, gdy THORChain je potwierdzi, co trwa od minuty do ponad godziny w wolnych sieciach.',
+        output: 'Wysłano do Ciebie: {amount} {asset}',
+        partlyRefunded: 'Część monet została zwrócona, bo osiągnięto limit ceny.',
+        track: 'Śledź w THORChain',
+        differentDeposit: 'THORChain otrzymał {amount} {asset}, a to inna kwota niż ta, którą należało wysłać',
+        differentDepositDescription: 'Jeśli ten przelew nie jest Twój, ktoś inny użył Twojego numeru. Nie wysyłaj monet, przygotuj nową wymianę.',
+        warnings: {
+          title: 'Zanim wyślesz',
+          exactAmount: 'Wyślij dokładnie tę kwotę. Ostatnie 5 cyfr to Twój numer: przy innych cyfrach monety mogą trafić do obcej osoby.',
+          noExchange: 'Nie wysyłaj z giełdy. Jej opłata może zmienić kwotę, a zwrot trafiłby na giełdę.',
+          noContract: 'Nie wysyłaj z portfela typu smart contract (na przykład Safe). THORChain nie zauważy Twoich monet.',
+          once: 'Wyślij tylko raz. Numer działa dla jednego przelewu.'
+        },
+        status: {
+          registering: 'Przygotowywanie',
+          waiting: 'Czeka na monety',
+          swapping: 'Wymiana w toku',
+          done: 'Gotowe',
+          refunded: 'Zwrócono',
+          expired: 'Wygasła',
+          failed: 'Nieudana'
+        },
+        statusDescription: {
+          registering: 'THORChain przygotowuje Twój numer. Zwykle trwa to mniej niż minutę.',
+          waiting: 'Sprawdzanie danych przelewu...',
+          swapping: 'THORChain otrzymał monety i je wymienia.',
+          done: 'Wymiana zakończona.',
+          refunded: 'Wymiana nie była możliwa, więc monety zostały odesłane, minus opłata sieciowa.',
+          expired: 'Numer wygasł. Nie wysyłaj monet, przygotuj nową wymianę. Jeśli monety zostały już wysłane, THORChain zwykle zwraca je na adres, z którego przyszły.',
+          failed: 'THORChain nie zapisał tej wymiany. Nie wysyłaj monet, przygotuj nową wymianę.'
+        },
+        errors: {
+          halted: 'THORChain wstrzymał wymiany z innych portfeli. Nie wysyłaj teraz monet, spróbuj później.',
+          chainHalted: 'Sieć {details} jest wstrzymana w THORChain. Nie wysyłaj teraz monet, spróbuj później.',
+          payoutsPaused: 'THORChain wstrzymał wypłaty w sieci {details}, więc wynik wymiany lub zwrot musiałby poczekać. Nie wysyłaj teraz monet, spróbuj później.',
+          invalidDestination: 'Adres docelowy nie jest poprawnym adresem {details}',
+          invalidRefund: 'Adres zwrotu nie jest poprawnym adresem {details}',
+          amountTooLow: 'Kwota jest za niska. Wyślij co najmniej {details}',
+          addressTooLong: 'Te adresy są za długie dla tej wymiany. Użyj krótszego, na przykład adresu bc1q zamiast bc1p',
+          unexpectedMemo: 'THORChain zwrócił wymianę z innymi danymi, dlatego została zatrzymana. Wpisz pełne adresy zamiast nazw',
+          quoteExpired: 'Podgląd wymiany wygasł, zrób nowy',
+          notConfirmed: 'THORChain nie potwierdza teraz tej wymiany. Nie wysyłaj monet, dopóki nie pojawią się tu dane przelewu',
+          tooLate: 'Jest za późno, aby bezpiecznie wysłać monety. Przygotuj nową wymianę',
+          thornode: 'THORChain odpowiedział błędem: {details}'
+        }
       },
       errors: {
         invalidPassword: 'Nieprawidłowe hasło',

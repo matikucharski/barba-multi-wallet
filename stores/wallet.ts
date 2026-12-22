@@ -181,8 +181,9 @@ export const useWalletStore = defineStore('wallet', {
     forgetWallet() {
       // drops the keystore together with addresses and balances
       this.logout();
-      // swap history belongs to the forgotten wallet and is persisted in localStorage, so it has to be purged too
+      // histories of swaps belong to the forgotten wallet and are persisted in localStorage, so they have to be purged too
       useTransactionsStore().$reset();
+      useMemolessStore().$reset();
     }
   },
   getters: {

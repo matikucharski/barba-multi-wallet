@@ -40,6 +40,10 @@ const links = computed<NavigationMenuItem[]>(() => [{
   icon: 'i-heroicons-arrows-right-left-16-solid',
   to: '/swap'
 }, {
+  label: t('memoless.title'),
+  icon: 'i-heroicons-qr-code',
+  to: '/memoless'
+}, {
   label: t('send'),
   icon: 'i-heroicons-arrow-right-circle',
   to: '/send'

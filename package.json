@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:record": "node tests/tools/record-swap-traffic.mjs",
-    "test:record:secured": "node tests/tools/record-secured-assets.mjs"
+    "test:record:secured": "node tests/tools/record-secured-assets.mjs",
+    "test:record:memoless": "node tests/tools/record-memoless-swap.mjs"
   },
   "devDependencies": {
     "@iconify-json/eos-icons": "^1.2.4",
