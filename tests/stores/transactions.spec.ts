@@ -1,78 +1,191 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AssetType } from '@xchainjs/xchain-util';
-import { capture, findEntry, replayNetwork } from '../helpers/replayNetwork';
-import { useWalletStore } from '~/stores/wallet';
+import { flushPromises } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { replayNetwork, transactionsCapture as capture } from '../helpers/replayNetwork';
 import { useTransactionsStore } from '~/stores/transactions';
+import { useWalletStore } from '~/stores/wallet';
 
 describe('transactions store', () => {
   let network: ReturnType<typeof replayNetwork>;
   let transactionsStore: ReturnType<typeof useTransactionsStore>;
-  const recordedHistory = findEntry('/v2/actions').body;
+
+  const recorded = (phase: string) => capture.entries.find(entry => entry.phase === phase).body;
+  const hashes = (phase: string) => recorded(phase).actions.map((action: any) => action.in[0].txID);
+  const loadedHashes = () => transactionsStore.transactions.map(({ hash }) => hash);
+  const secondPageToken = recorded('first-page').meta.nextPageToken;
 
   beforeEach(() => {
-    network = replayNetwork();
+    network = replayNetwork({ capture });
+    vi.spyOn(console, 'log').mockImplementation(() => {});
     transactionsStore = useTransactionsStore();
-    transactionsStore.$reset();
+    transactionsStore.clear();
     useWalletStore().$patch({ thorAddress: capture.address });
   });
-  afterEach(() => {
+  afterEach(async () => {
+    await flushPromises();
+    vi.restoreAllMocks();
+    transactionsStore.clear();
+    useWalletStore().$reset();
     network.restore();
   });
 
-  it('asks Midgard for swaps of the wallet address', async () => {
-    await transactionsStore.getTransactions();
+  it('loads the latest transactions of all kinds', async () => {
+    await transactionsStore.loadTransactions();
 
-    const [historyCall] = network.callsTo('/v2/actions');
-    const params = new URL(historyCall.url).searchParams;
-    expect(params.get('address')).toBe(capture.address);
-    expect(params.get('type')).toBe('swap');
+    expect(loadedHashes()).toEqual(hashes('first-page'));
+    expect(new Set(transactionsStore.transactions.map(({ id }) => id)).size).toBe(10);
+    expect(new URL(network.callsTo('/v2/actions')[0].url).searchParams.has('type')).toBe(false);
+    expect(transactionsStore).toMatchObject({ page: 0, isLoading: false, hasError: false, hasNextPage: true });
   });
 
-  it('keeps the 6 latest swaps', async () => {
-    await transactionsStore.getTransactions();
+  it('always asks for a page with a token, because without it Midgard counts transactions for several seconds', async () => {
+    await transactionsStore.loadTransactions();
 
-    expect(transactionsStore.transactions).toHaveLength(6);
-    expect(transactionsStore.transactions.map(transaction => transaction.txHash))
-      .toEqual(recordedHistory.actions.slice(0, 6).map((action: any) => action.in[0].txID));
+    // the second request is the counting itself, nothing waits for it
+    const tokens = network.callsTo('/v2/actions').map(({ url }) => new URL(url).searchParams.get('nextPageToken'));
+    expect(tokens.sort()).toEqual(['9223372036854775807', null].sort());
   });
 
-  it('parses swaps of trade assets for the transactions list', async () => {
-    await transactionsStore.getTransactions();
+  it('does not treat finished refunds as pending', async () => {
+    expect(recorded('first-page').actions.some((action: any) => action.type === 'refund' && action.status === 'pending')).toBe(true);
 
-    const [latestAction] = recordedHistory.actions;
-    const [latest] = transactionsStore.getParsedTransactions;
-    expect(latest.txId).toBe(latestAction.in[0].txID);
-    expect(latest.status).toBe(latestAction.status);
-    expect(latest.assetIn.type).toBe(AssetType.TRADE);
-    expect(`${latest.assetIn.chain}~${latest.assetIn.symbol}`).toBe(latestAction.in[0].coins[0].asset);
-    expect(Number(latest.amountIn)).toBeCloseTo(Number(latestAction.in[0].coins[0].amount) / 1e8, 8);
-    expect(Number(latest.amountOut)).toBeGreaterThan(0);
+    await transactionsStore.loadTransactions();
+
+    expect(transactionsStore.transactions.some(({ status }) => status === 'refunded')).toBe(true);
+    expect(transactionsStore.isAnyPendingTransaction).toBe(false);
   });
 
-  it('counts the fetched swaps when Midgard does not know the total (count -1)', async () => {
-    expect(recordedHistory.count).toBe('-1');
+  it('notices a pending transaction', async () => {
+    const [latest, ...older] = recorded('first-page').actions;
+    network.override('/v2/actions', { ...recorded('first-page'), actions: [{ ...latest, status: 'pending', out: [] }, ...older] });
 
-    await transactionsStore.getTransactions();
-
-    expect(transactionsStore.numberOfTransactions).toBe(recordedHistory.actions.length);
-  });
-
-  it('uses the total number of swaps when Midgard returns it', async () => {
-    network.override('/v2/actions', { ...recordedHistory, count: '123' });
-
-    await transactionsStore.getTransactions();
-
-    expect(transactionsStore.numberOfTransactions).toBe(123);
-  });
-
-  it('marks swaps which are still pending', async () => {
-    const [latestAction, ...olderActions] = recordedHistory.actions;
-    network.override('/v2/actions', { ...recordedHistory, actions: [{ ...latestAction, status: 'pending', out: [] }, ...olderActions] });
-
-    await transactionsStore.getTransactions();
+    await transactionsStore.loadTransactions();
 
     expect(transactionsStore.isAnyPendingTransaction).toBe(true);
-    expect(transactionsStore.getAllPendingTransactions).toHaveLength(1);
-    expect(transactionsStore.getParsedTransactions[0].amountOut).toBeNull();
+  });
+
+  describe('transfer which is an instruction for THORChain', () => {
+    const createAction = (type: string, memo: string, metadataName = type) => ({
+      type,
+      status: 'success',
+      date: '1752288600000000000',
+      height: '21918542',
+      in: [{ address: capture.address, coins: [{ asset: 'THOR.RUNE', amount: '1000000000' }], txID: 'A20D30E7' }],
+      out: [] as object[],
+      metadata: { [metadataName]: { memo } }
+    });
+    async function loadTypes(actions: object[]) {
+      network.override('/v2/actions', { actions, count: '2', meta: { nextPageToken: '1' } });
+      await transactionsStore.loadTransactions();
+      return transactionsStore.transactions.map(({ type }) => type);
+    }
+
+    it('is not repeated next to its result', async () => {
+      expect(await loadTypes([createAction('swap', '=:THOR.RUJI:thor1'), createAction('send', '=:THOR.RUJI:thor1')])).toEqual(['swap']);
+      expect(await loadTypes([createAction('tcy_stake', 'tcy+', 'tcy'), createAction('send', 'tcy+')])).toEqual(['tcyStake']);
+    });
+
+    it('is shown when it has no result or is a separate transfer', async () => {
+      expect(await loadTypes([createAction('send', '=:THOR.RUJI:thor1')])).toEqual(['sent']);
+      expect(await loadTypes([createAction('swap', '=:THOR.RUJI:thor1'), createAction('send', '')])).toEqual(['swap', 'sent']);
+    });
+  });
+
+  describe('pages', () => {
+    it('go forward and back', async () => {
+      await transactionsStore.loadTransactions();
+      await transactionsStore.loadPage(1);
+
+      expect(transactionsStore.page).toBe(1);
+      expect(loadedHashes()).toEqual(hashes('second-page'));
+      // the token is higher than Number.MAX_SAFE_INTEGER, so it can not be converted to a number
+      expect(network.callsTo(`nextPageToken=${secondPageToken}`)).toHaveLength(1);
+      expect(Number.isSafeInteger(Number(secondPageToken))).toBe(false);
+
+      await transactionsStore.loadPage(0);
+
+      expect(transactionsStore.page).toBe(0);
+      expect(loadedHashes()).toEqual(hashes('first-page'));
+      expect(transactionsStore.hasNextPage).toBe(true);
+    });
+
+    it('end with a page which is not full', async () => {
+      await transactionsStore.loadTransactions();
+      network.override(`nextPageToken=${secondPageToken}`, { ...recorded('second-page'), actions: recorded('second-page').actions.slice(0, 3) });
+
+      await transactionsStore.loadPage(1);
+
+      expect(transactionsStore.transactions).toHaveLength(3);
+      expect(transactionsStore.hasNextPage).toBe(false);
+    });
+
+    it('do not show an empty page after a full last one', async () => {
+      await transactionsStore.loadTransactions();
+      network.override(`nextPageToken=${secondPageToken}`, { ...recorded('second-page'), actions: [] });
+
+      await transactionsStore.loadPage(1);
+
+      expect(transactionsStore).toMatchObject({ page: 0, hasNextPage: false, isLoading: false });
+      expect(loadedHashes()).toEqual(hashes('first-page'));
+    });
+
+    it('are counted when Midgard knows the total', async () => {
+      network.override('/v2/actions', { ...recorded('first-page'), count: '25' });
+
+      await transactionsStore.loadTransactions();
+      await expect.poll(() => transactionsStore.totals.all).toBe(25);
+
+      expect(transactionsStore.pageCount).toBe(3);
+    });
+
+    it('are not counted when Midgard does not know the total (count -1)', async () => {
+      expect(recorded('total').count).toBe('-1');
+
+      await transactionsStore.loadTransactions();
+      await expect.poll(() => transactionsStore.totals.all).toBeNull();
+
+      expect(transactionsStore.pageCount).toBeNull();
+    });
+
+    it('start from the beginning after the filter is changed', async () => {
+      await transactionsStore.loadTransactions();
+      await transactionsStore.loadPage(1);
+      await transactionsStore.loadTransactions('transfers');
+
+      expect(transactionsStore).toMatchObject({ filter: 'transfers', page: 0 });
+      expect(loadedHashes()).toEqual(hashes('transfers'));
+      expect(transactionsStore.transactions.every(({ type }) => ['sent', 'received'].includes(type))).toBe(true);
+    });
+
+    it('stay unchanged when the next one can not be loaded', async () => {
+      await transactionsStore.loadTransactions();
+      network.override(`nextPageToken=${secondPageToken}`, 'error', 400);
+
+      await transactionsStore.loadPage(1);
+
+      expect(transactionsStore).toMatchObject({ page: 0, hasError: true, isLoading: false });
+      expect(loadedHashes()).toEqual(hashes('first-page'));
+
+      await transactionsStore.refreshPage();
+      expect(transactionsStore.hasError).toBe(false);
+    });
+  });
+
+  it('ignores a late response after the wallet is closed', async () => {
+    const loading = transactionsStore.loadTransactions();
+    useWalletStore().logoutAndPersistKeystore();
+    await loading;
+    await flushPromises();
+
+    expect(transactionsStore.transactions).toEqual([]);
+    expect(transactionsStore.totals).toEqual({});
+  });
+
+  it('asks for nothing without a THORChain address', async () => {
+    useWalletStore().$patch({ thorAddress: null });
+
+    await transactionsStore.loadTransactions();
+
+    expect(network.calls).toEqual([]);
+    expect(transactionsStore.isLoading).toBe(false);
   });
 });

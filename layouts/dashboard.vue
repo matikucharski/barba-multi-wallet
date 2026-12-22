@@ -3,8 +3,8 @@ import type { NavigationMenuItem } from '@nuxt/ui';
 
 const walletStore = useWalletStore();
 const transactionsStore = useTransactionsStore();
-const { isSignedIn } = storeToRefs(walletStore);
-const { isAnyPendingTransaction, numberOfTransactions } = storeToRefs(transactionsStore);
+const { isSignedIn, thorAddress } = storeToRefs(walletStore);
+const { isAnyPendingTransaction, totals } = storeToRefs(transactionsStore);
 const { t } = useI18n();
 const route = useRoute();
 const isWalletOpen = ref(false);
@@ -21,6 +21,22 @@ function toggleTransactions() {
   isMobileMenuOpen.value = false;
   isTransactionSidebarOpen.value = !isTransactionSidebarOpen.value;
 }
+
+// the menu shows if any transaction is in progress, so they are checked also when the list is closed
+const PENDING_REFRESH_INTERVAL_MS = 15_000;
+let refreshTimer: ReturnType<typeof setInterval>;
+watch(thorAddress, (address) => {
+  if (address) {
+    transactionsStore.loadTransactions();
+  }
+}, { immediate: true });
+watch(isAnyPendingTransaction, (isPending) => {
+  clearInterval(refreshTimer);
+  if (isPending) {
+    refreshTimer = setInterval(() => transactionsStore.refreshPage(), PENDING_REFRESH_INTERVAL_MS);
+  }
+}, { immediate: true });
+onUnmounted(() => clearInterval(refreshTimer));
 
 defineShortcuts({
   w: toggleWallet,
@@ -93,7 +109,7 @@ const links = computed<NavigationMenuItem[]>(() => [{
         <UNavigationMenu :collapsed="collapsed" :items="links" orientation="vertical">
           <template #transactions-trailing>
             <LoadingBadge v-if="isAnyPendingTransaction" />
-            <UBadge v-else color="neutral" variant="solid" size="sm" :label="numberOfTransactions.toString()" />
+            <UBadge v-else-if="totals.all" color="neutral" variant="solid" size="sm" :label="totals.all.toString()" />
           </template>
         </UNavigationMenu>
       </template>

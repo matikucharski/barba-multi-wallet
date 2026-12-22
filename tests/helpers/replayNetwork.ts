@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import recordedMemolessCapture from '../fixtures/memoless-swap.capture.json';
 import recordedSecuredAssetsCapture from '../fixtures/secured-assets.capture.json';
 import recordedCapture from '../fixtures/swap-trade-assets.capture.json';
+import recordedTransactionsCapture from '../fixtures/transactions.capture.json';
 
 /**
  * Replays network traffic recorded with the scripts from tests/tools,
@@ -24,7 +25,7 @@ export interface CaptureEntry {
 }
 export interface Capture {
   address: string
-  swap: { from: string, to: string, amount: string }
+  swap?: { from: string, to: string, amount: string }
   entries: CaptureEntry[]
 }
 export interface ReplayedCall {
@@ -49,6 +50,7 @@ export interface ReplayOptions {
 export const capture = recordedCapture as Capture;
 export const securedAssetsCapture = recordedSecuredAssetsCapture as Capture;
 export const memolessCapture = recordedMemolessCapture as Capture;
+export const transactionsCapture = recordedTransactionsCapture as Capture;
 
 export function findEntry(urlPart: string, { entries }: Capture = capture): CaptureEntry {
   const entry = entries.find(e => e.url.includes(urlPart));

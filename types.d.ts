@@ -36,25 +36,43 @@ export interface DetailedChain {
   chain: Chain;
 }
 
-export type ThorchainTransactionStatus = 'success' | 'pending';
-export type ThorchainTransaction = {
-  status: ThorchainTransactionStatus;
-  inputAsset: string;
-  outputAsset: string;
-  date: Date;
-  txHash: string;
-  inputAmount: string;
-  outputAmount?: string;
+export type ThorchainTransactionStatus = 'success' | 'pending' | 'refunded' | 'failed';
+export type ThorchainTransactionType
+  = 'sent' | 'received' | 'swap' | 'limitSwap' | 'refund' | 'tradeDeposit' | 'tradeWithdraw' | 'securedDeposit' | 'securedWithdraw'
+    | 'addLiquidity' | 'withdrawLiquidity' | 'runePoolDeposit' | 'runePoolWithdraw' | 'bond' | 'unbond' | 'rebond'
+    | 'tcyClaim' | 'tcyStake' | 'tcyUnstake' | 'thorname' | 'switch' | 'donate' | 'contract' | 'failed' | 'other';
+/** Amount is an integer with 8 decimals, as THORChain keeps amounts of all assets. */
+export type TransactionCoin = {
+  asset: AnyAsset;
+  amount: string;
 };
-
-export type ThorchainTransactionParsed = {
-  txId: string;
-  status: WalletTransactionStatus;
-  amountIn: string;
-  amountOut?: string | null;
-  assetIn: AnyAsset;
-  assetOut: AnyAsset;
-  createdAt: Date;
+export type ThorchainTransaction = {
+  /** Unique in the list. The hash is not, because one transaction can do several things. */
+  id: string;
+  type: ThorchainTransactionType;
+  status: ThorchainTransactionStatus;
+  date: number;
+  height: string;
+  spent: TransactionCoin[];
+  received: TransactionCoin[];
+  /** Asset bought by a swap which has not been paid out yet */
+  targetAsset?: AnyAsset;
+  from?: string;
+  to?: string;
+  hash?: string;
+  /** Payout on another chain */
+  outboundHash?: string;
+  networkFees: TransactionCoin[];
+  /** Amount of RUNE */
+  liquidityFee?: string;
+  /** Percent */
+  slip?: number;
+  /** Percent */
+  affiliateFee?: number;
+  memo?: string;
+  /** Explanation of a refund or an error given by THORChain */
+  reason?: string;
+  contract?: string;
 };
 
 export type WalletTransactionStatus = 'pending' | 'reverted' | 'success';
