@@ -88,7 +88,7 @@ A backend would be needed only to pay the registration for users without RUNE, t
 - `components/MemolessSwapForm.vue`, `components/MemolessDeposit.vue` (checks everything again every 10 seconds), `components/MemolessStatusBadge.vue`, `pages/memoless.vue`.
 - `components/AddressInput.vue` and `util/qrCode.ts`: address field with a QR scanner. Payment links (`bitcoin:…?amount=`, `ethereum:…@1`) are reduced to the address. For a token transfer link it is the recipient, never the token contract, and text which is not understood stays unchanged, so the address check refuses it.
 - `util/paymentLinks.ts`: links with the address and the amount for the QR code of the deposit.
-  - BTC, LTC, BCH, DOGE, ZEC, SOL and ETH use the common formats (BIP21 and similar, `ethereum:…@1?value=`). Tested on a phone with Cake Wallet.
+  - BTC, LTC, BCH, DOGE, ZEC, SOL and ETH use the common formats (BIP21 and similar, `ethereum:…@1?value=`). The BTC and ETH codes were tested on a phone with Cake Wallet, the other coins were not.
   - AVAX, Base and BNB have no common link, because Cake Wallet ignores the network in it and would prepare a transfer of ETH.
   - MetaMask reads only the address from `ethereum:` links, so it gets its own `https://link.metamask.io/send/…` link. Tested on a phone with ETH and AVAX. It is not offered from 1000 coins up, because MetaMask can not read such a number. On a computer this link leads to the download page, and the browser extension does not support it, so the button is visible only on touch screens.
   - XRP and TRX have only the address: there is no link common to most wallets.
