@@ -1,0 +1,222 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, type VueWrapper } from '@vue/test-utils';
+import { mountSuspended } from '@nuxt/test-utils/runtime';
+import { type Component, defineComponent, h } from 'vue';
+import { useNuxtApp } from '#imports';
+import { UApp, UDashboardGroup } from '#components';
+import { baseAmount } from '@xchainjs/xchain-util';
+import {
+  createSwap, DEPOSIT_HASH, EVM_ADDRESS, memolessCapture, mimir, quoteParams, recordedAt, recordedQuote, referenceCheck, registeredCapture, registration, REGISTRATION_HASH,
+  txStatus, vaultOf
+} from '../helpers/memoless';
+import { replayNetwork } from '../helpers/replayNetwork';
+import MemolessDeposit from '~/components/MemolessDeposit.vue';
+import MemolessSwapForm from '~/components/MemolessSwapForm.vue';
+import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
+import MemolessPage from '~/pages/memoless.vue';
+import { useMemolessStore } from '~/stores/memoless';
+import { useWalletStore } from '~/stores/wallet';
+import { AssetRuneNative, thorClient } from '~/util/thorClient';
+
+const TEST_SEED = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+
+describe('memoless swap screens', () => {
+  let network: ReturnType<typeof replayNetwork>;
+  let wrapper: VueWrapper;
+  let walletStore: ReturnType<typeof useWalletStore>;
+  let memolessStore: ReturnType<typeof useMemolessStore>;
+
+  const t = (key: string, params = {}) => useNuxtApp().$i18n.t(key, params);
+  const find = (name: string) => wrapper.find(`[data-test="${name}"]`);
+
+  async function mount(component: Component, props: () => object = () => ({})): Promise<any> {
+    wrapper = await mountSuspended(defineComponent({ render: () => h(UApp, null, { default: () => h(component, props()) }) }));
+    await flushPromises();
+    return wrapper.findComponent(component);
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: recordedAt });
+    network = replayNetwork({ capture: registeredCapture });
+    walletStore = useWalletStore();
+    memolessStore = useMemolessStore();
+    walletStore.$reset();
+    memolessStore.$reset();
+    walletStore.$patch({
+      isSignedIn: true,
+      chainsToShow: ['THOR'],
+      thorAddress: memolessCapture.address,
+      thorBalances: [{ asset: AssetRuneNative, amount: baseAmount(100_000_000, 8) }]
+    });
+  });
+  afterEach(() => {
+    wrapper.unmount();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+    walletStore.$reset();
+    memolessStore.$reset();
+    network.restore();
+  });
+
+  describe('form', () => {
+    async function fillForm() {
+      const form = await mount(MemolessSwapForm);
+      form.vm.fromAsset = quoteParams.fromAsset;
+      form.vm.toAsset = quoteParams.toAsset;
+      await flushPromises();
+      await find('amount').setValue('10');
+      await find('destination').setValue(EVM_ADDRESS);
+      await find('refund').setValue(EVM_ADDRESS);
+      return form;
+    }
+    async function getQuote() {
+      await find('quote').trigger('click');
+      await vi.waitFor(() => expect(wrapper.findComponent(MemolessSwapForm).vm).toMatchObject({ isQuoting: false }));
+      await flushPromises();
+    }
+
+    it('registers the swap paid from this wallet', async () => {
+      const deposit = vi.spyOn(thorClient, 'deposit').mockResolvedValue(REGISTRATION_HASH);
+      const form = await fillForm();
+      await getQuote();
+      expect(find('summary').text()).toContain('10 – 10.001 AVAX');
+      expect(find('summary').text()).toContain('0.0369921 ETH');
+
+      wrapper.findComponent(ConfirmKeystorePassword).vm.$emit('confirm', TEST_SEED);
+      await vi.waitFor(() => expect(form.emitted('registered')).toEqual([[REGISTRATION_HASH]]));
+
+      expect(deposit.mock.calls[0][0].memo).toBe(`REFERENCE:AVAX.AVAX:${recordedQuote.memo}`);
+      expect(memolessStore.swaps).toEqual([expect.objectContaining({ registrationHash: REGISTRATION_HASH, status: 'registering' })]);
+    });
+
+    it('requires a new quote after any change', async () => {
+      await fillForm();
+      await getQuote();
+      expect(find('register').exists()).toBe(true);
+
+      await find('amount').setValue('11');
+
+      expect(find('register').exists()).toBe(false);
+      expect(find('quote').exists()).toBe(true);
+    });
+
+    it('clears an address when its chain is changed', async () => {
+      const form = await fillForm();
+
+      form.vm.toAsset = AssetRuneNative;
+      await flushPromises();
+
+      expect(form.vm.destinationAddress).toBe(memolessCapture.address);
+      form.vm.toAsset = quoteParams.toAsset;
+      await flushPromises();
+      expect(form.vm.destinationAddress).toBe('');
+    });
+
+    it('treats a comma as a decimal separator', async () => {
+      const form = await fillForm();
+
+      await find('amount').setValue('0,5');
+
+      expect(form.vm.amount).toBe('0.5');
+    });
+
+    it('can not be continued without RUNE for the registration', async () => {
+      walletStore.$patch({ thorBalances: [{ asset: AssetRuneNative, amount: baseAmount(3_999_999, 8) }] });
+      await fillForm();
+      await getQuote();
+
+      expect(wrapper.text()).toContain(t('memoless.runeMissing', { cost: '0.04' }));
+      expect(find('register').attributes('disabled')).toBeDefined();
+    });
+
+    it('shows a translated error', async () => {
+      network.override('/thorchain/mimir', { ...mimir, HALTMEMOLESS: 1 });
+      await fillForm();
+      await getQuote();
+
+      expect(find('error').text()).toContain(t('memoless.errors.halted'));
+      expect(find('register').exists()).toBe(false);
+    });
+  });
+
+  it('updates unfinished swaps on the list without opening them', async () => {
+    network.override(`/memo/${REGISTRATION_HASH}`, { ...registration, used_by_txs: [DEPOSIT_HASH] });
+    memolessStore.$patch({ swaps: [createSwap(), createSwap({ registrationHash: 'expired', status: 'expired' })] });
+
+    await mount(defineComponent({ render: () => h(UDashboardGroup, null, { default: () => h(MemolessPage) }) }));
+
+    await vi.waitFor(() => expect(memolessStore.swaps.map(swap => swap.status)).toEqual(['done', 'expired']));
+    await flushPromises();
+    expect(wrapper.text()).toContain(t('memoless.status.done'));
+    expect(wrapper.text()).toContain(t('memoless.status.expired'));
+  });
+
+  describe('deposit', () => {
+    async function mountDeposit(swap = createSwap()) {
+      memolessStore.$patch({ swaps: [swap] });
+      await mount(MemolessDeposit, () => ({ swap: memolessStore.swaps[0] }));
+    }
+
+    it('shows the exact amount, the vault address and all warnings', async () => {
+      await mountDeposit();
+      await vi.waitFor(() => expect(find('deposit').exists()).toBe(true));
+
+      expect(find('deposit-amount').text()).toBe('10.00020002 AVAX');
+      expect(find('deposit-amount').find('b').text()).toBe('20002');
+      expect(find('deposit-address').text()).toBe(vaultOf('AVAX'));
+      expect(wrapper.text()).toContain('Avalanche C-Chain');
+      for (const warning of ['exactAmount', 'noExchange', 'noContract', 'once']) {
+        expect(wrapper.text()).toContain(t(`memoless.warnings.${warning}`));
+      }
+    });
+
+    it('never shows where to send when THORChain does not confirm the swap', async () => {
+      network.override('/memo/check/', { ...referenceCheck, available: true, memo: '' });
+      await mountDeposit();
+      await vi.waitFor(() => expect(find('deposit-error').exists()).toBe(true));
+
+      expect(find('deposit-error').text()).toContain(t('memoless.errors.notConfirmed'));
+      expect(wrapper.text()).not.toContain(vaultOf('AVAX'));
+    });
+
+    it('hides the details when memoless swaps are halted in the meantime', async () => {
+      await mountDeposit();
+      await vi.waitFor(() => expect(find('deposit').exists()).toBe(true));
+
+      network.override('/thorchain/mimir', { ...mimir, HALTMEMOLESS: 1 });
+      vi.advanceTimersByTime(10_000);
+      await vi.waitFor(() => expect(find('deposit-error').exists()).toBe(true));
+
+      expect(find('deposit').exists()).toBe(false);
+      expect(wrapper.text()).not.toContain(vaultOf('AVAX'));
+    });
+
+    it('follows the swap until it is done', async () => {
+      await mountDeposit();
+      await vi.waitFor(() => expect(find('deposit').exists()).toBe(true));
+
+      network.override(`/memo/${REGISTRATION_HASH}`, { ...registration, used_by_txs: [DEPOSIT_HASH] });
+      vi.advanceTimersByTime(10_000);
+      await vi.waitFor(() => expect(find('status').exists()).toBe(true));
+
+      expect(find('status').text()).toBe(t('memoless.statusDescription.done'));
+      expect(wrapper.text()).toContain(t('memoless.output', { amount: '0.0381', asset: 'ETH' }));
+      expect(find('deposit').exists()).toBe(false);
+    });
+
+    it('warns when somebody else used the reference', async () => {
+      network.override('/tx/status/', txStatus({ amount: '20002' }));
+      await mountDeposit(createSwap({ status: 'swapping', depositTxId: DEPOSIT_HASH }));
+      await vi.waitFor(() => expect(find('different-deposit').exists()).toBe(true));
+
+      expect(find('different-deposit').text()).toContain('0.00020002 AVAX');
+    });
+
+    it('tells not to send anything after the reference expires', async () => {
+      await mountDeposit(createSwap({ status: 'expired' }));
+
+      expect(find('status').text()).toBe(t('memoless.statusDescription.expired'));
+      expect(wrapper.text()).not.toContain(vaultOf('AVAX'));
+    });
+  });
+});

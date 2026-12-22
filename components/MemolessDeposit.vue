@@ -1,0 +1,155 @@
+<script setup lang="ts">
+import { assetFromStringEx } from '@xchainjs/xchain-util';
+import { toString as toQrCode } from 'qrcode';
+import { THORCHAIN_TRACKER_URL } from '~/api/thorchainEndpoints';
+import type { MemolessSwap } from '~/types';
+import { copyToClipboard } from '~/util/fileUtils';
+import { getNetworkName } from '~/util/memolessAssets';
+import { formatAmount, formatDepositAmount, isDifferentDeposit, type MemolessDeposit } from '~/util/memolessSwap';
+
+const REFRESH_INTERVAL_MS = 10_000;
+
+interface Props {
+  swap: MemolessSwap;
+}
+const props = defineProps<Props>();
+
+const memolessStore = useMemolessStore();
+const toast = useToast();
+const { t, locale } = useI18n();
+const { getErrorMessage } = useMemolessError();
+
+const deposit = shallowRef(null as MemolessDeposit | null);
+const qrCode = ref('');
+const error = ref('');
+let isRefreshing = false;
+let timer: ReturnType<typeof setInterval>;
+
+const fromAsset = computed(() => assetFromStringEx(props.swap.fromAsset));
+const toAsset = computed(() => assetFromStringEx(props.swap.toAsset));
+const depositAmount = computed(() => formatDepositAmount(fromAsset.value, deposit.value.amount));
+const deadline = computed(() => new Date(deposit.value.deadline).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' }));
+const warnings = computed(() => ['exactAmount', 'noExchange', 'noContract', 'once'].map(key => t(`memoless.warnings.${key}`)));
+
+/** Details of the deposit stay on the screen only as long as THORChain confirms them. */
+async function refresh() {
+  if (isRefreshing) {
+    return;
+  }
+  isRefreshing = true;
+  try {
+    await memolessStore.refreshSwap(props.swap);
+    const confirmedDeposit = props.swap.status === 'waiting' ? await memolessStore.getDeposit(props.swap) : null;
+    if (confirmedDeposit && confirmedDeposit.address !== deposit.value?.address) {
+      qrCode.value = `data:image/svg+xml;utf8,${encodeURIComponent(await toQrCode(confirmedDeposit.address, { type: 'svg', errorCorrectionLevel: 'Q' }))}`;
+    }
+    deposit.value = confirmedDeposit;
+    error.value = '';
+  } catch (err) {
+    deposit.value = null;
+    error.value = getErrorMessage(err);
+  } finally {
+    isRefreshing = false;
+  }
+}
+
+function copy(text: string) {
+  copyToClipboard(text);
+  toast.add({ color: 'success', title: t('memoless.copied'), duration: 2000 });
+}
+
+onMounted(() => {
+  refresh();
+  timer = setInterval(refresh, REFRESH_INTERVAL_MS);
+});
+onUnmounted(() => clearInterval(timer));
+</script>
+
+<template>
+  <UCard>
+    <template #header>
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-medium">{{ formatAmount(swap.amount) }} {{ fromAsset.ticker }} → {{ toAsset.ticker }}</span>
+        <MemolessStatusBadge :status="swap.status" />
+      </div>
+    </template>
+
+    <div v-if="deposit" class="flex flex-col gap-5" data-test="deposit">
+      <p>{{ $t('memoless.depositDescription', { asset: fromAsset.ticker, network: getNetworkName(fromAsset) }) }}</p>
+      <UFormField :label="$t('memoless.exactAmount')" size="xl">
+        <div class="flex items-center gap-1">
+          <span class="text-xl break-all" data-test="deposit-amount">{{ depositAmount.start }}<b class="text-primary">{{ depositAmount.reference }}</b> {{ fromAsset.ticker }}</span>
+          <UButton icon="i-heroicons-document-duplicate" variant="ghost" size="sm" :title="$t('memoless.copyAmount')" :aria-label="$t('memoless.copyAmount')" @click="copy(depositAmount.text)" />
+        </div>
+      </UFormField>
+      <UFormField :label="$t('memoless.depositAddress', { network: getNetworkName(fromAsset) })" size="xl">
+        <div class="flex items-center gap-1">
+          <span class="break-all" data-test="deposit-address">{{ deposit.address }}</span>
+          <UButton icon="i-heroicons-document-duplicate" variant="ghost" size="sm" :title="$t('copyAddress')" :aria-label="$t('copyAddress')" @click="copy(deposit.address)" />
+        </div>
+      </UFormField>
+      <div class="text-center">
+        <img :src="qrCode" :alt="deposit.address" class="mx-auto size-60 rounded bg-white">
+        <small class="text-muted">{{ $t('memoless.qrHint') }}</small>
+      </div>
+      <UAlert color="info" variant="soft" icon="i-heroicons-clock" :title="$t('memoless.sendBefore', { time: deadline })" :description="$t('memoless.sendBeforeDescription')" />
+      <UAlert color="warning" variant="outline" icon="i-heroicons-exclamation-triangle" :title="$t('memoless.warnings.title')">
+        <template #description>
+          <ul class="list-disc ps-4 flex flex-col gap-1">
+            <li v-for="warning in warnings" :key="warning">
+              {{ warning }}
+            </li>
+          </ul>
+        </template>
+      </UAlert>
+      <p class="text-muted text-sm">
+        {{ $t('memoless.afterSending') }}
+      </p>
+    </div>
+    <div v-else class="flex flex-col gap-3">
+      <p v-if="!error" data-test="status">
+        {{ $t(`memoless.statusDescription.${swap.status}`) }}
+      </p>
+      <p v-if="swap.output">
+        {{ $t('memoless.output', { amount: formatAmount(swap.output), asset: toAsset.ticker }) }}
+      </p>
+      <p v-if="swap.isPartlyRefunded">
+        {{ $t('memoless.partlyRefunded') }}
+      </p>
+      <UProgress v-if="!error && ['registering', 'waiting', 'swapping'].includes(swap.status)" animation="carousel" />
+    </div>
+    <UAlert v-if="error" color="error" variant="outline" icon="i-heroicons-exclamation-triangle" :title="error" data-test="deposit-error" />
+    <UAlert
+      v-if="isDifferentDeposit(swap)"
+      color="error"
+      variant="outline"
+      icon="i-heroicons-exclamation-triangle"
+      class="mt-3"
+      :title="$t('memoless.differentDeposit', { amount: formatAmount(swap.depositAmount), asset: fromAsset.ticker })"
+      :description="$t('memoless.differentDepositDescription')"
+      data-test="different-deposit"
+    />
+
+    <template #footer>
+      <dl class="flex flex-col gap-2 text-sm">
+        <div>
+          <dt class="text-muted">
+            {{ $t('destinationAddress') }} ({{ getNetworkName(toAsset) }})
+          </dt>
+          <dd class="break-all">
+            {{ swap.destinationAddress }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-muted">
+            {{ $t('memoless.atLeast') }}
+          </dt>
+          <dd>{{ formatAmount(swap.minOutput) }} {{ toAsset.ticker }}</dd>
+        </div>
+        <UButton v-if="swap.depositTxId" :to="`${THORCHAIN_TRACKER_URL}/${swap.depositTxId}`" target="_blank" variant="link" class="p-0 self-start">
+          {{ $t('memoless.track') }}
+        </UButton>
+      </dl>
+    </template>
+  </UCard>
+</template>
