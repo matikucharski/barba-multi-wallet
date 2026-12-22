@@ -28,8 +28,6 @@ if (!ADDRESS) {
 const [FROM, TO, AMOUNT] = SWAP.split(',');
 const APP = process.env.APP_URL || 'http://localhost:7777';
 const OUT = process.env.OUT || 'tests/fixtures/swap-trade-assets.capture.json';
-// number of swap history entries kept in the fixture (the app shows 6)
-const KEPT_ACTIONS = 8;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -229,16 +227,6 @@ try {
   await sleep(1000);
   await waitFor(isIdle, 60000, 'estimate');
   await sleep(3000);
-
-  phase = 'transactions';
-  await click(button('/^(Transakcje|Transactions)/'));
-  const fetchTransactionsButton = button('/^Fetch transactions/');
-  await waitFor(`!!${fetchTransactionsButton}`, 10000, 'transactions sidebar');
-  await sleep(500);
-  await click(fetchTransactionsButton);
-  await sleep(1000);
-  await waitFor(isIdle, 90000, 'transactions');
-  await sleep(1500);
 } catch (error) {
   flowError = error;
 }
@@ -259,38 +247,36 @@ if (flowError) {
 
 // *** FIXTURE ***
 const seen = new Set();
-const entries = [...requests.values()].filter(isApiCall).filter(request => request.body !== undefined).map((request) => {
-  let body = request.body;
-  try {
-    body = JSON.parse(request.body);
-  } catch {
+const entries = [...requests.values()].filter(isApiCall).filter(request => request.body !== undefined)
+  // the list of transactions is loaded with the wallet, it has its own fixture (record-transactions.mjs)
+  .filter(request => !request.url.includes('/v2/actions')).map((request) => {
+    let body = request.body;
+    try {
+      body = JSON.parse(request.body);
+    } catch {
     // not a json response, keep it as text
-  }
-  return {
-    phase: request.phase,
-    method: request.method,
-    url: request.url,
-    ...(request.postData ? { postData: JSON.parse(request.postData) } : {}),
-    status: request.status,
-    startedAt: request.startedAt,
-    ttfbMs: request.ttfbMs,
-    durationMs: request.durationMs,
-    encodedBytes: request.encodedBytes,
-    body
-  };
-}).filter((entry) => {
+    }
+    return {
+      phase: request.phase,
+      method: request.method,
+      url: request.url,
+      ...(request.postData ? { postData: JSON.parse(request.postData) } : {}),
+      status: request.status,
+      startedAt: request.startedAt,
+      ttfbMs: request.ttfbMs,
+      durationMs: request.durationMs,
+      encodedBytes: request.encodedBytes,
+      body
+    };
+  }).filter((entry) => {
   // the same call repeated later in the flow adds nothing to the fixture (json-rpc ids are random)
-  const key = `${entry.method} ${entry.url} ${JSON.stringify({ ...entry.postData, id: 0 })}`;
-  if (seen.has(key)) { return false; }
-  seen.add(key);
-  return true;
-});
+    const key = `${entry.method} ${entry.url} ${JSON.stringify({ ...entry.postData, id: 0 })}`;
+    if (seen.has(key)) { return false; }
+    seen.add(key);
+    return true;
+  });
 
 // Trims big responses to what the recorded flow uses, to keep the fixture small.
-const actions = entries.find(entry => entry.url.includes('/v2/actions'));
-if (actions) {
-  actions.body.actions = actions.body.actions.slice(0, KEPT_ACTIONS);
-}
 const pools = entries.find(entry => entry.url.endsWith('/thorchain/pools'));
 if (pools) {
   const withoutPools = JSON.stringify(entries.filter(entry => entry !== pools)).replaceAll('~', '.').replaceAll('/', '.');

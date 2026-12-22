@@ -1,76 +1,78 @@
 <script setup lang="ts">
-import { coinLogoMap } from '~/util/fileUtils';
+import { transactionFilters } from '~/util/transactions';
 
-const isSidebarOpen = defineModel('isSidebarOpen', { required: true }) as Ref<boolean>;
-const isLoading = ref(false);
 const transactionsStore = useTransactionsStore();
-const { getParsedTransactions } = storeToRefs(transactionsStore);
+const { transactions, filter, page, pageCount, hasNextPage, isLoading, hasError } = storeToRefs(transactionsStore);
+const list = useTemplateRef<HTMLElement>('list');
 
-async function fetchTransactions() {
-  isLoading.value = true;
-  await transactionsStore.getTransactions();
-  isLoading.value = false;
+async function changePage(newPage: number) {
+  await transactionsStore.loadPage(newPage);
+  list.value?.scrollIntoView({ block: 'start' });
 }
+
+onMounted(() => transactionsStore.loadTransactions());
 </script>
 
 <template>
-  <UButton icon="i-heroicons-arrow-path-16-solid" :loading="isLoading" class="mb-4" @click="fetchTransactions">
-    Fetch transactions
-  </UButton>
-  <div v-for="transaction in getParsedTransactions" :key="transaction.txId" class="py-0.5 flex justify-between items-center gap-1">
-    <AssetCard
-      :description="transaction.amountIn"
-      class="flex-1 min-w-0"
-    >
-      <template #title>
-        {{ transaction.assetIn.ticker }}
-        <AssetTypeBadge :type="transaction.assetIn.type" />
-      </template>
-      <template #icon>
-        <UAvatar
-          :src="coinLogoMap[transaction.assetIn.ticker]"
-          :alt="transaction.assetIn.chain"
-          size="xs"
-        />
-      </template>
-    </AssetCard>
-    <div class="flex-[0.25] text-center">
+  <div ref="list" class="flex flex-col gap-4 scroll-mt-6">
+    <div class="flex flex-wrap gap-2" role="group" :aria-label="$t('transactionHistory.filter')">
       <UButton
-        icon="i-heroicons-arrows-right-left-16-solid"
-        variant="outline"
-        :to="'https://runescan.io/tx/' + transaction.txId"
-        :ui="transaction.status === 'pending' ? { leadingIcon: 'animate-spin' } : {}"
-        :color="transaction.status === 'pending' ? 'warning' : 'primary'"
-        external
-        target="_blank"
-      />
+        v-for="option in transactionFilters"
+        :key="option"
+        size="sm"
+        :color="option === filter ? 'primary' : 'neutral'"
+        :variant="option === filter ? 'solid' : 'subtle'"
+        :aria-pressed="option === filter"
+        @click="transactionsStore.loadTransactions(option)"
+      >
+        {{ $t(`transactionHistory.filters.${option}`) }}
+      </UButton>
     </div>
-    <AssetCard
-      :description="transaction.amountOut ?? 'pending swap...'"
-      class="flex-1 min-w-0"
-    >
-      <template #title>
-        {{ transaction.assetOut.ticker }}
-        <AssetTypeBadge :type="transaction.assetOut.type" />
-      </template>
-      <template #icon>
-        <UAvatar
-          :src="coinLogoMap[transaction.assetOut.ticker]"
-          :alt="transaction.assetOut.chain"
-          size="xs"
-        />
-      </template>
-    </AssetCard>
-    <!--    <p> STATUS: {{ transaction.status }}</p>
-    <p> ASSET IN: {{ transaction.assetIn.ticker }}</p>
-    <p> AMOUNT IN: {{ transaction.amountIn }}</p>
-    <p> ASSET OUT: {{ transaction.assetOut.ticker }}</p>
-    <p> AMOUNT OUT: {{ transaction.amountOut }}</p>
-    <p> DATE: {{ transaction.createdAt }}</p>
-    <USeparator type="solid" />-->
+
+    <UAlert
+      v-if="hasError"
+      color="error"
+      variant="outline"
+      icon="i-heroicons-exclamation-triangle"
+      :title="$t('transactionHistory.error')"
+      :actions="[{ label: $t('transactionHistory.retry'), color: 'neutral', variant: 'subtle', onClick: () => transactionsStore.loadTransactions() }]"
+      data-test="transactions-error"
+    />
+
+    <ul v-if="transactions.length > 0" class="flex flex-col gap-2" :aria-busy="isLoading">
+      <li v-for="transaction in transactions" :key="transaction.id">
+        <TransactionItem :transaction="transaction" />
+      </li>
+    </ul>
+    <div v-else-if="isLoading" class="flex flex-col gap-2" data-test="transactions-loading">
+      <USkeleton v-for="index in 5" :key="index" class="h-17 w-full" />
+    </div>
+    <UEmpty v-else-if="!hasError" icon="i-heroicons-inbox" :title="$t(`transactionHistory.${filter === 'all' ? 'empty' : 'emptyFilter'}`)" />
+
+    <nav v-if="page > 0 || hasNextPage" class="flex items-center justify-between gap-2" :aria-label="$t('transactionHistory.pages')">
+      <UButton
+        color="neutral"
+        variant="subtle"
+        icon="i-heroicons-chevron-left-20-solid"
+        :disabled="page === 0 || isLoading"
+        data-test="previous-page"
+        @click="changePage(page - 1)"
+      >
+        {{ $t('transactionHistory.previous') }}
+      </UButton>
+      <span class="text-sm text-muted text-center" data-test="page">
+        {{ pageCount ? $t('transactionHistory.pageOf', { page: page + 1, count: pageCount }) : $t('transactionHistory.page', { page: page + 1 }) }}
+      </span>
+      <UButton
+        color="neutral"
+        variant="subtle"
+        trailing-icon="i-heroicons-chevron-right-20-solid"
+        :disabled="!hasNextPage || isLoading"
+        data-test="next-page"
+        @click="changePage(page + 1)"
+      >
+        {{ $t('transactionHistory.next') }}
+      </UButton>
+    </nav>
   </div>
 </template>
-
-<style scoped>
-
-</style>

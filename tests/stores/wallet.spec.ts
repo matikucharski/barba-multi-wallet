@@ -8,13 +8,14 @@ import type { Keystore, ThorchainTransaction } from '~/types';
 
 const keystore = { id: 'test-keystore', version: 1, meta: 'xchain-keystore' } as Keystore;
 const transaction: ThorchainTransaction = {
+  id: 'A1B2C3-swap-0',
+  type: 'swap',
   status: 'success',
-  inputAsset: 'BTC~BTC',
-  outputAsset: 'LTC~LTC',
-  date: new Date('2026-12-21T12:00:00Z'),
-  txHash: 'A1B2C3',
-  inputAmount: '0.01',
-  outputAmount: '10.79'
+  date: Date.parse('2026-12-21T12:00:00Z'),
+  height: '29194685',
+  spent: [{ asset: assetFromStringEx('BTC~BTC'), amount: '1000000' }],
+  received: [{ asset: assetFromStringEx('LTC~LTC'), amount: '1079000000' }],
+  networkFees: []
 };
 
 function persisted(key: string) {
@@ -30,23 +31,17 @@ describe('wallet store', () => {
     transactionsStore = useTransactionsStore();
     walletStore.$reset();
     transactionsStore.$reset();
-    // a remembered, signed in wallet with swap history
+    // a remembered, signed in wallet with transactions
     walletStore.$patch({ isSignedIn: true, keystore, thorAddress: capture.address });
-    transactionsStore.$patch({ transactions: [transaction], transactionsCount: 1 });
+    transactionsStore.$patch({ transactions: [transaction], totals: { all: 1 } });
   });
 
   describe('forgetWallet', () => {
-    it('purges the transaction list together with its persisted copy', async () => {
-      await nextTick();
-      expect(persisted('wallet-transactions').transactions).toHaveLength(1);
-
+    it('purges the transaction list', () => {
       walletStore.forgetWallet();
-      await nextTick();
 
       expect(transactionsStore.transactions).toEqual([]);
-      expect(transactionsStore.transactionsCount).toBe(0);
-      expect(transactionsStore.getParsedTransactions).toEqual([]);
-      expect(persisted('wallet-transactions')).toEqual({ transactions: [], transactionsCount: 0 });
+      expect(transactionsStore.totals).toEqual({});
     });
 
     it('removes the keystore, addresses and balances', async () => {
@@ -62,16 +57,21 @@ describe('wallet store', () => {
   });
 
   describe('logoutAndPersistKeystore', () => {
-    it('keeps the remembered keystore and the transaction list', async () => {
+    it('keeps the remembered keystore, but not the transactions, because another wallet can be opened next', async () => {
       walletStore.logoutAndPersistKeystore();
       await nextTick();
 
       expect(walletStore.isSignedIn).toBe(false);
       expect(walletStore.thorAddress).toBeNull();
       expect(walletStore.keystore).toEqual(keystore);
-      expect(transactionsStore.transactions).toHaveLength(1);
-      expect(persisted('wallet-transactions').transactions).toHaveLength(1);
+      expect(transactionsStore.transactions).toEqual([]);
     });
+  });
+
+  it('does not leave transactions in localStorage', async () => {
+    await nextTick();
+
+    expect(JSON.stringify(localStorage)).not.toContain('A1B2C3');
   });
 
   describe('fetchChainBalance', () => {

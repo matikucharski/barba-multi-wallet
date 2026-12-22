@@ -13,6 +13,9 @@ import { register9Rheader } from '@xchainjs/xchain-util';
 // adds x-client-id header to requests sent to Liquify endpoints by xchainjs libs (they share this axios instance)
 register9Rheader(axios);
 
+// transactions used to be kept there, now they are always fetched
+localStorage.removeItem('wallet-transactions');
+
 const config = useRuntimeConfig();
 // add this to make blockcypher api work
 process.env.BLOCKCYPHER_API_KEY = config.public.blockcypherApiKey;

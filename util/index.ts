@@ -22,6 +22,11 @@ export function getChainForAsset(asset: AnyAsset) {
  * @type {Chain}
  * @return asset for given chain
  */
+/** Trade, secured and synth assets use the pool of their L1 asset. */
+export function getPoolName({ chain, symbol }: { chain: string, symbol: string }) {
+  return `${chain}.${symbol}`.toUpperCase();
+}
+
 export function getChainAsset(chain: Chain) {
   switch (chain) {
     case BSCChain:

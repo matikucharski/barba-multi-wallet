@@ -11,5 +11,7 @@ export const MIDGARD_URL = `${LIQUIFY_GATEWAY_URL}/thorchain_midgard`;
 export const THORCHAIN_RPC_URL = `${LIQUIFY_GATEWAY_URL}/thorchain_rpc`;
 // Swap progress tracker
 export const THORCHAIN_TRACKER_URL = 'https://track.thorchain.org';
+// Block explorer
+export const THORCHAIN_EXPLORER_URL = 'https://runescan.io';
 
 export const API_RETRIES = 3;

@@ -128,6 +128,7 @@ export const useWalletStore = defineStore('wallet', {
     },
     logout(keystore = null as null | Keystore) {
       // this.$dispose(); // TODO - check this
+      useTransactionsStore().clear();
       this.$patch({
         isSignedIn: false,
         keystore,
@@ -154,6 +155,7 @@ export const useWalletStore = defineStore('wallet', {
       });
     },
     logoutAndPersistKeystore() {
+      useTransactionsStore().clear();
       this.$patch({
         isSignedIn: false,
         affFee: getDefaultAffiliateFee(),
@@ -181,8 +183,7 @@ export const useWalletStore = defineStore('wallet', {
     forgetWallet() {
       // drops the keystore together with addresses and balances
       this.logout();
-      // histories of swaps belong to the forgotten wallet and are persisted in localStorage, so they have to be purged too
-      useTransactionsStore().$reset();
+      // the history of memoless swaps belongs to the forgotten wallet and is persisted in localStorage, so it has to be purged too
       useMemolessStore().$reset();
     }
   },
