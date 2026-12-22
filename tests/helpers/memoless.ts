@@ -75,6 +75,8 @@ export const registeredCapture: Capture = {
     ...memolessCapture.entries,
     entry(`memo/${REGISTRATION_HASH}`, registration),
     entry(`memo/check/AVAX.AVAX/1000020002`, referenceCheck),
+    // the same reference in deposits of other coins and amounts
+    ...['AVAX.AVAX/100000020002', 'BTC.BTC/100020002', 'ETH.ETH/100020002', 'XRP.XRP/102000200'].map(deposit => entry(`memo/check/${deposit}`, referenceCheck)),
     entry(`tx/status/${DEPOSIT_HASH}`, txStatus({ planned: ['payout'] }))
   ]
 };

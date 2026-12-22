@@ -68,7 +68,7 @@ A backend would be needed only to pay the registration for users without RUNE, t
    The destination is prefilled when the wallet supports that chain, otherwise it is pasted.
 2. **Quote:** output, fees, registration cost, and a warning that the final amount will be slightly higher than typed.
 3. **Confirm** with the keystore password. This sends the registration.
-4. **Deposit screen:** exact amount and address, each with its own copy button, address QR code, time limit.
+4. **Deposit screen:** exact amount and address, each with its own copy button, QR code, time limit. The QR code contains only the address by default. It can also contain the amount, or be a MetaMask link. On a phone there is an "Open in MetaMask" button.
 5. **Status:** waiting for deposit, swapping, done or refunded. It survives a page reload.
 
 ## 6. Implementation
@@ -87,6 +87,11 @@ A backend would be needed only to pay the registration for users without RUNE, t
 - `composables/useMemolessError.ts`: translated error messages.
 - `components/MemolessSwapForm.vue`, `components/MemolessDeposit.vue` (checks everything again every 10 seconds), `components/MemolessStatusBadge.vue`, `pages/memoless.vue`.
 - `components/AddressInput.vue` and `util/qrCode.ts`: address field with a QR scanner. Payment links (`bitcoin:…?amount=`, `ethereum:…@1`) are reduced to the address. For a token transfer link it is the recipient, never the token contract, and text which is not understood stays unchanged, so the address check refuses it.
+- `util/paymentLinks.ts`: links with the address and the amount for the QR code of the deposit.
+  - BTC, LTC, BCH, DOGE, ZEC, SOL and ETH use the common formats (BIP21 and similar, `ethereum:…@1?value=`). Tested on a phone with Cake Wallet.
+  - AVAX, Base and BNB have no common link, because Cake Wallet ignores the network in it and would prepare a transfer of ETH.
+  - MetaMask reads only the address from `ethereum:` links, so it gets its own `https://link.metamask.io/send/…` link. Tested on a phone with ETH and AVAX. It is not offered from 1000 coins up, because MetaMask can not read such a number. On a computer this link leads to the download page, and the browser extension does not support it, so the button is visible only on touch screens.
+  - XRP and TRX have only the address: there is no link common to most wallets.
 - `components/MemolessInfoButton.vue`, `components/modals/MemolessInfo.vue`: "How does it work?" explanation, available on the form and on the deposit screen.
 
 ### Changed files
@@ -103,7 +108,7 @@ A backend would be needed only to pay the registration for users without RUNE, t
    `available: true` means that nobody registered this number, so a deposit would not be swapped.
 2. Round the typed amount **down** to the step, quote that amount, then add the number. The deposit is then never lower than the quoted amount, so the price limit does not cause a refund because of rounding.
 3. Always set a price limit. The user can send hours after the quote.
-4. Load the vault address again each time the deposit screen opens, and hide it if the chain or memoless swaps are halted.
+4. Load the vault address again each time the deposit screen opens, and hide it if the chain or memoless swaps are halted, or if THORChain has paused sending coins out (`HALTSIGNING`, `HALTSIGNING<chain>`) on one of the two chains. In that case the swap would be made, but its payout or refund would wait.
 5. Hide the deposit details well before expiry: 2 hours for BTC, LTC, BCH, DOGE and ZEC, 30 minutes for the rest.
 6. Require the refund address, and explain its limit: it works only when the number was recognised. Otherwise the refund goes to the sender.
 7. Block amounts below the quote's `recommended_min_amount_in` and the chain's dust threshold.
@@ -129,7 +134,7 @@ A backend would be needed only to pay the registration for users without RUNE, t
 
 1. **Native coins, registration paid by the user.** Everything above.
 2. **Receive into Barba.** AVAX to secured ETH on the user's own THORChain address. A quote for this pair works today. Possibly also a deposit of AVAX as a secured asset without a swap (needs a separate check).
-3. **Optional.** Free registration for users without RUNE, amount inside the QR code, tokens once THORChain enables plain token transfers.
+3. **Optional.** Free registration for users without RUNE, tokens once THORChain enables plain token transfers.
 
 About free registration: the official service at `api.thorchain.org/memoless` needs no API key, but it did not return a CORS header for an unknown origin, so our static app would probably need a proxy. It would also make us depend on a third party.
 

@@ -148,6 +148,23 @@ describe('memoless swap on THORChain', () => {
 
       await expect(quoteMemolessSwap(quoteParams)).rejects.toMatchObject({ code: 'chainHalted', details: chain });
     });
+
+    it.each([
+      ['the destination chain', 'HALTSIGNINGETH', 'ETH'],
+      ['the source chain, which refunds are sent on', 'HALTSIGNINGAVAX', 'AVAX'],
+      ['all chains', 'HALTSIGNING', 'AVAX']
+    ])('is not made when payouts are paused on %s', async (_name, key, chain) => {
+      network.override('/thorchain/mimir', { ...mimir, [key]: height - 100 });
+
+      await expect(quoteMemolessSwap(quoteParams)).rejects.toMatchObject({ code: 'payoutsPaused', details: chain });
+      expect(network.callsTo('/quote/swap')).toEqual([]);
+    });
+
+    it('does not depend on payouts of other chains', async () => {
+      network.override('/thorchain/mimir', { ...mimir, HALTSIGNINGBTC: 1 });
+
+      await expect(quoteMemolessSwap(quoteParams)).resolves.toMatchObject({ amount: quoteParams.amount });
+    });
   });
 
   describe('registration', () => {
@@ -173,6 +190,8 @@ describe('memoless swap on THORChain', () => {
       await expect(registerMemolessSwap(wallet, { ...quote, expiresAt: recordedAt })).rejects.toMatchObject({ code: 'quoteExpired' });
       network.override('/thorchain/mimir', { ...mimir, HALTMEMOLESS: 1 });
       await expect(registerMemolessSwap(wallet, quote)).rejects.toMatchObject({ code: 'halted' });
+      network.override('/thorchain/mimir', { ...mimir, HALTSIGNINGETH: 1 });
+      await expect(registerMemolessSwap(wallet, quote)).rejects.toMatchObject({ code: 'payoutsPaused' });
       expect(deposit).not.toHaveBeenCalled();
     });
   });

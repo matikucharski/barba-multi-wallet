@@ -211,7 +211,24 @@ export default defineI18nConfig(() => ({
         depositAddress: 'THORChain address on {network}',
         copyAmount: 'Copy amount',
         copied: 'Copied',
-        qrHint: 'The code contains only the address. Enter the amount yourself.',
+        qr: {
+          label: 'What the QR code contains',
+          types: {
+            address: 'Address only',
+            payment: 'Address and amount',
+            metamask: 'MetaMask'
+          },
+          hints: {
+            address: 'The code contains only the address. Enter the amount yourself.',
+            payment: 'The code contains the address and the amount. Not every wallet reads the amount, so check that it is exactly {amount}.',
+            metamask: 'Scan it from the home screen of the MetaMask app, not from its Send screen.'
+          }
+        },
+        metaMask: {
+          open: 'Open in MetaMask',
+          amountHint: 'MetaMask rounds the amount on the screen. Tap it and check that it is exactly {amount}.',
+          networkHint: 'The {network} network has to be added in MetaMask first.'
+        },
         sendBefore: 'Send before {time}',
         sendBeforeDescription: 'Choose a normal or fast network fee. Coins which arrive too late are not swapped.',
         afterSending: 'Already sent? Do not send again. This page changes when THORChain confirms the coins, which can take from a minute to over an hour on slow networks.',
@@ -248,6 +265,7 @@ export default defineI18nConfig(() => ({
         errors: {
           halted: 'THORChain has paused swaps from other wallets. Do not send any coins now, try again later.',
           chainHalted: 'The {details} chain is paused on THORChain. Do not send any coins now, try again later.',
+          payoutsPaused: 'THORChain has paused sending coins out on the {details} chain, so your swap or refund would have to wait. Do not send any coins now, try again later.',
           invalidDestination: 'The destination address is not a correct {details} address',
           invalidRefund: 'The refund address is not a correct {details} address',
           amountTooLow: 'The amount is too low. Send at least {details}',
@@ -474,7 +492,24 @@ export default defineI18nConfig(() => ({
         depositAddress: 'Adres THORChain w sieci {network}',
         copyAmount: 'Kopiuj kwotę',
         copied: 'Skopiowano',
-        qrHint: 'Kod zawiera tylko adres. Kwotę wpisz samodzielnie.',
+        qr: {
+          label: 'Zawartość kodu QR',
+          types: {
+            address: 'Tylko adres',
+            payment: 'Adres i kwota',
+            metamask: 'MetaMask'
+          },
+          hints: {
+            address: 'Kod zawiera tylko adres. Kwotę wpisz samodzielnie.',
+            payment: 'Kod zawiera adres i kwotę. Nie każdy portfel odczyta kwotę, więc sprawdź, czy wynosi dokładnie {amount}.',
+            metamask: 'Zeskanuj go z ekranu głównego aplikacji MetaMask, a nie z ekranu wysyłania.'
+          }
+        },
+        metaMask: {
+          open: 'Otwórz w MetaMask',
+          amountHint: 'MetaMask zaokrągla kwotę na ekranie. Dotknij jej i sprawdź, czy wynosi dokładnie {amount}.',
+          networkHint: 'Sieć {network} musi być najpierw dodana w MetaMask.'
+        },
         sendBefore: 'Wyślij przed {time}',
         sendBeforeDescription: 'Wybierz normalną lub szybką opłatę sieciową. Monety, które dotrą za późno, nie zostaną wymienione.',
         afterSending: 'Monety już wysłane? Nie wysyłaj ich ponownie. Ta strona zmieni się, gdy THORChain je potwierdzi, co trwa od minuty do ponad godziny w wolnych sieciach.',
@@ -511,6 +546,7 @@ export default defineI18nConfig(() => ({
         errors: {
           halted: 'THORChain wstrzymał wymiany z innych portfeli. Nie wysyłaj teraz monet, spróbuj później.',
           chainHalted: 'Sieć {details} jest wstrzymana w THORChain. Nie wysyłaj teraz monet, spróbuj później.',
+          payoutsPaused: 'THORChain wstrzymał wypłaty w sieci {details}, więc wynik wymiany lub zwrot musiałby poczekać. Nie wysyłaj teraz monet, spróbuj później.',
           invalidDestination: 'Adres docelowy nie jest poprawnym adresem {details}',
           invalidRefund: 'Adres zwrotu nie jest poprawnym adresem {details}',
           amountTooLow: 'Kwota jest za niska. Wyślij co najmniej {details}',

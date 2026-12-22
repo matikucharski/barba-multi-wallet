@@ -241,6 +241,84 @@ describe('memoless swap screens', () => {
       }
     });
 
+    describe('QR code', () => {
+      const content = () => find('qr-code').attributes('alt');
+      const types = () => wrapper.findAll('[data-test="qr-types"] [role="tab"]').map(tab => tab.text());
+
+      async function selectType(type: string) {
+        await wrapper.findAll('[data-test="qr-types"] [role="tab"]').find(tab => tab.text() === t(`memoless.qr.types.${type}`)).trigger('mousedown', { button: 0 });
+      }
+
+      async function mountDepositOf(fromAsset: string, amount = '100000000') {
+        await mountDeposit(createSwap({ fromAsset, amount }));
+        await vi.waitFor(() => expect(find('deposit').exists()).toBe(true));
+      }
+
+      it('contains only the address until the user changes it', async () => {
+        await mountDepositOf('AVAX.AVAX', '1000000000');
+        const addressImage = find('qr-code').attributes('src');
+
+        expect(content()).toBe(vaultOf('AVAX'));
+        expect(find('qr-hint').text()).toBe(t('memoless.qr.hints.address'));
+        expect(types()).toEqual([t('memoless.qr.types.address'), t('memoless.qr.types.metamask')]);
+
+        await selectType('metamask');
+
+        expect(content()).toBe(`https://link.metamask.io/send/${vaultOf('AVAX')}@43114?value=10000200020000000000`);
+        expect(find('qr-code').attributes('src')).not.toBe(addressImage);
+        expect(find('metamask').text()).toContain('10.00020002 AVAX');
+        expect(find('metamask').text()).toContain(t('memoless.metaMask.networkHint', { network: 'Avalanche C-Chain' }));
+      });
+
+      it('can contain the amount', async () => {
+        await mountDepositOf('BTC.BTC');
+
+        expect(types()).toEqual([t('memoless.qr.types.address'), t('memoless.qr.types.payment')]);
+
+        await selectType('payment');
+
+        expect(content()).toBe(`bitcoin:${vaultOf('BTC')}?amount=1.00020002`);
+        expect(find('qr-hint').text()).toBe(t('memoless.qr.hints.payment', { amount: '1.00020002 BTC' }));
+        expect(find('metamask').exists()).toBe(false);
+      });
+
+      it('keeps the choice of the user when the details are checked again', async () => {
+        await mountDepositOf('ETH.ETH');
+        await selectType('payment');
+        const checksBefore = network.callsTo('/memo/check/').length;
+
+        vi.advanceTimersByTime(10_000);
+        await vi.waitFor(() => expect(network.callsTo('/memo/check/').length).toBeGreaterThan(checksBefore));
+        await flushPromises();
+
+        expect(content()).toBe(`ethereum:${vaultOf('ETH')}@1?value=1000200020000000000`);
+      });
+
+      it('has no options when only the address is possible', async () => {
+        await mountDepositOf('XRP.XRP');
+
+        expect(content()).toBe(vaultOf('XRP'));
+        expect(find('qr-types').exists()).toBe(false);
+      });
+    });
+
+    it('opens the transfer in MetaMask', async () => {
+      await mountDeposit();
+      await vi.waitFor(() => expect(find('deposit').exists()).toBe(true));
+
+      expect(find('open-metamask').attributes('href')).toBe(`https://link.metamask.io/send/${vaultOf('AVAX')}@43114?value=10000200020000000000`);
+      expect(find('open-metamask').text()).toBe(t('memoless.metaMask.open'));
+    });
+
+    it('does not offer MetaMask for an amount which it can not read', async () => {
+      await mountDeposit(createSwap({ amount: '100000000000' }));
+      await vi.waitFor(() => expect(find('deposit').exists()).toBe(true));
+
+      expect(find('deposit-amount').text()).toBe('1000.00020002 AVAX');
+      expect(find('metamask').exists()).toBe(false);
+      expect(find('qr-types').exists()).toBe(false);
+    });
+
     it('never shows where to send when THORChain does not confirm the swap', async () => {
       network.override('/memo/check/', { ...referenceCheck, available: true, memo: '' });
       await mountDeposit();
@@ -250,14 +328,18 @@ describe('memoless swap screens', () => {
       expect(wrapper.text()).not.toContain(vaultOf('AVAX'));
     });
 
-    it('hides the details when memoless swaps are halted in the meantime', async () => {
+    it.each([
+      ['memoless swaps are halted', 'HALTMEMOLESS', 'halted', {}],
+      ['payouts are paused', 'HALTSIGNINGETH', 'payoutsPaused', { details: 'ETH' }]
+    ])('hides the details when %s in the meantime', async (_name, key, error, params) => {
       await mountDeposit();
       await vi.waitFor(() => expect(find('deposit').exists()).toBe(true));
 
-      network.override('/thorchain/mimir', { ...mimir, HALTMEMOLESS: 1 });
+      network.override('/thorchain/mimir', { ...mimir, [key]: 1 });
       vi.advanceTimersByTime(10_000);
       await vi.waitFor(() => expect(find('deposit-error').exists()).toBe(true));
 
+      expect(find('deposit-error').text()).toContain(t(`memoless.errors.${error}`, params));
       expect(find('deposit').exists()).toBe(false);
       expect(wrapper.text()).not.toContain(vaultOf('AVAX'));
     });

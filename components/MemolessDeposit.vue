@@ -6,11 +6,18 @@ import type { MemolessSwap } from '~/types';
 import { copyToClipboard } from '~/util/fileUtils';
 import { getNetworkName } from '~/util/memolessAssets';
 import { formatAmount, formatDepositAmount, isDifferentDeposit, type MemolessDeposit } from '~/util/memolessSwap';
+import { getMetaMaskLink, getPaymentLink } from '~/util/paymentLinks';
 
 const REFRESH_INTERVAL_MS = 10_000;
 
 interface Props {
   swap: MemolessSwap;
+}
+type QrCodeType = 'address' | 'payment' | 'metamask';
+interface QrCode {
+  type: QrCodeType;
+  text: string;
+  image: string;
 }
 const props = defineProps<Props>();
 
@@ -20,7 +27,8 @@ const { t, locale } = useI18n();
 const { getErrorMessage } = useMemolessError();
 
 const deposit = shallowRef(null as MemolessDeposit | null);
-const qrCode = ref('');
+const qrCodes = shallowRef([] as QrCode[]);
+const qrCodeType = ref('address' as QrCodeType);
 const error = ref('');
 let isRefreshing = false;
 let timer: ReturnType<typeof setInterval>;
@@ -28,8 +36,24 @@ let timer: ReturnType<typeof setInterval>;
 const fromAsset = computed(() => assetFromStringEx(props.swap.fromAsset));
 const toAsset = computed(() => assetFromStringEx(props.swap.toAsset));
 const depositAmount = computed(() => formatDepositAmount(fromAsset.value, deposit.value.amount));
+const metaMaskLink = computed(() => getMetaMaskLink(fromAsset.value, deposit.value));
+const qrCode = computed(() => qrCodes.value.find(({ type }) => type === qrCodeType.value));
+const qrCodeTypes = computed(() => qrCodes.value.map(({ type }) => ({ value: type, label: t(`memoless.qr.types.${type}`) })));
 const deadline = computed(() => new Date(deposit.value.deadline).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' }));
 const warnings = computed(() => ['exactAmount', 'noExchange', 'noContract', 'once'].map(key => t(`memoless.warnings.${key}`)));
+
+/** Not every kind of a code is possible for every coin. */
+function createQrCodes(confirmedDeposit: MemolessDeposit) {
+  const codes: [QrCodeType, string | null][] = [
+    ['address', confirmedDeposit.address],
+    ['payment', getPaymentLink(fromAsset.value, confirmedDeposit)],
+    ['metamask', getMetaMaskLink(fromAsset.value, confirmedDeposit)]
+  ];
+  return Promise.all(codes.filter(([, text]) => text).map(async ([type, text]) => {
+    const svg = await toQrCode(text, { type: 'svg', errorCorrectionLevel: 'M' });
+    return { type, text, image: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}` };
+  }));
+}
 
 /** Details of the deposit stay on the screen only as long as THORChain confirms them. */
 async function refresh() {
@@ -40,9 +64,7 @@ async function refresh() {
   try {
     await memolessStore.refreshSwap(props.swap);
     const confirmedDeposit = props.swap.status === 'waiting' ? await memolessStore.getDeposit(props.swap) : null;
-    if (confirmedDeposit && confirmedDeposit.address !== deposit.value?.address) {
-      qrCode.value = `data:image/svg+xml;utf8,${encodeURIComponent(await toQrCode(confirmedDeposit.address, { type: 'svg', errorCorrectionLevel: 'Q' }))}`;
-    }
+    qrCodes.value = confirmedDeposit ? await createQrCodes(confirmedDeposit) : [];
     deposit.value = confirmedDeposit;
     error.value = '';
   } catch (err) {
@@ -88,9 +110,20 @@ onUnmounted(() => clearInterval(timer));
           <UButton icon="i-heroicons-document-duplicate" variant="ghost" size="sm" :title="$t('copyAddress')" :aria-label="$t('copyAddress')" @click="copy(deposit.address)" />
         </div>
       </UFormField>
-      <div class="text-center">
-        <img :src="qrCode" :alt="deposit.address" class="mx-auto size-60 rounded bg-white">
-        <small class="text-muted">{{ $t('memoless.qrHint') }}</small>
+      <div class="flex flex-col items-center gap-2 text-center">
+        <UTabs v-if="qrCodeTypes.length > 1" v-model="qrCodeType" :items="qrCodeTypes" :content="false" size="sm" class="w-full max-w-sm" :aria-label="$t('memoless.qr.label')" data-test="qr-types" />
+        <img :src="qrCode.image" :alt="qrCode.text" class="size-60 rounded bg-white" data-test="qr-code">
+        <small class="text-muted" data-test="qr-hint">{{ $t(`memoless.qr.hints.${qrCodeType}`, { amount: `${depositAmount.text} ${fromAsset.ticker}` }) }}</small>
+      </div>
+      <div v-if="metaMaskLink" class="flex-col items-center gap-2 text-center" :class="qrCodeType === 'metamask' ? 'flex' : 'hidden pointer-coarse:flex'" data-test="metamask">
+        <!-- the link works only on a phone, on a computer it leads to the download page of MetaMask -->
+        <UButton :to="metaMaskLink" target="_self" rel="noopener noreferrer" icon="i-heroicons-arrow-top-right-on-square" variant="outline" size="lg" class="hidden pointer-coarse:inline-flex" data-test="open-metamask">
+          {{ $t('memoless.metaMask.open') }}
+        </UButton>
+        <small class="text-muted">
+          {{ $t('memoless.metaMask.amountHint', { amount: `${depositAmount.text} ${fromAsset.ticker}` }) }}
+          <template v-if="fromAsset.chain !== 'ETH'">{{ $t('memoless.metaMask.networkHint', { network: getNetworkName(fromAsset) }) }}</template>
+        </small>
       </div>
       <UAlert color="info" variant="soft" icon="i-heroicons-clock" :title="$t('memoless.sendBefore', { time: deadline })" :description="$t('memoless.sendBeforeDescription')" />
       <UAlert color="warning" variant="outline" icon="i-heroicons-exclamation-triangle" :title="$t('memoless.warnings.title')">

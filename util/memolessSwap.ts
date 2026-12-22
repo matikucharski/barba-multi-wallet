@@ -24,7 +24,7 @@ const REFERENCE_TTL_BLOCKS = 3600;
 const REGISTRATION_TIMEOUT_MS = 10 * 60 * 1000;
 
 export type MemolessErrorCode
-  = 'halted' | 'chainHalted' | 'invalidDestination' | 'invalidRefund' | 'amountTooLow' | 'addressTooLong' | 'unexpectedMemo'
+  = 'halted' | 'chainHalted' | 'payoutsPaused' | 'invalidDestination' | 'invalidRefund' | 'amountTooLow' | 'addressTooLong' | 'unexpectedMemo'
     | 'quoteExpired' | 'notConfirmed' | 'tooLate' | 'thornode';
 
 /** The code is a key of the translated message, details are its parameter. */
@@ -166,13 +166,20 @@ async function getActiveInbound(fromAsset: AnyAsset, toAsset: AnyAsset) {
   if (Number(mimir.HALTMEMOLESS ?? 0) > 0) {
     throw new MemolessError('halted');
   }
-  const [inbound] = [fromAsset.chain, toAsset.chain].filter(chain => chain !== THORChain).map((chain) => {
+  const chains = [fromAsset.chain, toAsset.chain].filter(chain => chain !== THORChain);
+  const [inbound] = chains.map((chain) => {
     const details = inbounds.find(item => item.chain === chain);
     if (!details?.address || details.halted || details.global_trading_paused || details.chain_trading_paused) {
       throw new MemolessError('chainHalted', chain);
     }
     return details;
   });
+  // Trading can work while THORChain does not send coins out. The payout, or the refund on the source chain, would then
+  // wait. The value is a block height, a pause planned for later also counts, because it could start before the payout
+  const pausedChain = chains.find(chain => [mimir.HALTSIGNING, mimir[`HALTSIGNING${chain}`]].some(value => Number(value ?? 0) > 0));
+  if (pausedChain) {
+    throw new MemolessError('payoutsPaused', pausedChain);
+  }
   return { inbound, mimir };
 }
 
