@@ -3,8 +3,10 @@ import type { NavigationMenuItem } from '@nuxt/ui';
 
 const walletStore = useWalletStore();
 const transactionsStore = useTransactionsStore();
+const swapStore = useSwapStore();
 const { isSignedIn, getEnabledAddresses } = storeToRefs(walletStore);
 const { isAnyPendingTransaction, totals } = storeToRefs(transactionsStore);
+const { isSwapInProgress } = storeToRefs(swapStore);
 const { t } = useI18n();
 const route = useRoute();
 const isWalletOpen = ref(false);
@@ -23,19 +25,24 @@ function toggleTransactions() {
 }
 
 // the menu shows if any transaction is in progress, so they are checked also when the list is closed
-const PENDING_REFRESH_INTERVAL_MS = 15_000;
-let refreshTimer: ReturnType<typeof setInterval>;
+function refreshWhile(isInProgress: Ref<boolean>, refresh: () => void, intervalMs: number) {
+  let timer: ReturnType<typeof setInterval>;
+  watch(isInProgress, (value) => {
+    clearInterval(timer);
+    if (value) {
+      timer = setInterval(refresh, intervalMs);
+    }
+  }, { immediate: true });
+  onUnmounted(() => clearInterval(timer));
+}
+refreshWhile(isAnyPendingTransaction, () => transactionsStore.refreshPage(), 15_000);
+// the user can leave the swap page before the swap is finished
+refreshWhile(isSwapInProgress, () => swapStore.refreshSwap(), 6_000);
+
 watch(() => getEnabledAddresses.value.join(), () => {
   transactionsStore.clear(); // the list and the number of transactions belong to the previous addresses
   transactionsStore.loadTransactions();
 }, { immediate: true });
-watch(isAnyPendingTransaction, (isPending) => {
-  clearInterval(refreshTimer);
-  if (isPending) {
-    refreshTimer = setInterval(() => transactionsStore.refreshPage(), PENDING_REFRESH_INTERVAL_MS);
-  }
-}, { immediate: true });
-onUnmounted(() => clearInterval(refreshTimer));
 
 defineShortcuts({
   w: toggleWallet,

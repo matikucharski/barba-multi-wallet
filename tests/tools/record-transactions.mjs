@@ -43,8 +43,11 @@ async function record(phase, url, fields) {
 }
 
 const firstPage = await recordActions('first-page', { limit: PAGE_SIZE, nextPageToken: FIRST_PAGE_TOKEN });
+// the next page starts with the block in which the first one ends, so it repeats transactions of this block
+const { height: lastHeight } = firstPage.body.actions.at(-1);
+const repeatedCount = firstPage.body.actions.filter(({ height }) => height === lastHeight).length;
 const entries = [firstPage, ...await Promise.all([
-  recordActions('second-page', { limit: PAGE_SIZE, nextPageToken: firstPage.body.meta.nextPageToken }),
+  recordActions('second-page', { limit: PAGE_SIZE + repeatedCount, nextPageToken: `${BigInt(lastHeight) + 1n}0000000000` }),
   recordActions('total', { limit: MAX_LIMIT }, ['count']),
   recordActions('transfers', { type: 'send', limit: PAGE_SIZE, nextPageToken: FIRST_PAGE_TOKEN }),
   recordActions('transfers-total', { type: 'send', limit: MAX_LIMIT }, ['count'])

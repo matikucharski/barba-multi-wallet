@@ -13,6 +13,7 @@ import SendForm from '~/components/SendForm.vue';
 import SwapForm from '~/components/SwapForm.vue';
 import WithdrawAssetForm from '~/components/WithdrawAssetForm.vue';
 import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
+import { useSwapStore } from '~/stores/swap';
 import { useTransferStore } from '~/stores/transfer';
 import { useWalletStore } from '~/stores/wallet';
 import { thorClient } from '~/util/thorClient';
@@ -75,12 +76,14 @@ describe('forms with secured assets', () => {
     });
     await walletStore.fetchChainBalance('THOR');
   });
-  afterEach(() => {
+  afterEach(async () => {
     wrapper.unmount();
     vi.restoreAllMocks();
     vi.useRealTimers();
-    thorClient.purgeClient();
-    ltcClient.purgeClient();
+    // no form leaves the seed in the clients
+    await flushPromises();
+    await expect(thorClient.getAddressAsync()).rejects.toThrow();
+    await expect(ltcClient.getAddressAsync()).rejects.toThrow();
     walletStore.$reset();
     transferStore.$reset();
     network.restore();
@@ -160,7 +163,7 @@ describe('forms with secured assets', () => {
       expect(form.outboundFee).toBe(0);
 
       confirmPassword();
-      await vi.waitFor(() => expect(form.txHash).toBe('SWAPHASH'));
+      await vi.waitFor(() => expect(useSwapStore().sentSwap?.hash).toBe('SWAPHASH'));
 
       expect(deposit).toHaveBeenCalledTimes(1);
       const [params] = deposit.mock.calls[0];

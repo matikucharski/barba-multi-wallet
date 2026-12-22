@@ -170,6 +170,7 @@ async function withdrawAsset(seed: string) {
   } finally {
     isConfirmPasswordModalOpen.value = false;
     isLoading.value = false;
+    await walletStore.purgeClient('THOR');
   }
 }
 </script>

@@ -82,6 +82,30 @@ export default defineI18nConfig(() => ({
       chooseKeystore: 'Choose keystore file',
       back: 'Back',
       transactions: 'Transactions',
+      swapProgress: {
+        statuses: {
+          confirming: 'Swap sent',
+          swapping: 'Swapping',
+          success: 'Swap completed',
+          refunded: 'Swap refunded',
+          failed: 'Swap failed'
+        },
+        descriptions: {
+          confirming: 'THORChain is waiting for your {asset}.',
+          swapping: 'THORChain received your {asset}. {target} will be paid out to the address below.',
+          success: '{target} was paid out to the address below.',
+          refunded: 'The swap was not made and your {asset} was sent back.',
+          failed: 'The swap was not made.'
+        },
+        steps: {
+          sent: 'Transaction sent',
+          received: 'Received by THORChain',
+          paidOut: 'Swapped and paid out'
+        },
+        canLeave: 'This view updates by itself. You can also leave it, the swap will finish anyway.',
+        reason: 'Reason: {reason}',
+        newSwap: 'New swap'
+      },
       transactionHistory: {
         filter: 'Show',
         usdValue: 'Value at the time of the transaction',
@@ -433,6 +457,30 @@ export default defineI18nConfig(() => ({
       chooseKeystore: 'Wybierz plik keystore',
       back: 'Wstecz',
       transactions: 'Transakcje',
+      swapProgress: {
+        statuses: {
+          confirming: 'Wymiana wysłana',
+          swapping: 'Wymiana w toku',
+          success: 'Wymiana zakończona',
+          refunded: 'Wymiana zwrócona',
+          failed: 'Wymiana nieudana'
+        },
+        descriptions: {
+          confirming: 'THORChain czeka na Twoje {asset}.',
+          swapping: 'THORChain otrzymał Twoje {asset}. {target} zostanie wypłacone na adres poniżej.',
+          success: 'Wypłacono {target} na adres poniżej.',
+          refunded: 'Wymiana nie doszła do skutku, a {asset} wraca do Ciebie.',
+          failed: 'Wymiana nie doszła do skutku.'
+        },
+        steps: {
+          sent: 'Transakcja wysłana',
+          received: 'Otrzymana przez THORChain',
+          paidOut: 'Wymieniona i wypłacona'
+        },
+        canLeave: 'Ten widok odświeża się sam. Możesz go też opuścić, wymiana i tak się dokończy.',
+        reason: 'Powód: {reason}',
+        newSwap: 'Nowa wymiana'
+      },
       transactionHistory: {
         filter: 'Pokaż',
         usdValue: 'Wartość w momencie transakcji',

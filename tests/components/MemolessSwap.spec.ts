@@ -36,6 +36,7 @@ vi.mock('qr-scanner', () => ({
   }
 }));
 
+const OTHER_ADDRESS = '0x000000000000000000000000000000000000dEaD';
 const TEST_SEED = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
 
 describe('memoless swap screens', () => {
@@ -153,6 +154,20 @@ describe('memoless swap screens', () => {
 
       expect(find('register').exists()).toBe(false);
       expect(find('quote').exists()).toBe(true);
+    });
+
+    it('ignores a quote for an address which was changed in the meantime', async () => {
+      const form = await fillForm();
+      await find('quote').trigger('click');
+      expect(form.vm.isQuoting).toBe(true);
+
+      await find('destination').setValue(OTHER_ADDRESS);
+      await vi.waitFor(() => expect(form.vm.isQuoting).toBe(false));
+      await flushPromises();
+
+      expect(form.vm.quote).toBeNull();
+      expect(find('register').exists()).toBe(false);
+      expect(find('quote').attributes('disabled')).toBeUndefined();
     });
 
     it('clears an address when its chain is changed', async () => {

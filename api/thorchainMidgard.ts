@@ -1,8 +1,7 @@
 import {
   ThorchainCache,
   ThorchainQuery,
-  Thornode,
-  TransactionStage
+  Thornode
 } from '@xchainjs/xchain-thorchain-query';
 import { Midgard, MidgardCache, MidgardQuery } from '@xchainjs/xchain-midgard-query';
 import { Network } from '@xchainjs/xchain-client';
@@ -14,7 +13,5 @@ export const midgardQuery = new MidgardQuery(midgardCache);
 export const thornode = new Thornode(Network.Mainnet, { apiRetries: API_RETRIES, thornodeBaseUrls: [THORNODE_URL] });
 
 export const thorchainCache = new ThorchainCache(thornode, midgardQuery);
-
-export const thorchainCheckTx = new TransactionStage(thorchainCache);
 
 export const thorchainQuery = new ThorchainQuery(thorchainCache);
