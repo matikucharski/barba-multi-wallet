@@ -145,10 +145,10 @@ const summary = computed(() => {
   <UCard>
     <div class="flex flex-col gap-4">
       <UFormField :label="$t('destinationAddress')" :description="toAsset ? $t('memoless.destinationDescription', { asset: toAsset.ticker }) : undefined">
-        <UInput v-model="destinationAddress" type="text" size="xl" class="w-full" autocomplete="off" data-test="destination" :disabled="!toAsset || isRegistering" />
+        <AddressInput v-model="destinationAddress" data-test="destination" :disabled="!toAsset || isRegistering" />
       </UFormField>
       <UFormField :label="$t('memoless.refundAddress')" :description="fromAsset ? $t('memoless.refundDescription', { asset: fromAsset.ticker }) : undefined">
-        <UInput v-model="refundAddress" type="text" size="xl" class="w-full" autocomplete="off" data-test="refund" :disabled="!fromAsset || isRegistering" />
+        <AddressInput v-model="refundAddress" data-test="refund" :disabled="!fromAsset || isRegistering" />
       </UFormField>
       <UFormField :label="$t('memoless.priceLimit')" :description="$t('memoless.priceLimitDescription')" :error="isToleranceValid ? undefined : '0.1 – 20 %'">
         <UInput v-model.number="tolerancePercent" type="number" min="0.1" max="20" step="0.1" size="xl" class="w-32" :disabled="isRegistering">

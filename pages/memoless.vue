@@ -32,15 +32,21 @@ function getTitle({ fromAsset, toAsset, amount }: MemolessSwap) {
     <template #body>
       <div class="w-full max-w-2xl mx-auto flex flex-col gap-4">
         <template v-if="selectedSwap">
-          <UButton icon="i-heroicons-arrow-left-16-solid" variant="ghost" color="neutral" class="self-start" @click="selectedHash = ''">
-            {{ $t('back') }}
-          </UButton>
+          <div class="flex items-center justify-between gap-2">
+            <UButton icon="i-heroicons-arrow-left-16-solid" variant="ghost" color="neutral" @click="selectedHash = ''">
+              {{ $t('back') }}
+            </UButton>
+            <MemolessInfoButton />
+          </div>
           <MemolessDeposit :key="selectedSwap.registrationHash" :swap="selectedSwap" />
         </template>
         <template v-else>
-          <p class="text-muted">
-            {{ $t('memoless.description') }}
-          </p>
+          <div class="flex flex-col items-start gap-2">
+            <p class="text-muted">
+              {{ $t('memoless.description') }}
+            </p>
+            <MemolessInfoButton />
+          </div>
           <MemolessSwapForm @registered="hash => selectedHash = hash" />
           <UCard v-if="walletSwaps.length > 0">
             <template #header>

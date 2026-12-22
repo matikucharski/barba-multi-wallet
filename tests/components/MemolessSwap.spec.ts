@@ -18,6 +18,24 @@ import { useMemolessStore } from '~/stores/memoless';
 import { useWalletStore } from '~/stores/wallet';
 import { AssetRuneNative, thorClient } from '~/util/thorClient';
 
+// a camera is not available in tests, the last scanner is used to pretend that it found a code
+const scanner = vi.hoisted(() => ({ onDecode: null as (result: { data: string }) => void, isStopped: false }));
+vi.mock('qr-scanner', () => ({
+  default: class {
+    static listCameras = async () => [{ id: 'back', label: 'Back camera' }];
+    constructor(_video: HTMLVideoElement, onDecode: typeof scanner.onDecode) {
+      Object.assign(scanner, { onDecode, isStopped: false });
+    }
+
+    start = async () => {};
+    stop = () => {
+      scanner.isStopped = true;
+    };
+
+    destroy = () => {};
+  }
+}));
+
 const TEST_SEED = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
 
 describe('memoless swap screens', () => {
@@ -89,6 +107,43 @@ describe('memoless swap screens', () => {
       expect(memolessStore.swaps).toEqual([expect.objectContaining({ registrationHash: REGISTRATION_HASH, status: 'registering' })]);
     });
 
+    // the buttons are placed in the fields, next to the inputs
+    const scanButton = (field: string) => find(field).element.parentElement.querySelector('button');
+
+    it.each([
+      ['destination', 'destinationAddress', 'ethereum:0x9858EfFD232B4033E47d90003D41EC34EcaEda94@1', EVM_ADDRESS],
+      ['refund', 'refundAddress', EVM_ADDRESS, EVM_ADDRESS]
+    ])('scans the %s address with a camera', async (field, model, code, address) => {
+      const form = await fillForm();
+      const otherModel = model === 'refundAddress' ? 'destinationAddress' : 'refundAddress';
+      Object.assign(form.vm, { [model]: '', [otherModel]: 'other' });
+      await flushPromises();
+      scanner.onDecode = null;
+
+      scanButton(field).click();
+      await vi.waitFor(() => expect(scanner.onDecode).not.toBeNull());
+      expect(document.querySelector('[role=dialog]').textContent).toContain(t('scanQr'));
+      scanner.onDecode({ data: code });
+      await flushPromises();
+
+      expect(form.vm[model]).toBe(address);
+      expect(form.vm[otherModel]).toBe('other');
+      expect(scanner.isStopped).toBe(true);
+      await vi.waitFor(() => expect(document.querySelector('[role=dialog]')).toBeNull());
+    });
+
+    it('scans an address only after its coin is chosen', async () => {
+      const form = await mount(MemolessSwapForm);
+      expect(scanButton('destination').disabled).toBe(true);
+      expect(scanButton('refund').disabled).toBe(true);
+
+      form.vm.fromAsset = quoteParams.fromAsset;
+      await flushPromises();
+
+      expect(scanButton('destination').disabled).toBe(true);
+      expect(scanButton('refund').disabled).toBe(false);
+    });
+
     it('requires a new quote after any change', async () => {
       await fillForm();
       await getQuote();
@@ -149,6 +204,22 @@ describe('memoless swap screens', () => {
     await flushPromises();
     expect(wrapper.text()).toContain(t('memoless.status.done'));
     expect(wrapper.text()).toContain(t('memoless.status.expired'));
+  });
+
+  it('explains how it works', async () => {
+    await mount(defineComponent({ render: () => h(UDashboardGroup, null, { default: () => h(MemolessPage) }) }));
+
+    await find('memoless-info').trigger('click');
+    await vi.waitFor(() => expect(document.querySelector('[role=dialog]')).not.toBeNull());
+
+    const dialog = document.querySelector('[role=dialog]');
+    expect(dialog.textContent).toContain(t('memoless.info.title'));
+    expect([...dialog.querySelectorAll('ol li')].map(step => step.querySelector('p').textContent.trim())).toEqual(
+      ['note', 'number', 'send', 'swap'].map((step, index) => `${index + 1}. ${t(`memoless.info.steps.${step}.title`)}`)
+    );
+    expect(dialog.querySelector('[data-test=memoless-example] b').textContent).toBe('20002');
+    expect(dialog.querySelectorAll('dt')).toHaveLength(8);
+    expect(dialog.textContent).not.toContain('memoless.info'); // a missing translation
   });
 
   describe('deposit', () => {

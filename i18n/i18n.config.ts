@@ -77,6 +77,7 @@ export default defineI18nConfig(() => ({
       average: 'Average',
       successSent: 'Successfully sent',
       close: 'Close',
+      scanQr: 'Scan QR code',
       downloadKeystore: 'Download keystore file',
       chooseKeystore: 'Choose keystore file',
       back: 'Back',
@@ -123,6 +124,69 @@ export default defineI18nConfig(() => ({
         title: 'Swap from another wallet',
         link: 'Coins in another wallet? Swap them from there',
         description: 'Swap coins kept in any other wallet, without connecting it. You get an address and an exact amount to send, and THORChain does the rest.',
+        info: {
+          question: 'How does it work?',
+          title: 'How does a swap from another wallet work?',
+          description: 'Like a parcel locker: you leave instructions and get a number. Here the number is part of the amount you send.',
+          steps: {
+            note: {
+              title: 'You leave instructions',
+              description: 'Barba saves a note on THORChain: which coin you want, where to send it, and where to return your coins if the swap can not be done.'
+            },
+            number: {
+              title: 'THORChain gives you a number',
+              description: 'The note gets a 5-digit number, for example 20002. It works for one transfer and for about 6 hours.'
+            },
+            send: {
+              title: 'You send an exact amount',
+              description: 'You make a normal transfer from any wallet, without connecting it and without a memo. Your number is in the last 5 digits of the amount:'
+            },
+            swap: {
+              title: 'THORChain does the rest',
+              description: 'It reads the number from the amount, finds your note, swaps the coins and sends the result straight to your address.'
+            }
+          },
+          example: '10 AVAX with the number 20002',
+          whatIf: 'Good to know',
+          questions: {
+            cost: {
+              question: 'What does it cost?',
+              answer: 'Saving the note costs usually about 0.04 RUNE from this wallet. You see the fee before you confirm. The fees of the swap are already taken off the estimated result.'
+            },
+            wallets: {
+              question: 'Which wallets can I send from?',
+              answer: 'Any wallet of your own in which you can enter an exact amount. Do not send from an exchange, because its fee can change the amount, or from a smart contract wallet (for example Safe), because THORChain would not notice the coins.'
+            },
+            amount: {
+              question: 'What if I send a different amount?',
+              answer: 'Other last digits are another number. THORChain normally refunds such coins, but if somebody else is using that number, they go to a stranger.'
+            },
+            price: {
+              question: 'What if the price changes?',
+              answer: 'If you would get less than your price limit allows, the coins which were not swapped go back to your refund address, minus the network fee.'
+            },
+            late: {
+              question: 'What if my coins arrive too late?',
+              answer: 'The number expires and the swap is not done. THORChain normally refunds the coins to the address they came from. The time limit on the screen leaves a safe margin.'
+            },
+            unused: {
+              question: 'What if I change my mind?',
+              answer: 'Just do not send the coins. You lose only the fee for saving the note.'
+            },
+            closed: {
+              question: 'Can I close this page?',
+              answer: 'Yes, THORChain finishes the swap without it. Your swaps are saved in this browser until you forget the wallet.'
+            },
+            tokens: {
+              question: 'Can I send tokens, for example USDC?',
+              answer: 'No, only the main coins from the list. THORChain would not notice a token transfer, so the tokens would be lost. You can receive tokens.'
+            }
+          },
+          advice: 'First time? Try a small amount.',
+          adviceDescription: 'Copy the amount and the address with the buttons instead of typing them.',
+          risk: 'Barba never has access to your other wallet or to the coins you send: they go straight to a THORChain vault. A transfer can not be cancelled once it is sent.',
+          docs: 'Memoless swaps in THORChain documentation'
+        },
         history: 'Your swaps from other wallets',
         from: 'You send from another wallet',
         to: 'You receive',
@@ -276,6 +340,7 @@ export default defineI18nConfig(() => ({
       average: 'Przeciętnie',
       successSent: 'Sukces wysyłania',
       close: 'Zamknij',
+      scanQr: 'Zeskanuj kod QR',
       downloadKeystore: 'Pobierz plik keystore',
       chooseKeystore: 'Wybierz plik keystore',
       back: 'Wstecz',
@@ -322,6 +387,69 @@ export default defineI18nConfig(() => ({
         title: 'Wymiana z innego portfela',
         link: 'Masz monety w innym portfelu? Wymień je stamtąd',
         description: 'Wymień monety z dowolnego innego portfela, bez łączenia go z aplikacją. Dostaniesz adres i dokładną kwotę do wysłania, a resztę zrobi THORChain.',
+        info: {
+          question: 'Jak to działa?',
+          title: 'Jak działa wymiana z innego portfela?',
+          description: 'Jak w paczkomacie: zostawiasz instrukcje i dostajesz numer. Tutaj numer jest częścią kwoty, którą wysyłasz.',
+          steps: {
+            note: {
+              title: 'Zostawiasz instrukcje',
+              description: 'Barba zapisuje w THORChain notatkę: jaką monetę chcesz otrzymać, gdzie ją wysłać i gdzie zwrócić Twoje monety, jeśli wymiana się nie uda.'
+            },
+            number: {
+              title: 'THORChain daje Ci numer',
+              description: 'Notatka dostaje 5-cyfrowy numer, na przykład 20002. Działa on dla jednego przelewu i przez około 6 godzin.'
+            },
+            send: {
+              title: 'Wysyłasz dokładną kwotę',
+              description: 'Robisz zwykły przelew z dowolnego portfela, bez łączenia go z aplikacją i bez memo. Twój numer to ostatnie 5 cyfr kwoty:'
+            },
+            swap: {
+              title: 'THORChain robi resztę',
+              description: 'Odczytuje numer z kwoty, znajduje Twoją notatkę, wymienia monety i wysyła wynik prosto na Twój adres.'
+            }
+          },
+          example: '10 AVAX z numerem 20002',
+          whatIf: 'Warto wiedzieć',
+          questions: {
+            cost: {
+              question: 'Ile to kosztuje?',
+              answer: 'Zapisanie notatki kosztuje zwykle około 0.04 RUNE z tego portfela. Opłatę widzisz przed potwierdzeniem. Opłaty za samą wymianę są już odjęte od szacowanego wyniku.'
+            },
+            wallets: {
+              question: 'Z jakich portfeli mogę wysłać?',
+              answer: 'Z każdego własnego portfela, w którym możesz wpisać dokładną kwotę. Nie wysyłaj z giełdy, bo jej opłata może zmienić kwotę, ani z portfela typu smart contract (na przykład Safe), bo THORChain nie zauważy monet.'
+            },
+            amount: {
+              question: 'Co, jeśli wyślę inną kwotę?',
+              answer: 'Inne ostatnie cyfry to inny numer. THORChain zwykle zwraca takie monety, ale jeśli ktoś inny używa tego numeru, trafią one do obcej osoby.'
+            },
+            price: {
+              question: 'Co, jeśli zmieni się cena?',
+              answer: 'Jeśli wynik byłby niższy, niż pozwala Twój limit ceny, niewymienione monety wracają na adres zwrotu, minus opłata sieciowa.'
+            },
+            late: {
+              question: 'Co, jeśli monety dotrą za późno?',
+              answer: 'Numer wygasa i wymiana się nie odbywa. THORChain zwykle zwraca monety na adres, z którego przyszły. Limit czasu na ekranie ma bezpieczny zapas.'
+            },
+            unused: {
+              question: 'Co, jeśli zmienię zdanie?',
+              answer: 'Po prostu nie wysyłaj monet. Tracisz tylko opłatę za zapisanie notatki.'
+            },
+            closed: {
+              question: 'Czy mogę zamknąć tę stronę?',
+              answer: 'Tak, THORChain dokończy wymianę bez niej. Twoje wymiany są zapisane w tej przeglądarce, dopóki nie zapomnisz portfela.'
+            },
+            tokens: {
+              question: 'Czy mogę wysłać tokeny, na przykład USDC?',
+              answer: 'Nie, tylko główne monety z listy. THORChain nie zauważy przelewu tokenów, więc przepadną. Tokeny możesz natomiast otrzymać.'
+            }
+          },
+          advice: 'Pierwszy raz? Spróbuj z małą kwotą.',
+          adviceDescription: 'Skopiuj kwotę i adres przyciskami zamiast je przepisywać.',
+          risk: 'Barba nigdy nie ma dostępu do Twojego drugiego portfela ani do wysyłanych monet: trafiają one prosto do skarbca THORChain. Wysłanego przelewu nie można anulować.',
+          docs: 'Wymiany bez memo w dokumentacji THORChain'
+        },
         history: 'Twoje wymiany z innych portfeli',
         from: 'Wysyłasz z innego portfela',
         to: 'Otrzymujesz',

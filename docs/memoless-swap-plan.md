@@ -86,6 +86,8 @@ A backend would be needed only to pay the registration for users without RUNE, t
 - `stores/memoless.ts`: persisted list of swaps.
 - `composables/useMemolessError.ts`: translated error messages.
 - `components/MemolessSwapForm.vue`, `components/MemolessDeposit.vue` (checks everything again every 10 seconds), `components/MemolessStatusBadge.vue`, `pages/memoless.vue`.
+- `components/AddressInput.vue` and `util/qrCode.ts`: address field with a QR scanner. Payment links (`bitcoin:…?amount=`, `ethereum:…@1`) are reduced to the address. For a token transfer link it is the recipient, never the token contract, and text which is not understood stays unchanged, so the address check refuses it.
+- `components/MemolessInfoButton.vue`, `components/modals/MemolessInfo.vue`: "How does it work?" explanation, available on the form and on the deposit screen.
 
 ### Changed files
 
