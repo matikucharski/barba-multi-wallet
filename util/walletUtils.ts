@@ -87,16 +87,18 @@ export function validateAddressForAsset(address: string, asset: AnyAsset) {
 export async function transfer(seed: string, inputAsset: AnyAsset, destinationAddress: string, memo: string, amount: BaseAmount, feeRate?: number) {
   const client = await getClientForChain(getChainForAsset(inputAsset));
   client.setPhrase(seed);
-  const res = await client.transfer({
-    walletIndex: 0,
-    asset: inputAsset as AnyAsset & Asset,
-    memo,
-    recipient: destinationAddress,
-    amount,
-    feeRate
-  });
-  client.purgeClient();
-  return res;
+  try {
+    return await client.transfer({
+      walletIndex: 0,
+      asset: inputAsset as AnyAsset & Asset,
+      memo,
+      recipient: destinationAddress,
+      amount,
+      feeRate
+    });
+  } finally {
+    client.purgeClient();
+  }
 }
 
 export async function getExplorerTxUrlForAsset(asset: AnyAsset, tx: string) {

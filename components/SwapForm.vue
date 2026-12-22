@@ -9,11 +9,9 @@ import {
   CryptoAmount,
   eqAsset, isTradeAsset
 } from '@xchainjs/xchain-util';
-import { TxType } from '@xchainjs/xchain-thorchain-query';
-import type { InputEvent, WalletTransaction } from '~/types';
+import type { InputEvent } from '~/types';
 import { AssetRuneNative } from '~/util/thorClient';
-import { thorchainCheckTx, thorchainQuery } from '~/api/thorchainMidgard';
-import { THORCHAIN_TRACKER_URL } from '~/api/thorchainEndpoints';
+import { thorchainQuery } from '~/api/thorchainMidgard';
 import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
 import { chainFullNameMap, getDecimalsForAsset, isChainAsset, AssetBTC, getChainForAsset } from '~/util';
 import { utxoAssets, assetsForTrading, allAssets, whitelistedSecuredAssets } from '~/util/whitelistedAssets';
@@ -29,7 +27,6 @@ const { locale } = useI18n();
 const config = useRuntimeConfig();
 const walletStore = useWalletStore();
 const swapStore = useSwapStore();
-// const transactionsStore = useTransactionsStore();
 const toast = useToast();
 // interface StoreRefs {
 //   thorAddress: Ref<string>;
@@ -41,7 +38,7 @@ const toast = useToast();
 // }
 const { thorAddress, getParsedAllBalances, affFee, chainsToShow, getAssetsFromBalance, getAddressForAsset } = storeToRefs(walletStore);
 
-const { swapInputAsset } = storeToRefs(swapStore);
+const { swapInputAsset, sentSwap } = storeToRefs(swapStore);
 const { isPoolInactive } = storeToRefs(usePoolsStore());
 const inputAsset = ref(AssetRuneNative) as Ref<AnyAsset>;
 const outputAsset = ref() as Ref<AnyAsset>;
@@ -75,10 +72,7 @@ let estimation = null;
 
 // *** SWAP DATA ***
 const isDoingSwap = ref(false);
-const txHash = ref('');
-const txUrl = ref('');
 const isConfirmPasswordModalOpen = ref(false);
-const swapStatus = ref(null);
 // *** SWAP DATA END ***
 
 function resetEstimate() {
@@ -253,26 +247,18 @@ async function estimateSwap() {
 }
 
 async function doSwap(seed: string) {
-  const inputDecimals = await getDecimalsForAsset(inputAsset.value);
-  const inputBaseAmount = assetToBase(assetAmount(inputAmount.value, inputDecimals));
-  const transactionToInsert: Partial<WalletTransaction> = {
-    createdAt: new Date(),
-    type: 'swap',
-    status: 'pending',
-    cryptoIn: assetToString(inputAsset.value),
-    cryptoOut: assetToString(outputAsset.value),
-    estimatedSwapDuration: 10,
-    amountBaseIn: inputBaseAmount.amount().toString()
-  };
+  const fromAsset = inputAsset.value;
+  const toAsset = outputAsset.value;
   isDoingSwap.value = true;
   estimateErrors.value = [];
   try {
-    const mainnetWallet = await getWalletWithSeed(seed, [getChainForAsset(inputAsset.value)]);
+    const amount = assetAmount(inputAmount.value, await getDecimalsForAsset(fromAsset));
+    const mainnetWallet = await getWalletWithSeed(seed, [getChainForAsset(fromAsset)]);
     const tAMM = new ThorchainAMM(thorchainQuery, mainnetWallet);
     const estimateObject = {
-      fromAsset: inputAsset.value,
-      amount: new CryptoAmount(inputBaseAmount, inputAsset.value),
-      destinationAsset: outputAsset.value,
+      fromAsset,
+      amount: new CryptoAmount(assetToBase(amount), fromAsset),
+      destinationAsset: toAsset,
       destinationAddress: destinationAddress.value,
       interfaceID: '888'
       // toleranceBps
@@ -280,23 +266,19 @@ async function doSwap(seed: string) {
     if (isStreamingSwap.value) {
       Object.assign(estimateObject, { streamingInterval: streamingSwapInterval.value || 3 });
     }
-    const estimationRes = await thorchainQuery.quoteSwap(estimateObject);
-    estimateErrors.value = estimationRes.txEstimate.errors;
-    estimateWarning.value = estimationRes.txEstimate.warning;
-    Object.assign(transactionToInsert, { estimatedSwapDuration: estimationRes.txEstimate.totalSwapSeconds });
-    const swapResult = await tAMM.doSwap(estimateObject);
-    // eslint-disable-next-line no-console
-    console.log('swapResult', swapResult);
-    Object.assign(transactionToInsert, { txId: swapResult.hash, status: 'success' }); // TODO - remove status: 'success'
-    // eslint-disable-next-line no-console
-    console.log('%c transactionToInsert: ', 'background: #222; color: #bada55', transactionToInsert);
-    // TODO - fix this with new transactions
-    /* transactionsStore.$patch((state) => {
-      state.transactions.push(transactionToInsert as WalletTransaction);
-    }); */
-    txUrl.value = swapResult.url;
-    txHash.value = swapResult.hash;
-    swapStatus.value = 'waiting';
+    const { txEstimate } = await thorchainQuery.quoteSwap(estimateObject);
+    estimateErrors.value = txEstimate.errors;
+    estimateWarning.value = txEstimate.warning;
+    const { hash } = await tAMM.doSwap(estimateObject);
+    sentSwap.value = {
+      hash,
+      fromAsset,
+      toAsset,
+      amount: amount.amount().toFixed(),
+      expectedOutput: txEstimate.netOutput.assetAmount.amount().toFixed(),
+      destinationAddress: estimateObject.destinationAddress,
+      durationSeconds: txEstimate.totalSwapSeconds
+    };
   } catch (err: Error | any) {
     toast.add({ color: 'error', title: `Error doing swap: ${err.message}` });
     estimateErrors.value.push(err.message);
@@ -306,22 +288,7 @@ async function doSwap(seed: string) {
     isDoingSwap.value = false;
     isEstimationValid.value = false;
     isConfirmPasswordModalOpen.value = false;
-  }
-}
-
-async function checkTx() {
-  const res = await thorchainCheckTx.checkTxProgress(txHash.value);
-  // eslint-disable-next-line no-console
-  console.log('%c checkTx result: ', 'background: #222; color: #bada55', res);
-  if (res.txType === TxType.Unknown) {
-    swapStatus.value = 'waiting';
-  } else if (res.txType === TxType.Refund) {
-    swapStatus.value = 'refunded';
-  } else if (res.txType === TxType.Swap) {
-    swapStatus.value = res.swapInfo.status;
-    await walletStore.fetchAllBalances();
-  } else {
-    swapStatus.value = 'unknown';
+    await walletStore.purgeClient(getChainForAsset(fromAsset));
   }
 }
 
@@ -452,25 +419,6 @@ function outputAssets() {
     </div>
   </div>
 
-  <div v-if="txHash" class="p-3">
-    <h3>Swap data:</h3>
-    <p>
-      Transaction url:
-      <UButton :to="`${THORCHAIN_TRACKER_URL}/${txHash}`" target="_blank" variant="link">
-        {{ txHash }}
-      </UButton>
-    </p>
-    <p>
-      <UButton @click="checkTx">
-        Check transaction progress
-      </UButton>
-    </p>
-    <p>
-      Status: {{ swapStatus }}
-    </p>
-
-    <UProgress v-if="swapStatus && swapStatus !== 'Complete'" animation="carousel" />
-  </div>
   <ConfirmKeystorePassword v-model:is-open="isConfirmPasswordModalOpen" v-model:is-loading="isDoingSwap" @confirm="doSwap" />
 </template>
 

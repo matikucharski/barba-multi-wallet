@@ -34,7 +34,6 @@ async function login(event: FormSubmitEvent<KeystoreFormType>) {
       console.log('Fetched address data');
     });
     poolsStore.fetchInactivePools();
-    await walletStore.purgeAllClients();
     walletStore.fetchAllBalances().catch((err) => {
       // eslint-disable-next-line no-console
       console.log('Error fetching balance =>', err);

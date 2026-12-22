@@ -96,7 +96,7 @@ describe('assets with an inactive pool', () => {
   ])('are fetched once when the wallet is opened with a %s', async (_name, component, login) => {
     vi.mocked(decryptFromKeystore).mockResolvedValue('test seed');
     const walletStore = useWalletStore();
-    for (const action of ['fetchSupportedAddresses', 'getAffiliateFeeDiscount', 'purgeAllClients', 'fetchAllBalances'] as const) {
+    for (const action of ['fetchSupportedAddresses', 'getAffiliateFeeDiscount', 'fetchAllBalances'] as const) {
       vi.spyOn(walletStore, action).mockResolvedValue(undefined);
     }
     const form = await mountForm(component);

@@ -60,10 +60,10 @@ function onChange(chainName: string, isAdded: boolean) {
 async function connectNewChains(seed: string) {
   try {
     walletStore.$patch({
-      chainsToShow: cachedChainsToShow.value
+      chainsToShow: [...cachedChainsToShow.value] // a copy, because the user can still change the switches
     });
     await walletStore.fetchSupportedAddresses(seed);
-    await walletStore.purgeAllClients();
+    walletStore.fetchAllBalances();
     isConfirmPasswordModalOpen.value = false;
     toast.add({ title: t('successSaveChains'), color: 'success' });
   } finally {

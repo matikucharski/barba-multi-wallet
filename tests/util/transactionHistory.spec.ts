@@ -4,15 +4,16 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { fetchTransactions, fetchTransactionsCount, type MidgardAction, type PageStart } from '~/util/transactions';
 
 // Addresses and hashes are made up. This Midgard works like the real one: histories are sorted from the newest action,
-// a token points at the last action of the response and it is returned also with the last page.
+// a token points at the last action of the response (it starts with the number of its block) and it is returned also with the last page.
 const THOR = 'thor1wallet';
 const DOGE = 'Dwallet';
 const LTC = 'ltc1wallet';
-const FIRST_TOKEN = '9223372036854775807';
 
 describe('history of many addresses', () => {
   let actions: MidgardAction[];
   let requests: { address: string, limit: number }[];
+  /** Changes the response for one address, because every address is asked separately and Midgard can learn something new in the meantime */
+  let changeAction: (action: MidgardAction, address: string) => MidgardAction;
 
   /** The higher the number of the block, the newer the action */
   function createAction(block: number, from: string, to: string, hash = `${from}-${block}`): MidgardAction {
@@ -41,20 +42,21 @@ describe('history of many addresses', () => {
       const limit = Number(query.get('limit'));
       const pageToken = query.get('nextPageToken');
       requests.push({ address, limit });
-      const history = actions.map((action, index) => ({ action, token: `${1000 - index}` }))
+      const history = actions.map((action, index) => ({ action, token: `${BigInt(action.height) * 10n ** 10n + BigInt(actions.length - index)}` }))
         .filter(({ action }) => [...action.in, ...action.out].some(transfer => transfer.address === address));
       const page = history.filter(({ token }) => !pageToken || BigInt(token) < BigInt(pageToken)).slice(0, limit);
       return HttpResponse.json({
-        actions: page.map(({ action }) => action),
+        actions: page.map(({ action }) => changeAction(action, address)),
         ...(!pageToken && { count: `${history.length}` }),
         meta: { nextPageToken: page[page.length - 1]?.token ?? '' }
       }, { headers: { 'access-control-allow-origin': '*' } });
     })
   );
 
-  beforeAll(() => server.listen());
+  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   beforeEach(() => {
     requests = [];
+    changeAction = action => action;
   });
   afterAll(() => server.close());
 
@@ -93,7 +95,47 @@ describe('history of many addresses', () => {
     actions = [createAction(5, THOR, 'someone', 'CALL'), createAction(5, THOR, 'someone', 'CALL'), createAction(5, THOR, 'someone', 'CALL'), shared, createAction(4, DOGE, 'someone')];
 
     for (const addresses of [[THOR, DOGE], [DOGE, THOR]]) {
-      expect((await loadAllPages(addresses)).flat()).toEqual(actions.map(getHash));
+      expect((await loadAllPages(addresses)).flat().sort()).toEqual(actions.map(getHash).sort());
+    }
+  });
+
+  it('can be divided into pages inside of one block', async () => {
+    actions = range(25).map(index => index % 3 === 0 ? createAction(5, DOGE, THOR, `SHARED-${index}`) : createAction(5, THOR, 'someone', `OWN-${index % 4}`));
+
+    const pages = await loadAllPages([THOR, DOGE]);
+
+    expect(pages.map(({ length }) => length)).toEqual([10, 10, 5]);
+    expect(pages.flat().sort()).toEqual(actions.map(getHash).sort());
+  });
+
+  it('does not repeat a transaction when a new one arrives before the next page is loaded', async () => {
+    setActions(...createHistory(THOR, range(15, index => index * 2)), ...createHistory(DOGE, range(15, index => index * 2 + 1)));
+    const expected = actions.map(getHash);
+    const firstPage = await fetchTransactions([THOR, DOGE], 'all');
+
+    setActions(...actions, createAction(100, THOR, 'someone'), createAction(101, DOGE, THOR));
+    const secondPage = await fetchTransactions([THOR, DOGE], 'all', firstPage.nextPageStart);
+
+    expect([...firstPage.transactions, ...secondPage.transactions].map(({ hash }) => hash)).toEqual(expected.slice(0, 20));
+  });
+
+  it.each([[THOR, DOGE], [DOGE, THOR]])('shows the newer state of a swap which was finished between the requests (%s, %s)', async (...addresses) => {
+    setActions(createAction(5, THOR, DOGE), createAction(4, THOR, 'someone'));
+    changeAction = (action, address) => action.height === '5' && address === THOR ? { ...action, status: 'pending' } : action;
+
+    const { transactions } = await fetchTransactions(addresses, 'all');
+
+    expect(transactions.map(({ height, status }) => [height, status])).toEqual([['5', 'success'], ['4', 'success']]);
+  });
+
+  it('does not repeat a shared transaction which was just behind the loaded part of the other history', async () => {
+    // LTC has 9 newer transactions and another one in the same block, so the shared one is the 11th
+    const shared = createAction(5, DOGE, LTC);
+    actions = [...createHistory(LTC, range(9, index => 20 - index)), createAction(5, LTC, 'someone'), shared, createAction(4, LTC, 'someone')];
+
+    for (const addresses of [[DOGE, LTC], [LTC, DOGE]]) {
+      const hashes = (await loadAllPages(addresses)).flat();
+      expect(hashes.sort()).toEqual(actions.map(getHash).sort());
     }
   });
 
@@ -111,7 +153,7 @@ describe('history of many addresses', () => {
     setActions(...createHistory(THOR, range(15)), ...createHistory(DOGE, [100]));
     const { nextPageStart } = await fetchTransactions([THOR, DOGE], 'all');
 
-    expect(nextPageStart).toEqual({ [THOR]: { token: FIRST_TOKEN, skip: 9 } });
+    expect(nextPageStart.addresses).toEqual([THOR]);
   });
 
   describe('number of transactions', () => {
