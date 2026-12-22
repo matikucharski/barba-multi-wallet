@@ -3,7 +3,7 @@ import type { NavigationMenuItem } from '@nuxt/ui';
 
 const walletStore = useWalletStore();
 const transactionsStore = useTransactionsStore();
-const { isSignedIn, thorAddress } = storeToRefs(walletStore);
+const { isSignedIn, getEnabledAddresses } = storeToRefs(walletStore);
 const { isAnyPendingTransaction, totals } = storeToRefs(transactionsStore);
 const { t } = useI18n();
 const route = useRoute();
@@ -25,10 +25,9 @@ function toggleTransactions() {
 // the menu shows if any transaction is in progress, so they are checked also when the list is closed
 const PENDING_REFRESH_INTERVAL_MS = 15_000;
 let refreshTimer: ReturnType<typeof setInterval>;
-watch(thorAddress, (address) => {
-  if (address) {
-    transactionsStore.loadTransactions();
-  }
+watch(() => getEnabledAddresses.value.join(), () => {
+  transactionsStore.clear(); // the list and the number of transactions belong to the previous addresses
+  transactionsStore.loadTransactions();
 }, { immediate: true });
 watch(isAnyPendingTransaction, (isPending) => {
   clearInterval(refreshTimer);

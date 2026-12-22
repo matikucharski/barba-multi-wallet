@@ -5,10 +5,13 @@ import type { ThorchainTransaction, ThorchainTransactionStatus, ThorchainTransac
 import { getChainForAsset } from '~/util';
 
 /**
- * History of a THORChain account. Midgard calls its entries actions.
+ * THORChain transactions of the wallet, also those made directly from other chains (for example a swap of BTC to LTC).
+ * Midgard calls them actions.
  * https://gateway.liquify.com/chain/thorchain_midgard/v2/doc
  */
 export const TRANSACTIONS_PER_PAGE = 10;
+/** The highest limit allowed by Midgard */
+const MAX_LIMIT = 50;
 
 // Without a page token Midgard counts all transactions first, which takes even 12 seconds for a busy address.
 // The highest possible token (int64) gives the same first page at once.
@@ -116,11 +119,11 @@ function getOutputs({ out }: MidgardAction) {
   return outputs.filter(output => output.txID || !outputsWithHash.has(getKey(output)));
 }
 
-function getType({ type, in: inputs }: MidgardAction, metadata: MidgardMetadata, address: string): ThorchainTransactionType {
+function getType({ type, in: inputs }: MidgardAction, metadata: MidgardMetadata, addresses: string[]): ThorchainTransactionType {
   const inputType = inputs[0]?.coins[0] && parseAssetName(inputs[0].coins[0].asset).type;
   switch (type) {
     case 'send':
-      return inputs.some(input => input.address === address) ? 'sent' : 'received';
+      return inputs.some(({ address }) => addresses.includes(address)) ? 'sent' : 'received';
     case 'trade':
       return inputType === AssetType.TRADE ? 'tradeWithdraw' : 'tradeDeposit';
     case 'secure':
@@ -158,15 +161,15 @@ function toPercent(basisPoints?: string) {
   return Number(basisPoints) > 0 ? Number(basisPoints) / 100 : undefined;
 }
 
-export function parseAction(action: MidgardAction, address: string): Omit<ThorchainTransaction, 'id'> {
+export function parseAction(action: MidgardAction, addresses: string[]): Omit<ThorchainTransaction, 'id'> {
   // metadata are kept under the name of the action, but not always the same as its type (tcy_stake -> tcy)
   const metadata = Object.values(action.metadata ?? {})[0] ?? {};
-  const type = getType(action, metadata, address);
+  const type = getType(action, metadata, addresses);
   const outputs = getOutputs(action);
   const spent = type === 'contract' ? mergeCoins(parseFunds(metadata.funds)) : getCoins(action.in);
   let received = getCoins(outputs);
   if (type === 'received') {
-    received = getCoins(outputs.filter(output => output.address === address));
+    received = getCoins(outputs.filter(({ address }) => addresses.includes(address)));
   } else if (action.type === 'limit_swap') {
     received = getCoins(outputs.slice(0, 1)); // the requested amount, the real one is in a separate swap
   }
@@ -205,6 +208,54 @@ function fetchActions(address: string, filter: TransactionFilter, query: Record<
   return $fetch<MidgardActions>(`${MIDGARD_URL}/v2/actions`, { query: { address, ...(type && { type }), ...query } });
 }
 
+/** Where a page starts in the history of every address. Addresses without older transactions are missing. */
+export type PageStart = Record<string, {
+  /** It does not fit into a number, so it has to stay a string. */
+  token: string;
+  /** Transactions after the token which are already on the previous pages */
+  skip: number;
+}>;
+
+/**
+ * Midgard accepts many addresses in one request, but then it does not respond even for half a minute when they have
+ * only a few transactions. That is why every address has its own request and the results are merged here.
+ */
+async function fetchHistory(address: string, filter: TransactionFilter, { token, skip }: PageStart[string]) {
+  if (skip + TRANSACTIONS_PER_PAGE > MAX_LIMIT) {
+    const { meta } = await fetchActions(address, filter, { limit: skip, nextPageToken: token });
+    return fetchHistory(address, filter, { token: meta.nextPageToken, skip: 0 });
+  }
+  const limit = skip + TRANSACTIONS_PER_PAGE;
+  const { actions, meta } = await fetchActions(address, filter, { limit, nextPageToken: token });
+  return {
+    address,
+    actions: actions.slice(skip),
+    getNextStart(usedCount: number): PageStart {
+      if (skip + usedCount < actions.length) {
+        return { [address]: { token, skip: skip + usedCount } };
+      }
+      // the token is returned also with the last page
+      return actions.length === limit ? { [address]: { token: meta.nextPageToken, skip: 0 } } : {};
+    }
+  };
+}
+
+/** Takes the newest actions. One between two addresses of the wallet is in the history of both, but it is taken once. */
+function mergeActions(histories: MidgardAction[][], count: number) {
+  const rest = histories.map(actions => actions.map(action => ({ action, key: JSON.stringify(action) })));
+  const merged: MidgardAction[] = [];
+  while (merged.length < count && rest.some(({ length }) => length > 0)) {
+    const candidates = rest.filter(({ length }) => length > 0).map(([first]) => first);
+    const newestDate = candidates.map(({ action }) => BigInt(action.date)).reduce((a, b) => a > b ? a : b);
+    const newest = candidates.filter(({ action }) => BigInt(action.date) === newestDate);
+    // actions of one block have the same date, so the one which is further in another history has to wait
+    const next = newest.find(({ key }) => rest.every(history => history.findIndex(item => item.key === key) <= 0)) ?? newest[0];
+    merged.push(next.action);
+    rest.filter(([first]) => first?.key === next.key).forEach(history => history.shift());
+  }
+  return { merged, usedCounts: histories.map(({ length }, index) => length - rest[index].length) };
+}
+
 // A transfer to THORChain with a memo is an instruction (for example to swap the coins). It is listed twice: as a transfer and as its result.
 function isRepeatedTransfer(action: MidgardAction, actions: MidgardAction[]) {
   const getMemo = ({ metadata }: MidgardAction) => Object.values(metadata ?? {})[0]?.memo;
@@ -213,28 +264,43 @@ function isRepeatedTransfer(action: MidgardAction, actions: MidgardAction[]) {
     && actions.some(other => other.type !== 'send' && getHash(other) === getHash(action) && getMemo(other) === getMemo(action));
 }
 
-/** Tokens of pages do not fit into a number, so they have to stay strings. */
-export async function fetchTransactions(address: string, filter: TransactionFilter, pageToken = FIRST_PAGE_TOKEN) {
-  const { actions, meta } = await fetchActions(address, filter, { limit: TRANSACTIONS_PER_PAGE, nextPageToken: pageToken });
+export async function fetchTransactions(addresses: string[], filter: TransactionFilter, pageStart?: PageStart) {
+  const start = pageStart ?? Object.fromEntries(addresses.map(address => [address, { token: FIRST_PAGE_TOKEN, skip: 0 }]));
+  const histories = await Promise.all(Object.entries(start).map(([address, position]) => fetchHistory(address, filter, position)));
+  const { merged: actions, usedCounts } = mergeActions(histories.map(history => history.actions), TRANSACTIONS_PER_PAGE);
   const usedIds = new Map<string, number>();
   const transactions = actions.filter(action => !isRepeatedTransfer(action, actions)).map((action): ThorchainTransaction => {
-    const transaction = parseAction(action, address);
+    const transaction = parseAction(action, addresses);
     const id = `${transaction.hash ?? transaction.height}-${action.type}`;
     const usedTimes = usedIds.get(id) ?? 0;
     usedIds.set(id, usedTimes + 1);
     return { id: `${id}-${usedTimes}`, ...transaction };
   });
+  const nextPageStart: PageStart = Object.assign({}, ...histories.map((history, index) => history.getNextStart(usedCounts[index])));
   return {
     transactions,
-    // the token is returned also with the last page
-    nextPageToken: actions.length === TRANSACTIONS_PER_PAGE ? meta.nextPageToken : undefined
+    nextPageStart: Object.keys(nextPageStart).length > 0 ? nextPageStart : undefined
   };
 }
 
-/** Returns null when there are too many transactions for Midgard to count. It can take several seconds. */
-export async function fetchTransactionsCount(address: string, filter: TransactionFilter) {
-  // it needs the size of a page, because with a limit of 1 Midgard does not respond even for half a minute
-  const { count: total } = await fetchActions(address, filter, { limit: TRANSACTIONS_PER_PAGE });
-  const count = Number(total ?? -1);
-  return count >= 0 ? count : null;
+/** Returns null when there are too many transactions to count. It can take several seconds. */
+export async function fetchTransactionsCount(addresses: string[], filter: TransactionFilter) {
+  const histories = await Promise.all(addresses.map(async (address) => {
+    const { actions, count } = await fetchActions(address, filter, { limit: MAX_LIMIT });
+    return { address, actions, count: Number(count ?? -1) };
+  }));
+  if (histories.some(({ count }) => count < 0)) {
+    return null;
+  }
+  // Transactions between two addresses of the wallet are in both histories. To count them once,
+  // all transactions have to be known, except those of the address which has the most of them.
+  const [longest, ...others] = histories.sort((a, b) => b.count - a.count);
+  if (others.some(({ count, actions }) => count > actions.length)) {
+    return null;
+  }
+  const isUsedIn = (action: MidgardAction, address: string) => [...action.in, ...action.out].some(transfer => transfer.address === address);
+  return others.reduce((total, { actions }, index) => {
+    const countedAddresses = [longest, ...others.slice(0, index)].map(({ address }) => address);
+    return total + actions.filter(action => !countedAddresses.some(address => isUsedIn(action, address))).length;
+  }, longest?.count ?? 0);
 }

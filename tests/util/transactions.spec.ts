@@ -14,7 +14,7 @@ function transfer(address: string, coins: Record<string, string>, txID = 'HASH',
   return { address, coins: Object.entries(coins).map(([asset, amount]) => ({ asset, amount })), txID, ...rest };
 }
 function parse(action: Partial<MidgardAction>) {
-  return parseAction({ type: 'send', status: 'success', date: '1797955868829447584', height: '29209504', in: [], out: [], metadata: {}, ...action }, WALLET);
+  return parseAction({ type: 'send', status: 'success', date: '1797955868829447584', height: '29209504', in: [], out: [], metadata: {}, ...action }, [WALLET]);
 }
 const names = (coins: TransactionCoin[]) => coins.map(({ asset, amount }) => `${amount} ${assetToString(asset)}`);
 

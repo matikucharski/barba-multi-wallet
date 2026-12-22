@@ -14,9 +14,10 @@ const OUT = process.env.OUT ?? fileURLToPath(new URL('../fixtures/transactions.c
 const address = process.argv[2] ?? 'thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws';
 // the same as in util/transactions.ts
 const PAGE_SIZE = 10;
+const MAX_LIMIT = 50;
 const FIRST_PAGE_TOKEN = '9223372036854775807';
 
-const recordActions = (phase, query) => record(phase, `${MIDGARD_URL}/v2/actions?${new URLSearchParams({ address, ...query })}`);
+const recordActions = (phase, query, fields) => record(phase, `${MIDGARD_URL}/v2/actions?${new URLSearchParams({ address, ...query })}`, fields);
 
 /** Only the given fields of the response (or of its items) are saved, when there are any. */
 async function record(phase, url, fields) {
@@ -44,14 +45,14 @@ async function record(phase, url, fields) {
 const firstPage = await recordActions('first-page', { limit: PAGE_SIZE, nextPageToken: FIRST_PAGE_TOKEN });
 const entries = [firstPage, ...await Promise.all([
   recordActions('second-page', { limit: PAGE_SIZE, nextPageToken: firstPage.body.meta.nextPageToken }),
-  recordActions('total', { limit: PAGE_SIZE }),
+  recordActions('total', { limit: MAX_LIMIT }, ['count']),
   recordActions('transfers', { type: 'send', limit: PAGE_SIZE, nextPageToken: FIRST_PAGE_TOKEN }),
-  recordActions('transfers-total', { type: 'send', limit: PAGE_SIZE })
+  recordActions('transfers-total', { type: 'send', limit: MAX_LIMIT }, ['count'])
 ])];
 
 // USD prices in the blocks of all recorded transactions, the same requests as in util/usdPrices.ts
 const RUNE = 'THOR.RUNE';
-const priceUrls = new Set(entries.flatMap(({ body }) => body.actions).flatMap(({ in: inputs, out: outputs, height }) => {
+const priceUrls = new Set(entries.flatMap(({ body }) => body.actions ?? []).flatMap(({ in: inputs, out: outputs, height }) => {
   const assets = [RUNE, ...[...inputs, ...outputs].flatMap(({ coins }) => coins).map(({ asset }) => asset.replace(/^(\w+)[~/-]/, '$1.'))];
   return assets.map(asset => `${THORNODE_URL}/thorchain/${asset === RUNE ? 'network' : `pool/${asset}`}?height=${height}`);
 }));

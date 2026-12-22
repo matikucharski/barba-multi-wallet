@@ -1,20 +1,20 @@
 import { defineStore } from 'pinia';
 import type { ThorchainTransaction } from '~/types';
-import { fetchTransactions, fetchTransactionsCount, type TransactionFilter, TRANSACTIONS_PER_PAGE } from '~/util/transactions';
+import { fetchTransactions, fetchTransactionsCount, type PageStart, type TransactionFilter, TRANSACTIONS_PER_PAGE } from '~/util/transactions';
 import { fetchUsdPrice } from '~/util/usdPrices';
 
 // only the latest request can change the list, a response to an older one (other page, filter or wallet) is ignored
 let lastRequestId = 0;
 
-/** One page of THORChain transactions of the wallet. They are always fetched, so nothing is kept in localStorage. */
+/** One page of THORChain transactions of all enabled chains. They are always fetched, so nothing is kept in localStorage. */
 export const useTransactionsStore = defineStore('transactions', {
   state: () => ({
     transactions: [] as ThorchainTransaction[],
     filter: 'all' as TransactionFilter,
     /** Counted from 0 */
     page: 0,
-    /** Midgard has no page numbers: every page returns a token of the next one. The first page does not need it. */
-    pageTokens: [undefined] as (string | undefined)[],
+    /** Midgard has no page numbers: every page tells where the next one starts. The first page does not need it. */
+    pageStarts: [undefined] as (PageStart | undefined)[],
     /** null when Midgard is not able to count transactions */
     totals: {} as Partial<Record<TransactionFilter, number | null>>,
     isLoading: false,
@@ -29,13 +29,13 @@ export const useTransactionsStore = defineStore('transactions', {
       }
       this.filter = newFilter;
       this.page = 0;
-      this.pageTokens = [undefined];
+      this.pageStarts = [undefined];
       this.loadTotal(); // it can be much slower than the page, so nothing waits for it
       await this.loadPage(0);
     },
     async loadPage(page: number) {
-      const { thorAddress } = useWalletStore();
-      if (!thorAddress) {
+      const { getEnabledAddresses: addresses } = useWalletStore();
+      if (addresses.length === 0) {
         return;
       }
       lastRequestId += 1;
@@ -43,17 +43,17 @@ export const useTransactionsStore = defineStore('transactions', {
       this.isLoading = true;
       this.hasError = false;
       try {
-        const { transactions, nextPageToken } = await fetchTransactions(thorAddress, this.filter, this.pageTokens[page]);
+        const { transactions, nextPageStart } = await fetchTransactions(addresses, this.filter, this.pageStarts[page]);
         if (requestId !== lastRequestId) {
           return;
         }
         if (page > 0 && transactions.length === 0) {
-          this.pageTokens = this.pageTokens.slice(0, page); // the previous page was full, but it was the last one
+          this.pageStarts = this.pageStarts.slice(0, page); // the previous page was full, but it was the last one
           return;
         }
         this.transactions = transactions;
         this.page = page;
-        this.pageTokens = [...this.pageTokens.slice(0, page + 1), ...(nextPageToken ? [nextPageToken] : [])];
+        this.pageStarts = [...this.pageStarts.slice(0, page + 1), ...(nextPageStart ? [nextPageStart] : [])];
         this.loadUsdValues(); // the list is shown without waiting for them
       } catch (error) {
         // eslint-disable-next-line no-console
@@ -83,14 +83,14 @@ export const useTransactionsStore = defineStore('transactions', {
     },
     async loadTotal() {
       const walletStore = useWalletStore();
-      const { thorAddress } = walletStore;
+      const { getEnabledAddresses: addresses } = walletStore;
       const { filter } = this;
-      if (!thorAddress) {
+      if (addresses.length === 0) {
         return;
       }
       try {
-        const total = await fetchTransactionsCount(thorAddress, filter);
-        if (thorAddress === walletStore.thorAddress) {
+        const total = await fetchTransactionsCount(addresses, filter);
+        if (addresses.join() === walletStore.getEnabledAddresses.join()) {
           this.totals[filter] = total;
         }
       } catch (error) {
@@ -106,7 +106,7 @@ export const useTransactionsStore = defineStore('transactions', {
   },
   getters: {
     isAnyPendingTransaction: state => state.transactions.some(({ status }) => status === 'pending'),
-    hasNextPage: state => state.pageTokens.length > state.page + 1,
+    hasNextPage: state => state.pageStarts.length > state.page + 1,
     pageCount: (state) => {
       const total = state.totals[state.filter];
       return total ? Math.ceil(total / TRANSACTIONS_PER_PAGE) : null;

@@ -49,11 +49,15 @@ describe('transactions store', () => {
   });
 
   it('does not treat finished refunds as pending', async () => {
-    expect(recorded('first-page').actions.some((action: any) => action.type === 'refund' && action.status === 'pending')).toBe(true);
+    // Midgard waits for a payout on another chain, which never comes for assets kept on THORChain
+    const [{ date, height }] = recorded('first-page').actions;
+    const refunded = [{ address: capture.address, coins: [{ asset: 'THOR.RUNE', amount: '1000000000' }], txID: 'A20D30E7' }];
+    const refund = { type: 'refund', status: 'pending', date, height, in: refunded, out: [] as object[], metadata: {} };
+    network.override('/v2/actions', { actions: [refund], count: '1', meta: { nextPageToken: '1' } });
 
     await transactionsStore.loadTransactions();
 
-    expect(transactionsStore.transactions.some(({ status }) => status === 'refunded')).toBe(true);
+    expect(transactionsStore.transactions[0].status).toBe('refunded');
     expect(transactionsStore.isAnyPendingTransaction).toBe(false);
   });
 
@@ -207,6 +211,41 @@ describe('transactions store', () => {
 
       await transactionsStore.refreshPage();
       expect(transactionsStore.hasError).toBe(false);
+    });
+  });
+
+  describe('other chains', () => {
+    const DOGE_ADDRESS = 'Dwallet';
+    const [newest, ...older] = recorded('first-page').actions;
+    const dogeSwap = { ...newest, type: 'swap', status: 'success', in: [{ address: DOGE_ADDRESS, coins: [{ asset: 'DOGE.DOGE', amount: '500000000' }], txID: 'D06E' }], out: [] as object[] };
+
+    beforeEach(() => {
+      network.restore();
+      // the same requests with the address of DOGE have only one transaction in the response
+      const dogeEntries = capture.entries.filter(({ url }) => url.includes('/v2/actions'))
+        .map(entry => ({ ...entry, url: entry.url.replace(capture.address, DOGE_ADDRESS), body: { actions: [dogeSwap], count: '1', meta: { nextPageToken: '1' } } }));
+      const runePrice = capture.entries.find(({ url }) => url.endsWith(`/network?height=${newest.height}`));
+      const dogePrice = { ...runePrice, url: runePrice.url.replace('/network', '/pool/DOGE.DOGE'), body: { asset_tor_price: '4700000' } };
+      network = replayNetwork({ capture: { ...capture, entries: [...capture.entries, ...dogeEntries, dogePrice] } });
+      useWalletStore().$patch({ dogeAddress: DOGE_ADDRESS, ltcAddress: 'ltc1wallet' });
+    });
+
+    const requestedAddresses = () => new Set(network.callsTo('/v2/actions').map(({ url }) => new URL(url).searchParams.get('address')));
+
+    it('are included when they are enabled in settings', async () => {
+      useWalletStore().$patch({ chainsToShow: ['THOR', 'DOGE'] });
+      await transactionsStore.loadTransactions();
+
+      expect(requestedAddresses()).toEqual(new Set([capture.address, DOGE_ADDRESS]));
+      expect(loadedHashes()).toContain('D06E');
+      expect(loadedHashes()).toHaveLength(older.length + 1);
+    });
+
+    it('are not requested when they are disabled', async () => {
+      await transactionsStore.loadTransactions();
+
+      expect(requestedAddresses()).toEqual(new Set([capture.address]));
+      expect(loadedHashes()).toEqual(hashes('first-page'));
     });
   });
 

@@ -106,7 +106,15 @@ describe('list of transactions', () => {
   });
 
   it('shows details of a refunded swap', async () => {
-    const refund = [...recorded('first-page').actions, ...recorded('second-page').actions].find((action: any) => action.type === 'refund' && action.out.length === 0);
+    const [{ date, height }] = recorded('first-page').actions;
+    const memo = '=:BTC~BTC:thor1wallet:123456';
+    const reason = 'emit asset 123455 less than price limit 123456';
+    const refund = {
+      type: 'refund', status: 'pending', date, height,
+      in: [{ address: capture.address, coins: [{ asset: 'THOR.RUNE', amount: '1000000000' }], txID: 'A20D30E7' }],
+      out: [] as object[],
+      metadata: { refund: { memo, reason, txType: 'swap' } }
+    };
     await mountWith([refund]);
 
     expect(items()[0].find('[data-test=status]').text()).toBe(t('transactionHistory.statuses.refunded'));
@@ -117,7 +125,6 @@ describe('list of transactions', () => {
     await items()[0].find('button').trigger('click');
 
     const details = items()[0].find('[data-test=details]');
-    const { memo, reason } = refund.metadata.refund;
     for (const text of [memo, reason, refund.in[0].txID, refund.height]) {
       expect(details.text()).toContain(text);
     }
