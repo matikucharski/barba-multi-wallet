@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type AnyAsset, AssetType } from '@xchainjs/xchain-util';
+import type { AnyAsset } from '@xchainjs/xchain-util';
 import { toCanvas } from 'qrcode';
 import { getChainForAsset } from '~/util';
 import { copyToClipboard } from '~/util/fileUtils';
@@ -43,12 +43,7 @@ watchEffect(() => {
     <template #title>
       Address for {{ getChainForAsset(asset) }} chain
       {{ asset.ticker }}
-      <UBadge v-if="asset && asset.type === AssetType.SYNTH" color="info" variant="soft" size="sm">
-        synth
-      </UBadge>
-      <UBadge v-if="asset && asset.type === AssetType.TRADE" color="primary" variant="soft" size="sm">
-        trade
-      </UBadge>
+      <AssetTypeBadge :type="asset?.type" />
     </template>
     <template #body>
       <canvas ref="qrCanvas" class="mx-auto qr-canvas-sizes" />

@@ -10,7 +10,7 @@ import {
 } from '@xchainjs/xchain-util';
 import { getClientForChain, getTradingAssetsBalance } from '~/util/walletUtils';
 import type { Balance, Keystore, ParsedBalance } from '~/types';
-import { isChainAsset } from '~/util';
+import { getChainForAsset, isChainAsset } from '~/util';
 
 // affiliate fee (in basis points) used until the discount for the wallet address is known
 function getDefaultAffiliateFee() {
@@ -194,7 +194,7 @@ export const useWalletStore = defineStore('wallet', {
     },
     getAddressForAsset(state) {
       return (asset: AnyAsset): string => {
-        const prefix = [AssetType.SYNTH, AssetType.TRADE].includes(asset.type) ? 'thor' : asset.chain.toLowerCase();
+        const prefix = getChainForAsset(asset).toLowerCase();
         return state[`${prefix}Address` as AddressPrefixesType];
       };
     },
@@ -209,6 +209,9 @@ export const useWalletStore = defineStore('wallet', {
     },
     getTradeAssetsFromBalance: (state) => {
       return state.thorBalances.filter(balance => balance.asset.type === AssetType.TRADE).map(balance => balance.asset);
+    },
+    getSecuredAssetsFromBalance: (state) => {
+      return state.thorBalances.filter(balance => balance.asset.type === AssetType.SECURED).map(balance => balance.asset);
     },
     // For now that would be main assets of integrated chains
     getAssetsForDepositToTradingAccountFromBalance: (state) => {

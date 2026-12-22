@@ -1,7 +1,19 @@
 <script setup lang="ts">
 
 import type { Ref } from 'vue';
-import { type AnyAsset, assetAmount, assetToBase, eqAsset, type TradeAsset, TradeCryptoAmount } from '@xchainjs/xchain-util';
+import {
+  type AnyAsset,
+  assetAmount,
+  assetToBase,
+  type BaseAmount,
+  type CryptoAmount,
+  eqAsset,
+  isSecuredAsset,
+  type SecuredAsset,
+  SecuredCryptoAmount,
+  type TradeAsset,
+  TradeCryptoAmount
+} from '@xchainjs/xchain-util';
 import { ThorchainAMM } from '@xchainjs/xchain-thorchain-amm';
 import { RUNE_DECIMAL } from '@xchainjs/xchain-thorchain';
 import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
@@ -9,19 +21,21 @@ import type { InputEvent, ParsedBalance } from '~/types';
 import { useTransferStore } from '~/stores/transfer';
 import { ALL_INTEGRATED_CHAINS, getWalletWithSeed, validateAddressForChain } from '~/util/walletUtils';
 import { thorchainQuery } from '~/api/thorchainMidgard';
+import { estimateSecuredAssetWithdraw, withdrawFromSecuredAsset } from '~/util/securedAssets';
 
 const walletStore = useWalletStore();
 const transferStore = useTransferStore();
 const { t } = useI18n();
 const toast = useToast();
 
-const { inputAsset: defaultAsset } = storeToRefs(transferStore);
-const { getTradeAssetsFromBalance, getParsedAllBalances, getAddressForChain } = storeToRefs(walletStore);
+const { inputAsset: chosenAsset } = storeToRefs(transferStore);
+const { getTradeAssetsFromBalance, getSecuredAssetsFromBalance, getParsedAllBalances, getAddressForChain } = storeToRefs(walletStore);
 
 const isLoading = ref(false);
 const isConfirmPasswordModalOpen = ref(false);
 const isQrCodeModalOpened = ref(false);
-const inputAsset = ref(defaultAsset.value || getTradeAssetsFromBalance?.value?.[0]) as Ref<TradeAsset>;
+const withdrawableAssets = computed(() => [...getTradeAssetsFromBalance.value, ...getSecuredAssetsFromBalance.value]);
+const inputAsset = ref(withdrawableAssets.value[0]) as Ref<TradeAsset | SecuredAsset>;
 const inputAmount = ref(0);
 const destinationAddress = ref('');
 
@@ -29,11 +43,24 @@ const txHash = ref(null as null | string);
 const txUrl = ref('');
 
 const isEstimationFine = ref(false);
+const outboundFee = ref(null) as Ref<null | CryptoAmount>;
 
 // *** ERROR VARS ***
 const txError = ref(null as null | string);
 const addressError = ref(null as null | string);
 // *** END ERROR VARS ***
+
+useAssetFromWallet(chosenAsset, isLoading, (asset) => {
+  inputAsset.value = asset;
+  inputAmount.value = 0;
+  txError.value = null;
+});
+
+// the estimate is valid only for the values it was made for
+watch([inputAsset, inputAmount, destinationAddress], () => {
+  isEstimationFine.value = false;
+  outboundFee.value = null;
+});
 
 const isEstimateButtonDisabled = computed(() => {
   return !(inputAmount.value > 0 && inputAsset.value);
@@ -47,7 +74,7 @@ function findBalance(asset: AnyAsset) {
   return getParsedAllBalances.value.find(bal => eqAsset(asset, bal.asset));
 }
 
-// it is for trade assets only so it is just taking balance amount for each asset
+// network fee is paid in RUNE, so the whole balance of trade or secured asset can be withdrawn
 function setMaxAmount() {
   if (!inputAsset.value) {
     inputAmount.value = 0;
@@ -90,23 +117,28 @@ watchEffect(async () => {
   }
 });
 
+async function estimateWithdraw(asset: TradeAsset | SecuredAsset, amount: BaseAmount, address: string) {
+  if (isSecuredAsset(asset)) {
+    return estimateSecuredAssetWithdraw({ amount: new SecuredCryptoAmount(amount, asset), address });
+  }
+  const quote = await new ThorchainAMM(thorchainQuery).estimateWithdrawFromTradeAccount({ amount: new TradeCryptoAmount(amount, asset), address });
+  return { ...quote, outboundFee: null };
+}
+
 async function estimateWithdrawAsset() {
   txError.value = null;
   isLoading.value = true;
   try {
     const inputBaseAmount = assetToBase(assetAmount(inputAmount.value, RUNE_DECIMAL));
-    const tAMM = new ThorchainAMM(thorchainQuery);
 
-    const estimateWithdraw = await tAMM.estimateWithdrawFromTradeAccount({
-      amount: new TradeCryptoAmount(inputBaseAmount, inputAsset.value),
-      address: destinationAddress.value
-    });
+    const estimation = await estimateWithdraw(inputAsset.value, inputBaseAmount, destinationAddress.value);
     // eslint-disable-next-line no-console
-    console.log('estimateWithdraw', estimateWithdraw);
-    isEstimationFine.value = estimateWithdraw.allowed;
-    if (!estimateWithdraw.allowed) {
-      throw new Error(estimateWithdraw.errors.join(','));
+    console.log('estimateWithdraw', estimation);
+    isEstimationFine.value = estimation.allowed;
+    if (!estimation.allowed) {
+      throw new Error(estimation.errors.join(', '));
     }
+    outboundFee.value = estimation.outboundFee;
   } catch (err: Error | any) {
     txError.value = err.message;
   } finally {
@@ -121,12 +153,12 @@ async function withdrawAsset(seed: string) {
   try {
     const inputBaseAmount = assetToBase(assetAmount(inputAmount.value, RUNE_DECIMAL));
     const mainnetWallet = await getWalletWithSeed(seed, ['THOR']);
-    const tAMM = new ThorchainAMM(thorchainQuery, mainnetWallet);
+    const asset = inputAsset.value;
+    const address = destinationAddress.value;
 
-    const withdrawResult = await tAMM.withdrawFromTradeAccount({
-      amount: new TradeCryptoAmount(inputBaseAmount, inputAsset.value),
-      address: destinationAddress.value
-    });
+    const withdrawResult = isSecuredAsset(asset)
+      ? await withdrawFromSecuredAsset(mainnetWallet, { amount: new SecuredCryptoAmount(inputBaseAmount, asset), address })
+      : await new ThorchainAMM(thorchainQuery, mainnetWallet).withdrawFromTradeAccount({ amount: new TradeCryptoAmount(inputBaseAmount, asset), address });
     // eslint-disable-next-line no-console
     console.log('withdrawResult', withdrawResult);
     txUrl.value = withdrawResult.url;
@@ -165,7 +197,7 @@ async function withdrawAsset(seed: string) {
           />
         </template>
       </UInput>
-      <AssetInputMenu v-model="inputAsset" size="xl" class="flex-1" :option-assets="getTradeAssetsFromBalance" :balances="getParsedAllBalances" />
+      <AssetInputMenu v-model="inputAsset" size="xl" class="flex-1" :option-assets="withdrawableAssets" :balances="getParsedAllBalances" />
     </div>
     <!--    <small class="text-red-600">Raz dwa trzy cztery</small>-->
   </UCard>
@@ -190,12 +222,13 @@ async function withdrawAsset(seed: string) {
         </template>
       </UInput>
     </UFormField>
+    <small v-if="outboundFee">{{ $t('outboundFee') }}: ~{{ outboundFee.assetAmountFixedString() }} {{ outboundFee.asset.ticker }}</small>
     <UFormField class="pt-4">
       <UButton v-if="!isEstimationFine" color="info" size="xl" :disabled="isEstimateButtonDisabled" @click="estimateWithdrawAsset()">
-        {{ $t('estimateWithdrawTradeAssetButtonLabel') }}
+        {{ $t('estimateWithdraw') }}
       </UButton>
       <UButton v-else color="primary" size="xl" :disabled="isWithdrawButtonDisabled" @click="isConfirmPasswordModalOpen = true">
-        {{ $t('sendWithdrawTradeAssetTransactionButtonLabel') }}
+        {{ $t('withdraw') }}
       </UButton>
     </UFormField>
   </UCard>

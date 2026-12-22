@@ -6,6 +6,7 @@ import {
   assetToBase,
   eqAsset,
   type Asset,
+  AssetType,
   CryptoAmount,
   type TokenAsset, baseToAsset
 } from '@xchainjs/xchain-util';
@@ -20,21 +21,24 @@ import {
 } from '~/util/walletUtils';
 import { thorchainQuery } from '~/api/thorchainMidgard';
 import { getChainForAsset, getDecimalsForAsset, isChainAsset } from '~/util';
+import { depositToSecuredAsset, estimateSecuredAssetDeposit, getHaltedChainError } from '~/util/securedAssets';
 
 const walletStore = useWalletStore();
 const transferStore = useTransferStore();
 const { t } = useI18n();
 const toast = useToast();
 
-const { inputDepositAsset: defaultAsset } = storeToRefs(transferStore);
+const { inputDepositAsset } = storeToRefs(transferStore);
 const { getAssetsForDepositToTradingAccountFromBalance, getParsedAllBalances, getAddressForChain, getAddressForAsset } = storeToRefs(walletStore);
 
 const isLoading = ref(false);
 const isConfirmPasswordModalOpen = ref(false);
 const isQrCodeModalOpened = ref(false);
-const inputAsset = ref(defaultAsset.value || getAssetsForDepositToTradingAccountFromBalance?.value?.[0]) as Ref<Asset | TokenAsset>;
+const isTypeInfoModalOpened = ref(false);
+const inputAsset = ref(getAssetsForDepositToTradingAccountFromBalance?.value?.[0]) as Ref<Asset | TokenAsset>;
 const inputAmount = ref(0);
 const destinationAddress = ref(getAddressForChain.value('THOR'));
+const targetType = ref<AssetType.TRADE | AssetType.SECURED>(AssetType.SECURED);
 
 const txHash = ref(null as null | string);
 const txUrl = ref('');
@@ -45,6 +49,27 @@ const isEstimationFine = ref(false);
 const txError = ref(null as null | string);
 const addressError = ref(null as null | string);
 // *** END ERROR VARS ***
+
+const targetTypeOptions = computed(() => [{
+  value: AssetType.TRADE,
+  label: t('tradeAsset'),
+  description: t('tradeAssetDescription')
+}, {
+  value: AssetType.SECURED,
+  label: t('securedAsset'),
+  description: t('securedAssetDescription')
+}]);
+
+useAssetFromWallet(inputDepositAsset, isLoading, (asset) => {
+  inputAsset.value = asset;
+  inputAmount.value = 0;
+  txError.value = null;
+});
+
+// the estimate is valid only for the values it was made for
+watch([inputAsset, inputAmount, destinationAddress, targetType], () => {
+  isEstimationFine.value = false;
+});
 
 const isEstimateButtonDisabled = computed(() => {
   return !(inputAmount.value > 0 && inputAsset.value && !isLoading.value);
@@ -64,7 +89,7 @@ async function setMaxAmount() {
   } else {
     const balance = findBalance(inputAsset.value) as ParsedBalance;
     if (isChainAsset(inputAsset.value)) {
-      const feesWithRates = await getFeesWithRatesForAsset(inputAsset.value, getAddressForAsset.value(inputAsset.value), `TRADE+:${destinationAddress.value}`);
+      const feesWithRates = await getFeesWithRatesForAsset(inputAsset.value, getAddressForAsset.value(inputAsset.value), `${targetType.value === AssetType.SECURED ? 'SECURE' : 'TRADE'}+:${destinationAddress.value}`);
       const fastestFeeWithOverhead = baseToAsset(feesWithRates.fees.fastest.times(1.5)); // TODO - store it in separate store and refresh in background but value here should be taken from store
       // eslint-disable-next-line no-console
       console.log('%c MATIdebug: ', 'background: #222; color: #bada55', fastestFeeWithOverhead.amount().toString(), baseToAsset(feesWithRates.fees.fast).amount().toString(), baseToAsset(feesWithRates.fees.average).amount().toString());
@@ -103,23 +128,33 @@ watchEffect(async () => {
   }
 });
 
+async function estimateDeposit(params: { amount: CryptoAmount<Asset | TokenAsset>, address: string }) {
+  if (targetType.value === AssetType.SECURED) {
+    return estimateSecuredAssetDeposit(params);
+  }
+  const haltedChainError = getHaltedChainError(await thorchainQuery.getChainInboundDetails(params.amount.asset.chain));
+  if (haltedChainError) {
+    return { allowed: false, errors: [haltedChainError] };
+  }
+  return new ThorchainAMM(thorchainQuery).estimateAddToTradeAccount(params);
+}
+
 async function estimateDepositAsset() {
   txError.value = null;
   isLoading.value = true;
   try {
     const inputDecimals = await getDecimalsForAsset(inputAsset.value);
     const inputBaseAmount = assetToBase(assetAmount(inputAmount.value, inputDecimals));
-    const tAMM = new ThorchainAMM(thorchainQuery);
 
-    const estimateDeposit = await tAMM.estimateAddToTradeAccount({
+    const estimation = await estimateDeposit({
       amount: new CryptoAmount(inputBaseAmount, inputAsset.value),
       address: destinationAddress.value
     });
     // eslint-disable-next-line no-console
-    console.log('estimateDeposit', estimateDeposit);
-    isEstimationFine.value = estimateDeposit.allowed;
-    if (!estimateDeposit.allowed) {
-      throw new Error(estimateDeposit.errors.join(','));
+    console.log('estimateDeposit', estimation);
+    isEstimationFine.value = estimation.allowed;
+    if (!estimation.allowed) {
+      throw new Error(estimation.errors.join(', '));
     }
   } catch (err: Error | any) {
     txError.value = err.message;
@@ -136,12 +171,14 @@ async function depositAsset(seed: string) {
     const inputDecimals = await getDecimalsForAsset(inputAsset.value);
     const inputBaseAmount = assetToBase(assetAmount(inputAmount.value, inputDecimals));
     const mainnetWallet = await getWalletWithSeed(seed, [getChainForAsset(inputAsset.value)]);
-    const tAMM = new ThorchainAMM(thorchainQuery, mainnetWallet);
-
-    const depositResult = await tAMM.addToTradeAccount({
+    const params = {
       amount: new CryptoAmount(inputBaseAmount, inputAsset.value),
       address: destinationAddress.value
-    });
+    };
+
+    const depositResult = targetType.value === AssetType.SECURED
+      ? await depositToSecuredAsset(mainnetWallet, params)
+      : await new ThorchainAMM(thorchainQuery, mainnetWallet).addToTradeAccount(params);
     // eslint-disable-next-line no-console
     console.log('depositResult', depositResult);
     txUrl.value = depositResult.url;
@@ -185,7 +222,24 @@ async function depositAsset(seed: string) {
     <!--    <small class="text-red-600">Raz dwa trzy cztery</small>-->
   </UCard>
   <UCard>
-    <UFormField :error="addressError" :description="$t('depositAssetAddressDescription')">
+    <UFormField :label="$t('depositTargetType')">
+      <template #hint>
+        <UButton
+          color="primary"
+          variant="link"
+          size="sm"
+          class="p-0"
+          icon="i-heroicons-information-circle"
+          :label="$t('assetTypeInfo.question')"
+          :disabled="!inputAsset"
+          @click="isTypeInfoModalOpened = true"
+        />
+      </template>
+      <URadioGroup v-model="targetType" :items="targetTypeOptions" variant="card" :disabled="isLoading" />
+    </UFormField>
+  </UCard>
+  <UCard>
+    <UFormField :error="addressError" :description="$t(targetType === AssetType.SECURED ? 'depositSecuredAssetAddressDescription' : 'depositAssetAddressDescription')">
       <UInput
         v-model.lazy="destinationAddress"
         type="text"
@@ -214,7 +268,7 @@ async function depositAsset(seed: string) {
         :loading="isLoading"
         @click="estimateDepositAsset()"
       >
-        {{ $t('estimateDepositTradeAssetButtonLabel') }}
+        {{ $t('estimateDeposit') }}
       </UButton>
       <UButton
         v-else
@@ -224,7 +278,7 @@ async function depositAsset(seed: string) {
         :loading="isLoading"
         @click="isConfirmPasswordModalOpen = true"
       >
-        {{ $t('sendDepositTradeAssetTransactionButtonLabel') }}
+        {{ $t(targetType === AssetType.SECURED ? 'depositToSecuredAsset' : 'depositToTradeAccount') }}
       </UButton>
     </UFormField>
   </UCard>
@@ -244,6 +298,7 @@ async function depositAsset(seed: string) {
     :description="txError"
   />
   <ConfirmKeystorePassword v-model:is-open="isConfirmPasswordModalOpen" v-model:is-loading="isLoading" @confirm="depositAsset" />
+  <LazyModalsAssetTypeInfo v-if="isTypeInfoModalOpened" v-model:is-open="isTypeInfoModalOpened" :asset="inputAsset" />
   <template v-if="isQrCodeModalOpened">
     <LazyModalsScanQr v-model:is-open="isQrCodeModalOpened" @qr-scanned="address => destinationAddress = address" />
   </template>

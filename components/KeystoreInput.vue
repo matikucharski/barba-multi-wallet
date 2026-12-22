@@ -11,6 +11,7 @@ interface KeystoreFormType {
 }
 const toast = useToast();
 const walletStore = useWalletStore();
+const poolsStore = usePoolsStore();
 
 const keystoreFile = ref<File | null>(null);
 
@@ -51,6 +52,7 @@ async function decryptKeystore(event: FormSubmitEvent<KeystoreFormType>) {
           // eslint-disable-next-line no-console
           console.log('Fetched address data');
         });
+        poolsStore.fetchInactivePools();
         await walletStore.purgeAllClients();
         walletStore.fetchAllBalances().catch((err) => {
           // eslint-disable-next-line no-console

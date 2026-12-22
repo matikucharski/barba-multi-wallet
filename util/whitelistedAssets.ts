@@ -23,7 +23,11 @@ export const whitelistedStableTradingAssets = [
   assetFromStringEx('ETH~DAI-0X6B175474E89094C44DA98B954EEDEAC495271D0F'),
   assetFromStringEx('ETH~GUSD-0X056FD409E1D7A124BD7017459DFEA2F387B6D5CD'),
   assetFromStringEx('ETH~USDP-0X8E870D67F660D95D5BE530380D0EC0BD388289E1'),
-  assetFromStringEx('ETH~LUSD-0X5F98805A4E8BE255A32880FDEC7F6728C6568BA0'),
+  assetFromStringEx('ETH~LUSD-0X5F98805A4E8BE255A32880FDEC7F6728C6568BA0')
+];
+
+// L1 assets: they can be bought with RUNE, but THORChain refuses to swap trade assets to them
+export const whitelistedStableAssets = [
   assetFromStringEx('AVAX.USDC-0XB97EF9EF8734C71904D8002F8B6BC66DD9C48A6E'),
   assetFromStringEx('BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D'),
   assetFromStringEx('AVAX.USDT-0X9702230A8EA53601F5CD2DC00FDBC13D4DF4A8C7'),
@@ -54,6 +58,38 @@ export const otherAssets = [
   // assetFromStringEx('BSC.USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D')
 ];
 
+export const whitelistedSecuredAssets = [
+  assetFromStringEx('BTC-BTC'),
+  assetFromStringEx('ETH-ETH'),
+  assetFromStringEx('LTC-LTC'),
+  assetFromStringEx('BSC-BNB'),
+  assetFromStringEx('AVAX-AVAX'),
+  assetFromStringEx('BCH-BCH'),
+  assetFromStringEx('DOGE-DOGE'),
+  assetFromStringEx('GAIA-ATOM'),
+  assetFromStringEx('BASE-ETH'),
+  assetFromStringEx('SOL-SOL'),
+  assetFromStringEx('TRON-TRX'),
+  assetFromStringEx('XRP-XRP'),
+  assetFromStringEx('ZEC-ZEC'),
+  assetFromStringEx('AVAX-USDT-0X9702230A8EA53601F5CD2DC00FDBC13D4DF4A8C7'),
+  assetFromStringEx('AVAX-USDC-0XB97EF9EF8734C71904D8002F8B6BC66DD9C48A6E'),
+  assetFromStringEx('BASE-USDC-0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913'),
+  assetFromStringEx('BSC-USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D'),
+  assetFromStringEx('BSC-USDT-0X55D398326F99059FF775485246999027B3197955'),
+  assetFromStringEx('ETH-USDT-0XDAC17F958D2EE523A2206206994597C13D831EC7'),
+  assetFromStringEx('ETH-USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48'),
+  assetFromStringEx('ETH-DAI-0X6B175474E89094C44DA98B954EEDEAC495271D0F'),
+  assetFromStringEx('ETH-GUSD-0X056FD409E1D7A124BD7017459DFEA2F387B6D5CD'),
+  assetFromStringEx('ETH-USDP-0X8E870D67F660D95D5BE530380D0EC0BD388289E1'),
+  assetFromStringEx('ETH-LUSD-0X5F98805A4E8BE255A32880FDEC7F6728C6568BA0'),
+  assetFromStringEx('TRON-USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T'),
+  assetFromStringEx('ETH-WBTC-0X2260FAC5E5542A773AA44FBCFEDF7C193BC2C599'),
+  assetFromStringEx('ETH-AAVE-0X7FC66500C84A76AD7E9C93437BFC5AC33E2DDAE9'),
+  assetFromStringEx('ETH-THOR-0XA5F2211B9B8170F694421F2046281775E8468044'),
+  assetFromStringEx('ETH-TGT-0X108A850856DB3F85D0269A2693D896B394C80325')
+];
+
 export const utxoAssets = [AssetRuneNative, ...whitelistedUTXOAssets];
 export const assetsForTrading = [AssetRuneNative, ...whitelistedStableTradingAssets, ...whitelistedTradingAssets, ...otherAssets];
-export const allAssets = [...whitelistedUTXOAssets, ...whitelistedStableTradingAssets, ...whitelistedTradingAssets, ...otherAssets];
+export const allAssets = [...whitelistedUTXOAssets, ...whitelistedStableAssets, ...whitelistedStableTradingAssets, ...whitelistedTradingAssets, ...otherAssets, ...whitelistedSecuredAssets];

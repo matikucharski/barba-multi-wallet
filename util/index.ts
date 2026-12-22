@@ -9,8 +9,12 @@ import { AssetAVAX, AVAX_DECIMAL, AVAXChain } from '@xchainjs/xchain-avax';
 import { type AnyAsset, AssetType, type Chain, eqAsset } from '@xchainjs/xchain-util';
 import { useMidgardStore } from '~/stores/midgard';
 
+/**
+ * Get chain which the asset is kept on. Synth, trade and secured assets are kept on THORChain,
+ * so for them it is not the same as asset.chain (which is a chain of the underlying L1 asset).
+ */
 export function getChainForAsset(asset: AnyAsset) {
-  return [AssetType.SYNTH, AssetType.TRADE].includes(asset.type) ? THORChain : asset.chain;
+  return [AssetType.SYNTH, AssetType.TRADE, AssetType.SECURED].includes(asset.type) ? THORChain : asset.chain;
 }
 
 /**
@@ -40,7 +44,9 @@ export function getChainAsset(chain: Chain) {
 }
 
 export function isChainAsset(asset: AnyAsset) {
-  return eqAsset(getChainAsset(getChainForAsset(asset)), asset);
+  const chainAsset = getChainAsset(getChainForAsset(asset));
+  // THORChain account can keep tokens with a denom which does not translate to any known chain
+  return !!chainAsset && eqAsset(chainAsset, asset);
 }
 
 export function getChainAssetForAsset(asset: AnyAsset) {
