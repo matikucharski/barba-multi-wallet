@@ -9,14 +9,22 @@ const { t } = useI18n();
 const route = useRoute();
 const isWalletOpen = ref(false);
 const isTransactionSidebarOpen = ref(false);
+const isMobileMenuOpen = ref(false);
+
+// The mobile menu closes by itself only on route change. These panels do not change the route,
+// so without closing the menu here they would open hidden behind it.
+function toggleWallet() {
+  isMobileMenuOpen.value = false;
+  isWalletOpen.value = !isWalletOpen.value;
+}
+function toggleTransactions() {
+  isMobileMenuOpen.value = false;
+  isTransactionSidebarOpen.value = !isTransactionSidebarOpen.value;
+}
 
 defineShortcuts({
-  w: () => {
-    isWalletOpen.value = !isWalletOpen.value;
-  },
-  t: () => {
-    isTransactionSidebarOpen.value = !isTransactionSidebarOpen.value;
-  }
+  w: toggleWallet,
+  t: toggleTransactions
 });
 
 const links = computed<NavigationMenuItem[]>(() => [{
@@ -26,7 +34,7 @@ const links = computed<NavigationMenuItem[]>(() => [{
     text: t('wallet'),
     kbds: ['w']
   },
-  onSelect: () => { isWalletOpen.value = !isWalletOpen.value; }
+  onSelect: toggleWallet
 }, {
   label: t('swap'),
   icon: 'i-heroicons-arrows-right-left-16-solid',
@@ -43,7 +51,7 @@ const links = computed<NavigationMenuItem[]>(() => [{
     text: t('transactions'),
     kbds: ['t']
   },
-  onSelect: () => { isTransactionSidebarOpen.value = !isTransactionSidebarOpen.value; }
+  onSelect: toggleTransactions
 }, {
   label: t('settings'),
   icon: 'i-heroicons-cog-8-tooth',
@@ -65,6 +73,7 @@ const links = computed<NavigationMenuItem[]>(() => [{
   <NuxtLoadingIndicator />
   <UDashboardGroup storage="local" storage-key="wallet-dashboard" unit="px">
     <UDashboardSidebar
+      v-model:open="isMobileMenuOpen"
       resizable
       collapsible
       :min-size="200"
