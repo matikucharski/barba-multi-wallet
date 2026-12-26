@@ -190,6 +190,7 @@ async function depositAsset(seed: string) {
   } finally {
     isConfirmPasswordModalOpen.value = false;
     isLoading.value = false;
+    await walletStore.purgeClient(getChainForAsset(inputAsset.value));
   }
 }
 </script>

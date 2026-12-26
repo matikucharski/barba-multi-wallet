@@ -8,6 +8,7 @@ import { assetFromStringEx, assetToString } from '@xchainjs/xchain-util';
 import { capture, findEntry, replayNetwork } from '../helpers/replayNetwork';
 import SwapForm from '~/components/SwapForm.vue';
 import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
+import { useSwapStore } from '~/stores/swap';
 import { useWalletStore } from '~/stores/wallet';
 import { thorClient } from '~/util/thorClient';
 
@@ -54,6 +55,7 @@ describe('SwapForm with trade assets', () => {
     network = replayNetwork();
     const walletStore = useWalletStore();
     walletStore.$reset();
+    useSwapStore().$reset();
     walletStore.$patch({ isSignedIn: true, thorAddress: capture.address });
     await walletStore.fetchChainBalance('THOR');
     wrapper = await mountSuspended(SwapFormInApp);
@@ -99,7 +101,7 @@ describe('SwapForm with trade assets', () => {
     await estimate();
 
     wrapper.findComponent(ConfirmKeystorePassword).vm.$emit('confirm', TEST_SEED);
-    await vi.waitFor(() => expect(form.txHash).toBe('SWAPHASH'));
+    await vi.waitFor(() => expect(form.isDoingSwap).toBe(false));
     await flushPromises();
 
     expect(doSwap).toHaveBeenCalledTimes(1);
@@ -114,7 +116,10 @@ describe('SwapForm with trade assets', () => {
     // the quote is refreshed right before the swap
     expect(network.callsTo('/thorchain/quote/swap')).toHaveLength(2);
     expect(form.isDoingSwap).toBe(false);
-    expect(wrapper.find('a[href="https://track.thorchain.org/SWAPHASH"]').exists()).toBe(true);
+    expect(useSwapStore().sentSwap).toMatchObject({
+      hash: 'SWAPHASH', amount: capture.swap.amount, expectedOutput: String(form.expectedOutput), destinationAddress: capture.address, durationSeconds: recordedQuote.total_swap_seconds
+    });
+    await expect(thorClient.getAddressAsync()).rejects.toThrow(); // the seed is not kept
   });
 
   it('reports a failed swap and allows to estimate again', async () => {
@@ -125,7 +130,7 @@ describe('SwapForm with trade assets', () => {
     await vi.waitFor(() => expect(form.estimateErrors).toContain('insufficient funds'));
     await flushPromises();
 
-    expect(form.txHash).toBe('');
+    expect(useSwapStore().sentSwap).toBeNull();
     expect(form.isDoingSwap).toBe(false);
     expect(wrapper.text()).toContain('insufficient funds');
     expect(button(t('estimateSwap'))).toBeDefined();

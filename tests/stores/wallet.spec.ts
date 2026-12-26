@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { nextTick } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick, watch } from 'vue';
 import { assetFromStringEx, assetToString, AssetType } from '@xchainjs/xchain-util';
 import { capture, findEntry, replayNetwork, securedAssetsCapture } from '../helpers/replayNetwork';
 import { useWalletStore } from '~/stores/wallet';
@@ -87,9 +87,33 @@ describe('wallet store', () => {
       expect(walletStore.thorAddress).toMatch(/^thor1/);
       expect(walletStore.getEnabledAddresses).toEqual([walletStore.thorAddress, 'DBus3bamQjgJULBJtYXpEzDWQRwF5iwxgC']);
 
-      await walletStore.purgeAllClients();
       const { thorClient } = await import('~/util/thorClient');
       await expect(thorClient.getAddressAsync()).rejects.toThrow();
+    });
+
+    it('do not leave the seed in any client, also when one of them fails', async () => {
+      const { dogeClient } = await import('~/util/dogeClient');
+      const { thorClient } = await import('~/util/thorClient');
+      const failure = vi.spyOn(dogeClient, 'getAddressAsync').mockRejectedValueOnce(new Error('failed'));
+      walletStore.$patch({ chainsToShow: ['THOR', 'DOGE'] });
+
+      await expect(walletStore.fetchSupportedAddresses(TEST_SEED)).rejects.toThrow('failed');
+      failure.mockRestore();
+
+      await expect(thorClient.getAddressAsync()).rejects.toThrow();
+      await expect(dogeClient.getAddressAsync()).rejects.toThrow();
+    });
+
+    it('change all at once, because every change loads the transactions again', async () => {
+      walletStore.$patch({ thorAddress: null, chainsToShow: ['THOR', 'DOGE', 'LTC'] });
+      const changes: string[] = [];
+      const stop = watch(() => walletStore.getEnabledAddresses.join(), value => changes.push(value));
+
+      await walletStore.fetchSupportedAddresses(TEST_SEED);
+      await nextTick();
+      stop();
+
+      expect(changes).toHaveLength(1);
     });
   });
 

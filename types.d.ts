@@ -77,29 +77,18 @@ export type ThorchainTransaction = {
   contract?: string;
 };
 
-export type WalletTransactionStatus = 'pending' | 'reverted' | 'success';
-export type WalletTransaction = {
-  type: 'swap' | 'transfer';
-  txId: string;
-  status: WalletTransactionStatus;
-  cryptoIn: string;
-  cryptoOut: string;
-  amountBaseIn: string;
-  amountBaseOut?: string | null;
-  estimatedSwapDuration: number;
-  createdAt: Date;
-};
-
-export type WalletTransactionParsed = {
-  type: 'swap' | 'transfer';
-  txId: string;
-  status: WalletTransactionStatus;
-  amountIn: string;
-  amountOut?: string | null;
-  assetIn: AnyAsset;
-  assetOut: AnyAsset;
-  estimatedSwapDuration: number;
-  createdAt: Date;
+export type SwapResult = Omit<ThorchainTransaction, 'id'> & { isPartlyRefunded: boolean };
+/** A swap which was just sent from the swap form */
+export type SentSwap = {
+  hash: string;
+  fromAsset: AnyAsset;
+  toAsset: AnyAsset;
+  amount: string;
+  expectedOutput: string;
+  destinationAddress: string;
+  durationSeconds: number;
+  /** Missing until THORChain receives the coins */
+  result?: SwapResult;
 };
 
 export type RawTradeAsset = {

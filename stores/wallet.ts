@@ -59,22 +59,18 @@ export const useWalletStore = defineStore('wallet', {
       const client = await getClientForChain(chain);
       return client.purgeClient();
     },
-    purgeAllClients() {
-      return Promise.all(
-        withThorchain(this.chainsToShow).map(chain => this.purgeClient(chain))
-      );
-    },
-    async fetchChainAddress(chain: Chain, seed: string, walletIndex = 0) {
-      const client = await getClientForChain(chain);
-      client.setPhrase(seed);
-      const address = await client.getAddressAsync(walletIndex);
-      this.$patch({ [`${chain.toLowerCase()}Address`]: address });
-      return address;
-    },
-    fetchSupportedAddresses(seed: string, walletIndex = 0) {
-      return Promise.all(
-        withThorchain(this.chainsToShow).map(chain => this.fetchChainAddress(chain, seed, walletIndex))
-      );
+    async fetchSupportedAddresses(seed: string, walletIndex = 0) {
+      const addresses = await Promise.all(withThorchain(this.chainsToShow).map(async (chain) => {
+        const client = await getClientForChain(chain);
+        client.setPhrase(seed);
+        try {
+          return [`${chain.toLowerCase()}Address`, await client.getAddressAsync(walletIndex)];
+        } finally {
+          client.purgeClient(); // the seed must not stay in memory, also when another chain fails
+        }
+      }));
+      // all at once, because every change loads the transactions again
+      this.$patch(Object.fromEntries(addresses));
     },
     async fetchChainBalance(chain: Chain) {
       this.$patch({ [`isLoading${chain.toUpperCase()}Balance`]: true });
@@ -135,6 +131,7 @@ export const useWalletStore = defineStore('wallet', {
     logout(keystore = null as null | Keystore) {
       // this.$dispose(); // TODO - check this
       useTransactionsStore().clear();
+      useSwapStore().$reset();
       this.$patch({
         isSignedIn: false,
         keystore,
@@ -162,6 +159,7 @@ export const useWalletStore = defineStore('wallet', {
     },
     logoutAndPersistKeystore() {
       useTransactionsStore().clear();
+      useSwapStore().$reset();
       this.$patch({
         isSignedIn: false,
         affFee: getDefaultAffiliateFee(),

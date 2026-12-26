@@ -1,7 +1,7 @@
 import { type AnyAsset, assetFromString, AssetType } from '@xchainjs/xchain-util';
 import { THORChain } from '@xchainjs/xchain-thorchain';
 import { MIDGARD_URL } from '~/api/thorchainEndpoints';
-import type { ThorchainTransaction, ThorchainTransactionStatus, ThorchainTransactionType, TransactionCoin } from '~/types';
+import type { SwapResult, ThorchainTransaction, ThorchainTransactionStatus, ThorchainTransactionType, TransactionCoin } from '~/types';
 import { getChainForAsset } from '~/util';
 
 /**
@@ -138,12 +138,16 @@ function getType({ type, in: inputs }: MidgardAction, metadata: MidgardMetadata,
   }
 }
 
-function getStatus({ type, status }: MidgardAction, spent: TransactionCoin[]): ThorchainTransactionStatus {
+function getStatus({ type, status }: MidgardAction, spent: TransactionCoin[], reason = ''): ThorchainTransactionStatus {
   if (type === 'failed') {
     return 'failed';
   }
   if (type !== 'refund') {
     return status;
+  }
+  // the amount does not cover the fee of the payout, so nothing will be sent back, but Midgard leaves it pending
+  if (reason.includes('fail to refund')) {
+    return 'failed';
   }
   // Assets kept on THORChain are refunded at once, but Midgard waits for their payout on another chain,
   // which never comes, so their refunds stay pending forever.
@@ -173,7 +177,7 @@ export function parseAction(action: MidgardAction, addresses: string[]): Omit<Th
   } else if (action.type === 'limit_swap') {
     received = getCoins(outputs.slice(0, 1)); // the requested amount, the real one is in a separate swap
   }
-  const status = getStatus(action, spent);
+  const status = getStatus(action, spent, metadata.reason);
   // transfers which are not a part of a transaction have a hash made of zeros
   const [hash, ...otherHashes] = new Set([...action.in, ...outputs].map(({ txID }) => txID).filter(txID => /[^0]/.test(txID)));
 
@@ -208,52 +212,52 @@ function fetchActions(address: string, filter: TransactionFilter, query: Record<
   return $fetch<MidgardActions>(`${MIDGARD_URL}/v2/actions`, { query: { address, ...(type && { type }), ...query } });
 }
 
-/** Where a page starts in the history of every address. Addresses without older transactions are missing. */
-export type PageStart = Record<string, {
-  /** It does not fit into a number, so it has to stay a string. */
-  token: string;
-  /** Transactions after the token which are already on the previous pages */
-  skip: number;
-}>;
+/**
+ * A page starts with the block in which the previous one ended, because nothing can be added to an old block.
+ * Counting from the newest transaction would move the page every time a new one arrives.
+ */
+export interface PageStart {
+  height: string;
+  /** Transactions of this block which are already on the previous pages */
+  shownIds: string[];
+  /** Addresses with older transactions */
+  addresses: string[];
+}
+
+/** Page tokens of Midgard are the number of the block with 10 digits of the position in it. */
+function getToken({ height }: PageStart) {
+  return `${BigInt(height) + 1n}${'0'.repeat(10)}`;
+}
 
 /**
  * Midgard accepts many addresses in one request, but then it does not respond even for half a minute when they have
  * only a few transactions. That is why every address has its own request and the results are merged here.
  */
-async function fetchHistory(address: string, filter: TransactionFilter, { token, skip }: PageStart[string]) {
-  if (skip + TRANSACTIONS_PER_PAGE > MAX_LIMIT) {
-    const { meta } = await fetchActions(address, filter, { limit: skip, nextPageToken: token });
-    return fetchHistory(address, filter, { token: meta.nextPageToken, skip: 0 });
-  }
-  const limit = skip + TRANSACTIONS_PER_PAGE;
-  const { actions, meta } = await fetchActions(address, filter, { limit, nextPageToken: token });
-  return {
-    address,
-    actions: actions.slice(skip),
-    getNextStart(usedCount: number): PageStart {
-      if (skip + usedCount < actions.length) {
-        return { [address]: { token, skip: skip + usedCount } };
-      }
-      // the token is returned also with the last page
-      return actions.length === limit ? { [address]: { token: meta.nextPageToken, skip: 0 } } : {};
-    }
-  };
+async function fetchHistory(address: string, filter: TransactionFilter, start?: PageStart) {
+  const shownIds = start?.shownIds ?? [];
+  const limit = Math.min(shownIds.length + TRANSACTIONS_PER_PAGE, MAX_LIMIT);
+  const { actions } = await fetchActions(address, filter, { limit, nextPageToken: start ? getToken(start) : FIRST_PAGE_TOKEN });
+  const usedKeys = new Map<string, number>();
+  const items = actions.map((action) => {
+    // An action between two addresses is in both histories, but only these fields are always the same:
+    // the status and the payout can be already newer in one of the responses.
+    const key = JSON.stringify([action.type, action.date, action.in]);
+    const usedTimes = usedKeys.get(key) ?? 0; // one transaction can do the same thing many times
+    usedKeys.set(key, usedTimes + 1);
+    return { id: `${key}-${usedTimes}`, action };
+  });
+  return { address, items: items.filter(({ id }) => !shownIds.includes(id)), hasMore: actions.length === limit };
 }
 
-/** Takes the newest actions. One between two addresses of the wallet is in the history of both, but it is taken once. */
-function mergeActions(histories: MidgardAction[][], count: number) {
-  const rest = histories.map(actions => actions.map(action => ({ action, key: JSON.stringify(action) })));
-  const merged: MidgardAction[] = [];
-  while (merged.length < count && rest.some(({ length }) => length > 0)) {
-    const candidates = rest.filter(({ length }) => length > 0).map(([first]) => first);
-    const newestDate = candidates.map(({ action }) => BigInt(action.date)).reduce((a, b) => a > b ? a : b);
-    const newest = candidates.filter(({ action }) => BigInt(action.date) === newestDate);
-    // actions of one block have the same date, so the one which is further in another history has to wait
-    const next = newest.find(({ key }) => rest.every(history => history.findIndex(item => item.key === key) <= 0)) ?? newest[0];
-    merged.push(next.action);
-    rest.filter(([first]) => first?.key === next.key).forEach(history => history.shift());
-  }
-  return { merged, usedCounts: histories.map(({ length }, index) => length - rest[index].length) };
+/** The newest actions are first. One between two addresses of the wallet is taken once. */
+function mergeHistories(histories: Awaited<ReturnType<typeof fetchHistory>>[]) {
+  const merged = new Map<string, MidgardAction>();
+  histories.flatMap(({ items }) => items).forEach(({ id, action }) => {
+    if (!merged.has(id) || merged.get(id).status === 'pending') {
+      merged.set(id, action);
+    }
+  });
+  return [...merged].map(([id, action]) => ({ id, action })).sort((a, b) => Number(b.action.height) - Number(a.action.height));
 }
 
 // A transfer to THORChain with a memo is an instruction (for example to swap the coins). It is listed twice: as a transfer and as its result.
@@ -264,23 +268,35 @@ function isRepeatedTransfer(action: MidgardAction, actions: MidgardAction[]) {
     && actions.some(other => other.type !== 'send' && getHash(other) === getHash(action) && getMemo(other) === getMemo(action));
 }
 
-export async function fetchTransactions(addresses: string[], filter: TransactionFilter, pageStart?: PageStart) {
-  const start = pageStart ?? Object.fromEntries(addresses.map(address => [address, { token: FIRST_PAGE_TOKEN, skip: 0 }]));
-  const histories = await Promise.all(Object.entries(start).map(([address, position]) => fetchHistory(address, filter, position)));
-  const { merged: actions, usedCounts } = mergeActions(histories.map(history => history.actions), TRANSACTIONS_PER_PAGE);
-  const usedIds = new Map<string, number>();
-  const transactions = actions.filter(action => !isRepeatedTransfer(action, actions)).map((action): ThorchainTransaction => {
-    const transaction = parseAction(action, addresses);
-    const id = `${transaction.hash ?? transaction.height}-${action.type}`;
-    const usedTimes = usedIds.get(id) ?? 0;
-    usedIds.set(id, usedTimes + 1);
-    return { id: `${id}-${usedTimes}`, ...transaction };
-  });
-  const nextPageStart: PageStart = Object.assign({}, ...histories.map((history, index) => history.getNextStart(usedCounts[index])));
-  return {
-    transactions,
-    nextPageStart: Object.keys(nextPageStart).length > 0 ? nextPageStart : undefined
+export async function fetchTransactions(addresses: string[], filter: TransactionFilter, start?: PageStart) {
+  const histories = await Promise.all((start?.addresses ?? addresses).map(address => fetchHistory(address, filter, start)));
+  const items = mergeHistories(histories);
+  const page = items.slice(0, TRANSACTIONS_PER_PAGE);
+  const olderIds = items.slice(TRANSACTIONS_PER_PAGE).map(({ id }) => id);
+  const olderAddresses = histories.filter(history => history.hasMore || history.items.some(({ id }) => olderIds.includes(id))).map(({ address }) => address);
+
+  const height = page[page.length - 1]?.action.height;
+  const shownIds = page.filter(({ action }) => action.height === height).map(({ id }) => id);
+  const nextPageStart: PageStart = {
+    height,
+    shownIds: start && start.height === height ? [...start.shownIds, ...shownIds] : shownIds,
+    addresses: olderAddresses
   };
+  const actions = page.map(({ action }) => action);
+  return {
+    transactions: page.filter(({ action }) => !isRepeatedTransfer(action, actions))
+      .map(({ id, action }): ThorchainTransaction => ({ id, ...parseAction(action, addresses) })),
+    nextPageStart: page.length > 0 && olderAddresses.length > 0 ? nextPageStart : undefined
+  };
+}
+
+/** State of a swap which was sent by the wallet. It is undefined until THORChain receives the coins. */
+export async function fetchSwap(hash: string): Promise<SwapResult | undefined> {
+  const { actions } = await $fetch<MidgardActions>(`${MIDGARD_URL}/v2/actions`, { query: { txid: hash, limit: TRANSACTIONS_PER_PAGE, nextPageToken: FIRST_PAGE_TOKEN } });
+  const [swap, refund, failed] = ['swap', 'refund', 'failed'].map(type => actions.find(action => action.type === type));
+  const action = swap ?? refund ?? failed;
+  // the price limit can be reached in the middle of a streaming swap, then the rest of the coins is refunded
+  return action && { ...parseAction(action, []), isPartlyRefunded: !!swap && !!refund };
 }
 
 /** Returns null when there are too many transactions to count. It can take several seconds. */

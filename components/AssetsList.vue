@@ -63,6 +63,7 @@ function receiveAction(asset: AnyAsset) {
 function swapAction(asset: AnyAsset) {
   isSidebarOpen.value = false;
   swapStore.swapInputAsset = { ...asset };
+  swapStore.sentSwap = null; // the user wants to make a new swap, so the form has to be shown
   navigateTo(localePath('swap'));
 }
 

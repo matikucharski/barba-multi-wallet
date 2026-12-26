@@ -18,6 +18,9 @@ watch(isOpen, (newValue) => {
 });
 
 async function decryptKeystore() {
+  if (isLoading.value) {
+    return; // Enter pressed again would send the transaction twice
+  }
   isLoading.value = true;
   error.value = null;
   const keystore = walletStore.keystore;

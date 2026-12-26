@@ -53,8 +53,16 @@ watch(fromAsset, (asset) => {
 watch(toAsset, (asset) => {
   destinationAddress.value = (asset && getAddressForAsset.value(asset)) || '';
 });
+const params = computed(() => ({
+  fromAsset: fromAsset.value,
+  toAsset: toAsset.value,
+  amount: parseAmount(amount.value),
+  destinationAddress: destinationAddress.value,
+  refundAddress: refundAddress.value,
+  toleranceBps: Math.round(tolerancePercent.value * 100)
+}));
 // the quote is valid only for the values it was made for
-watch([fromAsset, toAsset, amount, destinationAddress, refundAddress, tolerancePercent], () => {
+watch(params, () => {
   quote.value = null;
   error.value = '';
 });
@@ -64,20 +72,19 @@ function filterNumber(event: InputEvent) {
 }
 
 async function getQuote() {
-  const params = {
-    fromAsset: fromAsset.value,
-    toAsset: toAsset.value,
-    amount: parseAmount(amount.value),
-    destinationAddress: destinationAddress.value,
-    refundAddress: refundAddress.value,
-    toleranceBps: Math.round(tolerancePercent.value * 100)
-  };
+  const quotedParams = params.value;
+  const isCurrent = () => quotedParams === params.value; // the form can be changed before the response
   isQuoting.value = true;
   error.value = '';
   try {
-    quote.value = await quoteMemolessSwap(params);
+    const newQuote = await quoteMemolessSwap(quotedParams);
+    if (isCurrent()) {
+      quote.value = newQuote;
+    }
   } catch (err) {
-    error.value = getErrorMessage(err);
+    if (isCurrent()) {
+      error.value = getErrorMessage(err);
+    }
   } finally {
     isQuoting.value = false;
   }

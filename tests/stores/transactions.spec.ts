@@ -11,7 +11,10 @@ describe('transactions store', () => {
   const recorded = (phase: string) => capture.entries.find(entry => entry.phase === phase).body;
   const hashes = (phase: string) => recorded(phase).actions.map((action: any) => action.in[0].txID);
   const loadedHashes = () => transactionsStore.transactions.map(({ hash }) => hash);
-  const secondPageToken = recorded('first-page').meta.nextPageToken;
+  // the second page starts with the block in which the first one ends, so its response repeats transactions of this block
+  const { height: lastHeight } = recorded('first-page').actions[9];
+  const secondPageToken = `${BigInt(lastHeight) + 1n}0000000000`;
+  const repeatedCount = recorded('first-page').actions.filter(({ height }: any) => height === lastHeight).length;
 
   beforeEach(() => {
     // USD prices of transactions older than 40 days come from another api
@@ -140,7 +143,7 @@ describe('transactions store', () => {
       await transactionsStore.loadPage(1);
 
       expect(transactionsStore.page).toBe(1);
-      expect(loadedHashes()).toEqual(hashes('second-page'));
+      expect(loadedHashes()).toEqual(hashes('second-page').slice(repeatedCount));
       // the token is higher than Number.MAX_SAFE_INTEGER, so it can not be converted to a number
       expect(network.callsTo(`nextPageToken=${secondPageToken}`)).toHaveLength(1);
       expect(Number.isSafeInteger(Number(secondPageToken))).toBe(false);
@@ -154,7 +157,7 @@ describe('transactions store', () => {
 
     it('end with a page which is not full', async () => {
       await transactionsStore.loadTransactions();
-      network.override(`nextPageToken=${secondPageToken}`, { ...recorded('second-page'), actions: recorded('second-page').actions.slice(0, 3) });
+      network.override(`nextPageToken=${secondPageToken}`, { ...recorded('second-page'), actions: recorded('second-page').actions.slice(0, repeatedCount + 3) });
 
       await transactionsStore.loadPage(1);
 

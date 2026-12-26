@@ -137,6 +137,12 @@ describe('parseAction', () => {
       expect(parse({ ...refund, status: 'success', in: inputs, out: [transfer('0xabc', { 'ETH.ETH': '310362776' }, 'PAYOUT')] })).toMatchObject({ status: 'refunded', received: [], outboundHash: 'PAYOUT' });
     });
 
+    it('are failed when the amount does not cover the fee of the payout, because Midgard leaves them pending forever', () => {
+      const metadata = { refund: { txType: 'swap', reason: 'trading halted; fail to refund (1498 BTC.BTC): not enough asset to pay for fees' } };
+
+      expect(parse({ ...refund, metadata, in: [transfer('bc1q', { 'BTC.BTC': '1498' })] }).status).toBe('failed');
+    });
+
     it('of a part of a swap do not repeat the payout of the other part', () => {
       const out = [transfer(WALLET, { 'ETH~ETH': '991' }, ''), transfer(WALLET, { 'ETH~ETH': '991' })];
       const transaction = parse({ ...refund, in: [transfer(WALLET, { 'BTC~BTC': '2175228' })], out });
