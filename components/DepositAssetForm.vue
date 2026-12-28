@@ -11,6 +11,7 @@ import {
   type TokenAsset, baseToAsset
 } from '@xchainjs/xchain-util';
 import { ThorchainAMM } from '@xchainjs/xchain-thorchain-amm';
+import type { Wallet } from '@xchainjs/xchain-wallet';
 import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
 import type { InputEvent, ParsedBalance } from '~/types';
 import { useTransferStore } from '~/stores/transfer';
@@ -29,6 +30,8 @@ const { t } = useI18n();
 const toast = useToast();
 
 const { inputDepositAsset } = storeToRefs(transferStore);
+const thorchainStatusStore = useThorchainStatusStore();
+const { isPaused } = storeToRefs(thorchainStatusStore);
 const { getAssetsForDepositToTradingAccountFromBalance, getParsedAllBalances, getAddressForChain, getAddressForAsset } = storeToRefs(walletStore);
 
 const isLoading = ref(false);
@@ -71,12 +74,15 @@ watch([inputAsset, inputAmount, destinationAddress, targetType], () => {
   isEstimationFine.value = false;
 });
 
+const depositAction = computed(() => targetType.value === AssetType.SECURED ? 'securedDeposit' : 'tradeDeposit');
+const isDepositPaused = computed(() => isPaused.value(depositAction.value, inputAsset.value));
+
 const isEstimateButtonDisabled = computed(() => {
-  return !(inputAmount.value > 0 && inputAsset.value && !isLoading.value);
+  return !(inputAmount.value > 0 && inputAsset.value && !isLoading.value && !isDepositPaused.value);
 });
 
 const isDepositButtonDisabled = computed(() => {
-  return !(inputAmount.value > 0 && inputAsset.value && !isLoading.value && isEstimationFine.value);
+  return !(inputAmount.value > 0 && inputAsset.value && !isLoading.value && isEstimationFine.value && !isDepositPaused.value);
 });
 
 function findBalance(asset: Asset | TokenAsset) {
@@ -164,6 +170,18 @@ async function estimateDepositAsset() {
   }
 }
 
+// the library does not check if trade deposits are paused, and sent coins would come back only as a refund without fees
+async function depositToTradeAccount(wallet: Wallet, params: { amount: CryptoAmount<Asset | TokenAsset>, address: string }) {
+  await thorchainStatusStore.fetchStatus({ force: true });
+  if (thorchainStatusStore.hasFailed) {
+    throw new Error(t('thorchainStatus.checkFailed'));
+  }
+  if (isPaused.value('tradeDeposit', params.amount.asset)) {
+    throw new Error(t('thorchainStatus.alerts.deposit.title', { ticker: params.amount.asset.ticker }));
+  }
+  return new ThorchainAMM(thorchainQuery, wallet).addToTradeAccount(params);
+}
+
 async function depositAsset(seed: string) {
   txError.value = null;
   isLoading.value = true;
@@ -178,7 +196,7 @@ async function depositAsset(seed: string) {
 
     const depositResult = targetType.value === AssetType.SECURED
       ? await depositToSecuredAsset(mainnetWallet, params)
-      : await new ThorchainAMM(thorchainQuery, mainnetWallet).addToTradeAccount(params);
+      : await depositToTradeAccount(mainnetWallet, params);
     // eslint-disable-next-line no-console
     console.log('depositResult', depositResult);
     txUrl.value = depositResult.url;
@@ -238,6 +256,7 @@ async function depositAsset(seed: string) {
       </template>
       <URadioGroup v-model="targetType" :items="targetTypeOptions" variant="card" :disabled="isLoading" />
     </UFormField>
+    <PausedActionAlert v-if="inputAsset" :action="depositAction" :asset="inputAsset" class="mt-4" />
   </UCard>
   <UCard>
     <UFormField :error="addressError" :description="$t(targetType === AssetType.SECURED ? 'depositSecuredAssetAddressDescription' : 'depositAssetAddressDescription')">

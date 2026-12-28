@@ -4,6 +4,7 @@ import type { NavigationMenuItem } from '@nuxt/ui';
 const walletStore = useWalletStore();
 const transactionsStore = useTransactionsStore();
 const swapStore = useSwapStore();
+const thorchainStatusStore = useThorchainStatusStore();
 const { isSignedIn, getEnabledAddresses } = storeToRefs(walletStore);
 const { isAnyPendingTransaction, totals } = storeToRefs(transactionsStore);
 const { isSwapInProgress } = storeToRefs(swapStore);
@@ -44,6 +45,17 @@ watch(() => getEnabledAddresses.value.join(), () => {
   transactionsStore.loadTransactions();
 }, { immediate: true });
 
+// one place for all pages, the store skips it when the status is still fresh
+watch(() => route.path, () => thorchainStatusStore.fetchStatus(), { immediate: true });
+// a pause could end while the user was in another tab
+function refreshStatusWhenVisible() {
+  if (document.visibilityState === 'visible') {
+    thorchainStatusStore.fetchStatus();
+  }
+}
+onMounted(() => document.addEventListener('visibilitychange', refreshStatusWhenVisible));
+onUnmounted(() => document.removeEventListener('visibilitychange', refreshStatusWhenVisible));
+
 defineShortcuts({
   w: toggleWallet,
   t: toggleTransactions
@@ -78,6 +90,11 @@ const links = computed<NavigationMenuItem[]>(() => [{
     kbds: ['t']
   },
   onSelect: toggleTransactions
+}, {
+  label: t('thorchainStatus.title'),
+  icon: 'i-heroicons-signal',
+  slot: 'status',
+  to: '/status'
 }, {
   label: t('settings'),
   icon: 'i-heroicons-cog-8-tooth',
@@ -116,6 +133,9 @@ const links = computed<NavigationMenuItem[]>(() => [{
           <template #transactions-trailing>
             <LoadingBadge v-if="isAnyPendingTransaction" />
             <UBadge v-else-if="totals.all" color="neutral" variant="solid" size="sm" :label="totals.all.toString()" />
+          </template>
+          <template #status-trailing>
+            <ThorchainStatusIcon />
           </template>
         </UNavigationMenu>
       </template>

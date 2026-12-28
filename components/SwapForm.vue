@@ -40,6 +40,7 @@ const { thorAddress, getParsedAllBalances, affFee, chainsToShow, getAssetsFromBa
 
 const { swapInputAsset, sentSwap } = storeToRefs(swapStore);
 const { isPoolInactive } = storeToRefs(usePoolsStore());
+const { isPaused } = storeToRefs(useThorchainStatusStore());
 const inputAsset = ref(AssetRuneNative) as Ref<AnyAsset>;
 const outputAsset = ref() as Ref<AnyAsset>;
 
@@ -142,6 +143,9 @@ watchEffect((_onCleanup) => {
 
 // such assets can not be chosen from the list, but the wallet panel can open the form with one of them
 const inactivePoolAsset = computed(() => [inputAsset.value, outputAsset.value].find(asset => isPoolInactive.value(asset)));
+const pausedAsset = computed(() => [inputAsset.value, outputAsset.value].find(asset => asset && isPaused.value('swap', asset)));
+// such a swap is possible, but its payout (or a refund of the input) would wait. Assets kept on THORChain are not sent out
+const waitingAsset = computed(() => [outputAsset.value, inputAsset.value].find(asset => asset && getChainForAsset(asset) !== 'THOR' && isPaused.value('payout', asset)));
 
 function selectFirstAssetFromChain(chain: Chain) {
   inputAsset.value = walletStore.getAssetsFromBalance(chain)[0];
@@ -158,11 +162,11 @@ const percentageOff = computed(() => {
 // const tAMM = new ThorchainAMM(thorchainQuery);
 
 function canDoEstimate() {
-  return inputAmount.value > 0 && !!inputAsset.value && !!outputAsset.value && !inactivePoolAsset.value && !isCalculatingSwap.value && !isDoingSwap.value;
+  return inputAmount.value > 0 && !!inputAsset.value && !!outputAsset.value && !inactivePoolAsset.value && !pausedAsset.value && !isCalculatingSwap.value && !isDoingSwap.value;
 }
 function canDoSwap() {
   // add canSwap checking
-  return isEstimationValid.value && inputAmount.value > 0 && !!inputAsset.value && !!outputAsset.value && !isCalculatingSwap.value && !isDoingSwap.value;
+  return isEstimationValid.value && inputAmount.value > 0 && !!inputAsset.value && !!outputAsset.value && !pausedAsset.value && !isCalculatingSwap.value && !isDoingSwap.value;
 }
 function findBalance(asset: AnyAsset) {
   return getParsedAllBalances.value.find(bal => eqAsset(asset, bal.asset));
@@ -352,6 +356,8 @@ function outputAssets() {
       <AssetInputMenu v-model="outputAsset" size="xl" class="flex-1" :option-assets="outputAssets()" :balances="getParsedAllBalances" is-for-swap />
     </div>
     <InactivePoolAlert :asset="inactivePoolAsset" class="mt-3" />
+    <PausedActionAlert v-if="pausedAsset" action="swap" :asset="pausedAsset" class="mt-3" />
+    <PausedActionAlert v-else-if="waitingAsset" action="payout" :asset="waitingAsset" class="mt-3" />
     <div v-if="inputAsset && outputAsset" class="mt-3">
       <small>
         1

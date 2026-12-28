@@ -61,6 +61,6 @@ const networkNames = {
   THOR: 'THORChain'
 } as Record<string, string>;
 
-export function getNetworkName({ chain }: AnyAsset) {
+export function getNetworkName({ chain }: { chain: string }) {
   return networkNames[chain] ?? chain;
 }

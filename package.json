@@ -15,7 +15,8 @@
     "test:record": "node tests/tools/record-swap-traffic.mjs",
     "test:record:secured": "node tests/tools/record-secured-assets.mjs",
     "test:record:memoless": "node tests/tools/record-memoless-swap.mjs",
-    "test:record:transactions": "node tests/tools/record-transactions.mjs"
+    "test:record:transactions": "node tests/tools/record-transactions.mjs",
+    "test:record:status": "node tests/tools/record-thorchain-status.mjs"
   },
   "devDependencies": {
     "@iconify-json/eos-icons": "^1.2.4",
