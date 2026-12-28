@@ -12,20 +12,24 @@ import {
 } from '@xchainjs/xchain-util';
 import { coinLogoMap } from '~/util/fileUtils';
 import { chainFullNameMap, getChainAsset } from '~/util';
+import { formatUsdPrice, formatUsdValue } from '~/util/usdFormat';
 import { useTransferStore } from '~/stores/transfer';
 import { useSwapStore } from '~/stores/swap';
 import { useAppStore } from '~/stores/appStore';
+import { usePoolsStore } from '~/stores/pools';
 
 const isSidebarOpen = defineModel('isSidebarOpen', { required: true }) as Ref<boolean>;
-// const { t } = useI18n();
+const { locale } = useI18n();
 const walletStore = useWalletStore();
 const transferStore = useTransferStore();
 const swapStore = useSwapStore();
 const appStore = useAppStore();
+const poolsStore = usePoolsStore();
 const localePath = useLocalePath();
 
 const { chainsToShow, getParsedChainBalance, isLoadingBalances } = storeToRefs(walletStore);
 const { isQrCodeLoading } = storeToRefs(appStore);
+const { getUsdPrice } = storeToRefs(poolsStore);
 
 interface AssetListParsedBalance {
   assetString: string;
@@ -33,6 +37,8 @@ interface AssetListParsedBalance {
   amount: number;
   amountRaw: BaseAmount;
   type: AssetType;
+  /** Missing when the price is not known */
+  usdPrice?: number;
 }
 
 const isReceiveModalOpened = ref(false);
@@ -74,7 +80,8 @@ function balanceToTable(chain: Chain): AssetListParsedBalance[] {
       asset: pb.asset,
       amount: pb.amount,
       amountRaw: pb.amountRaw,
-      type: pb.assetType
+      type: pb.assetType,
+      usdPrice: getUsdPrice.value(pb.asset)
     };
   });
 }
@@ -132,6 +139,12 @@ function balanceToTable(chain: Chain): AssetListParsedBalance[] {
             :alt="chain"
             size="xs"
           />
+        </template>
+        <template v-if="asset.usdPrice" #details>
+          <p class="flex flex-wrap gap-x-2 text-sm">
+            <span v-if="asset.amount > 0" class="font-medium" data-test="usd-value">{{ formatUsdValue(asset.amount * asset.usdPrice, locale) }}</span>
+            <span class="text-muted" data-test="usd-price">{{ $t('usdPrice', { price: formatUsdPrice(asset.usdPrice, locale) }) }}</span>
+          </p>
         </template>
         <template #links>
           <UTooltip v-if="asset && asset.type !== AssetType.TRADE" :text="$t('send')">

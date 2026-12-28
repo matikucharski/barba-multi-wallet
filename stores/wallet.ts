@@ -104,6 +104,7 @@ export const useWalletStore = defineStore('wallet', {
     },
     async fetchAllBalances() {
       this.$patch({ isLoadingBalances: true });
+      usePoolsStore().fetchPools(); // USD prices, balances are shown without waiting for them
       try {
         return await Promise.all(
           this.chainsToShow.map(chain => this.fetchChainBalance(chain))

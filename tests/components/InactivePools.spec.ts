@@ -67,7 +67,7 @@ describe('assets with an inactive pool', () => {
   it('are recognized for every type of the asset', async () => {
     expect(isInactive(`ETH~${LINK}`)).toBe(false); // not known yet
 
-    await poolsStore().fetchInactivePools();
+    await poolsStore().fetchPools();
 
     for (const asset of [`ETH.${LINK}`, `ETH~${LINK}`, `ETH-${LINK}`, `ETH/${LINK}`, `ETH~${LINK.toLowerCase()}`]) {
       expect(isInactive(asset), asset).toBe(true);
@@ -81,7 +81,7 @@ describe('assets with an inactive pool', () => {
   it('are not blocked when pools can not be fetched', async () => {
     network.override('/thorchain/pools', { error: 'not found' }, 404);
 
-    await poolsStore().fetchInactivePools();
+    await poolsStore().fetchPools();
 
     expect(poolsStore().inactivePools).toEqual([]);
   });
@@ -96,7 +96,7 @@ describe('assets with an inactive pool', () => {
   ])('are fetched once when the wallet is opened with a %s', async (_name, component, login) => {
     vi.mocked(decryptFromKeystore).mockResolvedValue('test seed');
     const walletStore = useWalletStore();
-    for (const action of ['fetchSupportedAddresses', 'getAffiliateFeeDiscount', 'fetchAllBalances'] as const) {
+    for (const action of ['fetchSupportedAddresses', 'getAffiliateFeeDiscount', 'fetchChainBalance'] as const) {
       vi.spyOn(walletStore, action).mockResolvedValue(undefined);
     }
     const form = await mountForm(component);
@@ -112,7 +112,7 @@ describe('assets with an inactive pool', () => {
   });
 
   it('can not be chosen in both fields of the swap, but can be sent', async () => {
-    await poolsStore().fetchInactivePools();
+    await poolsStore().fetchPools();
 
     const swapForm = await mountForm(SwapForm);
     expect(disabledAssets(0)).toEqual(['ETH LINK 3', 'ETH LINK 4']);
@@ -127,7 +127,7 @@ describe('assets with an inactive pool', () => {
   });
 
   it('are greyed out in the list with the reason', async () => {
-    await poolsStore().fetchInactivePools();
+    await poolsStore().fetchPools();
     await mountForm(SwapForm);
 
     const menu = wrapper.findAllComponents(USelectMenu as any).filter(select => select.props('items')?.[0]?.asset)[0];
@@ -149,7 +149,7 @@ describe('assets with an inactive pool', () => {
     const estimateButton = () => wrapper.findAll('button').find(button => button.text() === t('estimateSwap'));
     expect(estimateButton().attributes('disabled')).toBeUndefined();
 
-    await poolsStore().fetchInactivePools();
+    await poolsStore().fetchPools();
     await flushPromises();
 
     expect(wrapper.text()).toContain(t('inactivePool.title', { ticker: 'LINK' }));
@@ -164,7 +164,7 @@ describe('assets with an inactive pool', () => {
   });
 
   it('are explained also in the dialog about asset types', async () => {
-    await poolsStore().fetchInactivePools();
+    await poolsStore().fetchPools();
     await mountForm(AssetTypeInfoButton, { asset: assetFromStringEx(`ETH~${LINK}`) });
 
     await wrapper.find('button[aria-haspopup=dialog]').trigger('click');
