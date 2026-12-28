@@ -29,6 +29,7 @@ const { t } = useI18n();
 const toast = useToast();
 
 const { inputAsset: chosenAsset } = storeToRefs(transferStore);
+const { isPaused } = storeToRefs(useThorchainStatusStore());
 const { getTradeAssetsFromBalance, getSecuredAssetsFromBalance, getParsedAllBalances, getAddressForChain } = storeToRefs(walletStore);
 
 const isLoading = ref(false);
@@ -56,18 +57,22 @@ useAssetFromWallet(chosenAsset, isLoading, (asset) => {
   txError.value = null;
 });
 
+const withdrawAction = computed(() => isSecuredAsset(inputAsset.value) ? 'securedWithdraw' : 'tradeWithdraw');
+
 // the estimate is valid only for the values it was made for
 watch([inputAsset, inputAmount, destinationAddress], () => {
   isEstimationFine.value = false;
   outboundFee.value = null;
 });
 
+const isWithdrawPaused = computed(() => !!inputAsset.value && isPaused.value(withdrawAction.value, inputAsset.value));
+
 const isEstimateButtonDisabled = computed(() => {
-  return !(inputAmount.value > 0 && inputAsset.value);
+  return !(inputAmount.value > 0 && inputAsset.value && !isWithdrawPaused.value);
 });
 
 const isWithdrawButtonDisabled = computed(() => {
-  return !(inputAmount.value > 0 && inputAsset.value && isEstimationFine.value);
+  return !(inputAmount.value > 0 && inputAsset.value && isEstimationFine.value && !isWithdrawPaused.value);
 });
 
 function findBalance(asset: AnyAsset) {
@@ -201,6 +206,8 @@ async function withdrawAsset(seed: string) {
       <AssetInputMenu v-model="inputAsset" size="xl" class="flex-1" :option-assets="withdrawableAssets" :balances="getParsedAllBalances" />
     </div>
     <!--    <small class="text-red-600">Raz dwa trzy cztery</small>-->
+    <!-- a withdrawal is possible when only payouts are paused, but the coins would wait -->
+    <PausedActionAlert v-if="inputAsset" :action="isWithdrawPaused ? withdrawAction : 'payout'" :asset="inputAsset" class="mt-3" />
   </UCard>
   <UCard>
     <UFormField :error="addressError" description="address">

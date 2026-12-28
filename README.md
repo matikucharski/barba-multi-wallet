@@ -105,3 +105,9 @@ The same applies to the list of transactions (`transactions.capture.json`):
 ```bash
 npm run test:record:transactions
 ```
+
+and to the THORChain status (`thorchain-status.capture.json`). Record it when some chains are paused, because the tests check them:
+
+```bash
+npm run test:record:status
+```

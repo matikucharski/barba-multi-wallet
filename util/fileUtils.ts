@@ -66,6 +66,7 @@ export const coinLogoMap = {
   BNB: '/coin_logos/bsc.svg',
   DOGE: '/coin_logos/doge.svg',
   ATOM: '/coin_logos/atom.svg',
+  GAIA: '/coin_logos/atom.svg',
   SOL: '/coin_logos/sol.svg',
   XRP: '/coin_logos/xrp.svg',
   TRX: '/coin_logos/trx.svg',

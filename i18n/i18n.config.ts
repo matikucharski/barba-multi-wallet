@@ -215,6 +215,84 @@ export default defineI18nConfig(() => ({
         title: '{ticker} cannot be swapped right now',
         description: 'Every swap uses a THORChain liquidity pool, and the {ticker} pool is currently inactive. Swapping will be possible again when THORChain activates the pool.'
       },
+      thorchainStatus: {
+        title: 'THORChain status',
+        pausedNow: 'Paused now',
+        allChains: 'All chains',
+        workingNormally: 'Working normally',
+        noOtherPauses: 'No other pauses',
+        checkAgain: 'Check again',
+        inactiveAssets: 'Assets that cannot be swapped',
+        inactiveAssetsDescription: 'THORChain pools of these assets are inactive. You can still send or withdraw them.',
+        payoutExplanation: 'Payouts are coins sent by THORChain to another chain: after a swap, a withdrawal or a refund. When they are paused, coins wait until THORChain resumes them.',
+        refreshFailed: 'Could not refresh the status.',
+        checkFailed: 'Could not check if THORChain accepts this deposit now, so nothing was sent. Try again later.',
+        updatedAt: 'Checked at {time}',
+        block: 'block {height}',
+        short: {
+          swap: 'Swaps paused on THORChain',
+          paused: 'Some actions are paused',
+          stopped: 'Swaps do not work now'
+        },
+        summary: {
+          working: {
+            title: 'THORChain works normally',
+            description: 'Swaps, deposits and withdrawals are possible on all chains.'
+          },
+          partlyPaused: {
+            title: 'Some actions are paused',
+            description: 'THORChain has paused only what is listed below. Everything else works normally.'
+          },
+          swapsPaused: {
+            title: 'All swaps are paused',
+            description: 'THORChain has paused swaps on all chains. Try again later.'
+          },
+          stalled: {
+            title: 'THORChain has stopped',
+            description: 'It is not making new blocks, so no transaction will be processed until it starts again.'
+          },
+          unknown: {
+            title: 'The status is not known',
+            description: 'THORChain did not respond. Refresh to try again.'
+          }
+        },
+        actions: {
+          swap: 'Swaps',
+          securedSwap: 'Secured asset swaps',
+          tradeSwap: 'Trade asset swaps',
+          payout: 'Payouts',
+          deposit: 'Deposits',
+          securedDeposit: 'Secured asset deposits',
+          tradeDeposit: 'Trade asset deposits',
+          withdraw: 'Withdrawals',
+          securedWithdraw: 'Secured asset withdrawals',
+          tradeWithdraw: 'Trade asset withdrawals',
+          memoless: 'Swaps from another wallet'
+        },
+        alerts: {
+          swap: {
+            title: '{ticker} swaps are paused',
+            description: 'THORChain has paused swaps of all {network} assets, including trade and secured ones. Try again when it resumes them.',
+            singleAsset: 'THORChain is not swapping this asset now. Try again when it resumes swaps.'
+          },
+          payout: {
+            title: '{network} payouts are paused',
+            description: 'You can continue, but THORChain is not sending coins to {network} now. A payout or a refund will arrive only after it resumes them.'
+          },
+          deposit: {
+            title: 'This {ticker} deposit is paused',
+            description: 'THORChain does not accept it from {network} now. Try again when it resumes deposits.'
+          },
+          withdraw: {
+            title: 'This {ticker} withdrawal is paused',
+            description: 'THORChain has paused it on {network}. Try again when it resumes withdrawals.'
+          },
+          memoless: {
+            title: 'Swaps from another wallet are paused',
+            description: 'THORChain has paused them for all coins. Do not send any coins now, try again later.'
+          }
+        }
+      },
       memoless: {
         title: 'Swap from another wallet',
         link: 'Coins in another wallet? Swap them from there',
@@ -332,6 +410,10 @@ export default defineI18nConfig(() => ({
         track: 'Track on THORChain',
         differentDeposit: 'THORChain received {amount} {asset}, which is not the amount you were asked to send',
         differentDepositDescription: 'If you have not sent it, somebody else used your number. Do not send your coins, prepare a new swap.',
+        depositStopped: {
+          title: 'Deposits are stopped',
+          description: 'THORChain is not making new blocks now. Coins sent now will wait until it starts again, so it is better to send them later.'
+        },
         warnings: {
           title: 'Before you send',
           exactAmount: 'Send exactly this amount. The last 5 digits are your number: with other digits your coins can go to a stranger.',
@@ -591,6 +673,84 @@ export default defineI18nConfig(() => ({
         title: 'Nie można teraz wymienić {ticker}',
         description: 'Każda wymiana korzysta z puli płynności THORChain, a pula {ticker} jest obecnie nieaktywna. Wymiana będzie znów możliwa, gdy THORChain aktywuje pulę.'
       },
+      thorchainStatus: {
+        title: 'Status THORChain',
+        pausedNow: 'Teraz wstrzymane',
+        allChains: 'Wszystkie sieci',
+        workingNormally: 'Działają normalnie',
+        noOtherPauses: 'Bez innych wstrzymań',
+        checkAgain: 'Sprawdź ponownie',
+        inactiveAssets: 'Aktywa, których nie można wymienić',
+        inactiveAssetsDescription: 'Pule THORChain tych aktywów są nieaktywne. Nadal możesz je wysłać lub wypłacić.',
+        payoutExplanation: 'Wysyłka z THORChain to przekazanie monet do innej sieci: po wymianie, wypłacie lub przy zwrocie. Gdy jest wstrzymana, monety czekają, aż THORChain ją wznowi.',
+        refreshFailed: 'Nie udało się odświeżyć statusu.',
+        checkFailed: 'Nie udało się sprawdzić, czy THORChain przyjmuje teraz tę wpłatę, więc nic nie zostało wysłane. Spróbuj później.',
+        updatedAt: 'Sprawdzono o {time}',
+        block: 'blok {height}',
+        short: {
+          swap: 'Wymiana wstrzymana na THORChain',
+          paused: 'Część operacji jest wstrzymana',
+          stopped: 'Wymiana teraz nie działa'
+        },
+        summary: {
+          working: {
+            title: 'THORChain działa normalnie',
+            description: 'Wymiany, wpłaty i wypłaty są możliwe we wszystkich sieciach.'
+          },
+          partlyPaused: {
+            title: 'Część operacji jest wstrzymana',
+            description: 'THORChain wstrzymał tylko to, co widać poniżej. Reszta działa normalnie.'
+          },
+          swapsPaused: {
+            title: 'Wszystkie wymiany są wstrzymane',
+            description: 'THORChain wstrzymał wymiany we wszystkich sieciach. Spróbuj później.'
+          },
+          stalled: {
+            title: 'THORChain się zatrzymał',
+            description: 'Nie tworzy nowych bloków, więc do czasu wznowienia żadna transakcja nie zostanie wykonana.'
+          },
+          unknown: {
+            title: 'Status nie jest znany',
+            description: 'THORChain nie odpowiedział. Odśwież, aby spróbować ponownie.'
+          }
+        },
+        actions: {
+          swap: 'Wymiana',
+          securedSwap: 'Wymiana secured asset',
+          tradeSwap: 'Wymiana trade asset',
+          payout: 'Wysyłka z THORChain',
+          deposit: 'Wpłaty',
+          securedDeposit: 'Wpłaty secured asset',
+          tradeDeposit: 'Wpłaty trade asset',
+          withdraw: 'Wypłaty',
+          securedWithdraw: 'Wypłaty secured asset',
+          tradeWithdraw: 'Wypłaty trade asset',
+          memoless: 'Wymiana z innego portfela'
+        },
+        alerts: {
+          swap: {
+            title: 'Wymiana {ticker} jest wstrzymana',
+            description: 'THORChain wstrzymał wymianę wszystkich aktywów sieci {network}, także typu trade i secured. Spróbuj ponownie, gdy ją wznowi.',
+            singleAsset: 'THORChain nie wymienia teraz tego aktywa. Spróbuj ponownie, gdy wznowi wymianę.'
+          },
+          payout: {
+            title: 'Wysyłka do sieci {network} jest wstrzymana',
+            description: 'Możesz kontynuować, ale THORChain nie wysyła teraz monet do sieci {network}. Wypłata lub zwrot dotrze dopiero po wznowieniu wysyłki.'
+          },
+          deposit: {
+            title: 'Ta wpłata {ticker} jest wstrzymana',
+            description: 'THORChain nie przyjmuje jej teraz z sieci {network}. Spróbuj ponownie, gdy wznowi wpłaty.'
+          },
+          withdraw: {
+            title: 'Ta wypłata {ticker} jest wstrzymana',
+            description: 'THORChain wstrzymał ją w sieci {network}. Spróbuj ponownie, gdy wznowi wypłaty.'
+          },
+          memoless: {
+            title: 'Wymiana z innego portfela jest wstrzymana',
+            description: 'THORChain wstrzymał ją dla wszystkich monet. Nie wysyłaj teraz monet, spróbuj później.'
+          }
+        }
+      },
       memoless: {
         title: 'Wymiana z innego portfela',
         link: 'Masz monety w innym portfelu? Wymień je stamtąd',
@@ -708,6 +868,10 @@ export default defineI18nConfig(() => ({
         track: 'Śledź w THORChain',
         differentDeposit: 'THORChain otrzymał {amount} {asset}, a to inna kwota niż ta, którą należało wysłać',
         differentDepositDescription: 'Jeśli ten przelew nie jest Twój, ktoś inny użył Twojego numeru. Nie wysyłaj monet, przygotuj nową wymianę.',
+        depositStopped: {
+          title: 'Wpłaty są zatrzymane',
+          description: 'THORChain nie tworzy teraz nowych bloków. Monety wysłane teraz poczekają, aż wznowi pracę, więc lepiej wysłać je później.'
+        },
         warnings: {
           title: 'Zanim wyślesz',
           exactAmount: 'Wyślij dokładnie tę kwotę. Ostatnie 5 cyfr to Twój numer: przy innych cyfrach monety mogą trafić do obcej osoby.',

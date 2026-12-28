@@ -152,12 +152,40 @@ describe('memoless swap on THORChain', () => {
     it.each([
       ['the destination chain', 'HALTSIGNINGETH', 'ETH'],
       ['the source chain, which refunds are sent on', 'HALTSIGNINGAVAX', 'AVAX'],
-      ['all chains', 'HALTSIGNING', 'AVAX']
+      ['all chains', 'HALTSIGNING', 'AVAX'],
+      ['the destination chain by the other switch', 'HALTOUTBOUNDETH', 'ETH'],
+      ['all chains by the other switch', 'HALTOUTBOUND', 'AVAX']
     ])('is not made when payouts are paused on %s', async (_name, key, chain) => {
       network.override('/thorchain/mimir', { ...mimir, [key]: height - 100 });
 
       await expect(quoteMemolessSwap(quoteParams)).rejects.toMatchObject({ code: 'payoutsPaused', details: chain });
       expect(network.callsTo('/quote/swap')).toEqual([]);
+    });
+
+    it.each([
+      ['new swaps are paused', { HALTNEWSWAPS: 1 }],
+      ['THORChain does not accept its own transactions', { HALTTHORCHAIN: 1 }]
+    ])('is not made when %s', async (_name, paused) => {
+      network.override('/thorchain/mimir', { ...mimir, ...paused });
+
+      await expect(quoteMemolessSwap(quoteParams)).rejects.toMatchObject({ code: 'halted' });
+      expect(network.callsTo('/quote/swap')).toEqual([]);
+    });
+
+    it('is not made when only new swaps of the chain are paused', async () => {
+      network.override('/inbound_addresses', inbounds.map(inbound => inbound.chain === 'ETH' ? { ...inbound, new_swaps_paused: true } : inbound));
+
+      await expect(quoteMemolessSwap(quoteParams)).rejects.toMatchObject({ code: 'chainHalted', details: 'ETH' });
+    });
+
+    it.each([
+      ['THOR.RUNE', 'HALTTHORTRADING'],
+      ['THOR.TCY', 'HALTTCYTRADING']
+    ])('is not made when swaps of %s are paused', async (toAsset, key) => {
+      network.override('/thorchain/mimir', { ...mimir, [key]: 1 });
+
+      await expect(quoteMemolessSwap({ ...quoteParams, toAsset: assetFromStringEx(toAsset), destinationAddress: memolessCapture.address }))
+        .rejects.toMatchObject({ code: 'chainHalted', details: 'THOR' });
     });
 
     it('does not depend on payouts of other chains', async () => {

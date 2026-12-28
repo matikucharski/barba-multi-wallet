@@ -14,7 +14,9 @@ interface Props {
 defineOptions({ inheritAttrs: false });
 const props = defineProps<Props>();
 const emit = defineEmits(['update:modelValue']);
+const { t } = useI18n();
 const { isPoolInactive } = storeToRefs(usePoolsStore());
+const { isPaused } = storeToRefs(useThorchainStatusStore());
 
 // Select items wrap the asset: asset objects have their own `type` field which collides with select item `type`
 interface AssetItem {
@@ -24,16 +26,27 @@ interface AssetItem {
   chain: string
   asset: AnyAsset
   disabled: boolean
+  /** Why it is disabled */
+  reason?: string
+}
+
+function getDisabledReason(asset: AnyAsset) {
+  if (isPoolInactive.value(asset)) {
+    return t('inactivePool.short');
+  }
+  return isPaused.value('swap', asset) ? t('thorchainStatus.short.swap') : undefined;
 }
 
 function toItem(asset: AnyAsset): AssetItem {
+  const reason = props.isForSwap ? getDisabledReason(asset) : undefined;
   return {
     label: `${asset.chain}.${asset.ticker}`,
     ticker: asset.ticker,
     symbol: asset.symbol,
     chain: asset.chain,
     asset,
-    disabled: props.isForSwap && isPoolInactive.value(asset)
+    disabled: !!reason,
+    reason
   };
 }
 
@@ -76,7 +89,7 @@ function findBalance(asset: AnyAsset) {
             <small class="truncate">{{ findBalance(item.asset)?.amount }}</small>
             <AssetTypeBadge :type="item.asset.type" />
           </span>
-          <small v-if="item.disabled" class="text-muted">{{ $t('inactivePool.short') }}</small>
+          <small v-if="item.reason" class="text-muted">{{ item.reason }}</small>
         </span>
       </template>
       <template #empty>

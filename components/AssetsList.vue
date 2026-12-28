@@ -30,6 +30,7 @@ const localePath = useLocalePath();
 const { chainsToShow, getParsedChainBalance, isLoadingBalances } = storeToRefs(walletStore);
 const { isQrCodeLoading } = storeToRefs(appStore);
 const { getUsdPrice } = storeToRefs(poolsStore);
+const { isPaused } = storeToRefs(useThorchainStatusStore());
 
 interface AssetListParsedBalance {
   assetString: string;
@@ -140,11 +141,14 @@ function balanceToTable(chain: Chain): AssetListParsedBalance[] {
             size="xs"
           />
         </template>
-        <template v-if="asset.usdPrice" #details>
-          <p class="flex flex-wrap gap-x-2 text-sm">
+        <template v-if="asset.usdPrice || isPaused('swap', asset.asset)" #details>
+          <p v-if="asset.usdPrice" class="flex flex-wrap gap-x-2 text-sm">
             <span v-if="asset.amount > 0" class="font-medium" data-test="usd-value">{{ formatUsdValue(asset.amount * asset.usdPrice, locale) }}</span>
             <span class="text-muted" data-test="usd-price">{{ $t('usdPrice', { price: formatUsdPrice(asset.usdPrice, locale) }) }}</span>
           </p>
+          <UBadge v-if="isPaused('swap', asset.asset)" color="warning" variant="soft" size="sm" icon="i-heroicons-pause-circle" class="mt-1" data-test="paused">
+            {{ $t('thorchainStatus.short.swap') }}
+          </UBadge>
         </template>
         <template #links>
           <UTooltip v-if="asset && asset.type !== AssetType.TRADE" :text="$t('send')">

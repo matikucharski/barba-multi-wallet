@@ -5,6 +5,7 @@ import { THORNODE_URL } from '~/api/thorchainEndpoints';
 import type { MemolessSwap } from '~/types';
 import { getDepositMarginSeconds, getReferenceDecimals } from '~/util/memolessAssets';
 import { AssetRuneNative } from '~/util/thorClient';
+import { getThorchainStatus, type InboundAddress, isActionPaused } from '~/util/thorchainStatus';
 
 /**
  * Swap of coins kept in any other wallet. The memo of the swap is registered on THORChain, which returns a 5-digit
@@ -60,12 +61,8 @@ export interface MemolessDeposit {
   expiresAtHeight: number;
 }
 
-interface InboundAddress {
-  chain: string;
+interface InboundVault extends InboundAddress {
   address: string;
-  halted: boolean;
-  global_trading_paused: boolean;
-  chain_trading_paused: boolean;
 }
 interface QuoteResponse {
   memo: string;
@@ -161,24 +158,23 @@ function isThornodeError(error: unknown, text: string) {
 async function getActiveInbound(fromAsset: AnyAsset, toAsset: AnyAsset) {
   const [mimir, inbounds] = await Promise.all([
     fetchThornode<Record<string, number>>('/mimir'),
-    fetchThornode<InboundAddress[]>('/inbound_addresses')
+    fetchThornode<InboundVault[]>('/inbound_addresses')
   ]);
-  if (Number(mimir.HALTMEMOLESS ?? 0) > 0) {
+  // The values are block heights. A pause planned for later also counts, because it could start before the coins arrive
+  const status = getThorchainStatus(mimir, inbounds, Infinity);
+  if (isActionPaused(status, 'memoless')) {
     throw new MemolessError('halted');
   }
-  const chains = [fromAsset.chain, toAsset.chain].filter(chain => chain !== THORChain);
-  const [inbound] = chains.map((chain) => {
-    const details = inbounds.find(item => item.chain === chain);
-    if (!details?.address || details.halted || details.global_trading_paused || details.chain_trading_paused) {
-      throw new MemolessError('chainHalted', chain);
-    }
-    return details;
-  });
-  // Trading can work while THORChain does not send coins out. The payout, or the refund on the source chain, would then
-  // wait. The value is a block height, a pause planned for later also counts, because it could start before the payout
-  const pausedChain = chains.find(chain => [mimir.HALTSIGNING, mimir[`HALTSIGNING${chain}`]].some(value => Number(value ?? 0) > 0));
-  if (pausedChain) {
-    throw new MemolessError('payoutsPaused', pausedChain);
+  const assets = [fromAsset, toAsset];
+  const pausedAsset = assets.find(asset => isActionPaused(status, 'swap', asset));
+  const inbound = inbounds.find(({ chain }) => chain === fromAsset.chain);
+  if (pausedAsset || !inbound?.address) {
+    throw new MemolessError('chainHalted', (pausedAsset ?? fromAsset).chain);
+  }
+  // Trading can work while THORChain does not send coins out. The payout, or the refund on the source chain, would then wait
+  const waitingAsset = assets.find(asset => isActionPaused(status, 'payout', asset));
+  if (waitingAsset) {
+    throw new MemolessError('payoutsPaused', waitingAsset.chain);
   }
   return { inbound, mimir };
 }

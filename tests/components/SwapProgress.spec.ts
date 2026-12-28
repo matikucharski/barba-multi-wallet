@@ -10,6 +10,7 @@ import { MIDGARD_URL } from '~/api/thorchainEndpoints';
 import DashboardLayout from '~/layouts/dashboard.vue';
 import SwapPage from '~/pages/swap.vue';
 import { useSwapStore } from '~/stores/swap';
+import { useThorchainStatusStore } from '~/stores/thorchainStatus';
 import { useTransactionsStore } from '~/stores/transactions';
 import { useWalletStore } from '~/stores/wallet';
 
@@ -74,6 +75,7 @@ describe('swap page after the swap is sent', () => {
     walletStore.$patch({ isSignedIn: true, thorAddress: WALLET });
     vi.spyOn(walletStore, 'fetchAllBalances').mockResolvedValue(undefined);
     vi.spyOn(useTransactionsStore(), 'refreshPage').mockResolvedValue(undefined);
+    vi.spyOn(useThorchainStatusStore(), 'fetchStatus').mockResolvedValue(undefined);
     vi.spyOn(swapStore, 'refreshSwap');
     swapStore.sentSwap = { ...sentSwap };
     await mountPage();

@@ -15,6 +15,7 @@ const walletStore = useWalletStore();
 const memolessStore = useMemolessStore();
 const { thorBalances, getParsedAllBalances, getAddressForAsset } = storeToRefs(walletStore);
 const { isPoolInactive } = storeToRefs(usePoolsStore());
+const { isPaused } = storeToRefs(useThorchainStatusStore());
 const { getErrorMessage } = useMemolessError();
 const { t } = useI18n();
 
@@ -33,9 +34,13 @@ const isConfirmPasswordModalOpen = ref(false);
 
 const targetAssets = computed(() => getMemolessTargetAssets(fromAsset.value));
 const inactivePoolAsset = computed(() => [fromAsset.value, toAsset.value].find(asset => isPoolInactive.value(asset)));
+const pausedAsset = computed(() => [fromAsset.value, toAsset.value].find(asset => asset && isPaused.value('swap', asset)));
+// the swap would be made, but its payout or a refund would wait
+const waitingAsset = computed(() => [toAsset.value, fromAsset.value].find(asset => asset && isPaused.value('payout', asset)));
+const isSwapBlocked = computed(() => isPaused.value('memoless') || !!pausedAsset.value || !!waitingAsset.value);
 const isToleranceValid = computed(() => tolerancePercent.value >= 0.1 && tolerancePercent.value <= 20);
 const canQuote = computed(() => {
-  return !!fromAsset.value && !!toAsset.value && !inactivePoolAsset.value && isToleranceValid.value && !isQuoting.value && !isRegistering.value
+  return !!fromAsset.value && !!toAsset.value && !inactivePoolAsset.value && !isSwapBlocked.value && isToleranceValid.value && !isQuoting.value && !isRegistering.value
     && parseAmount(amount.value) > 0n && !!destinationAddress.value.trim() && !!refundAddress.value.trim();
 });
 const isRuneMissing = computed(() => {
@@ -146,6 +151,14 @@ const summary = computed(() => {
         <AssetInputMenu v-model="toAsset" size="xl" :option-assets="targetAssets" :balances="getParsedAllBalances" is-for-swap />
       </UFormField>
       <InactivePoolAlert :asset="inactivePoolAsset" />
+      <PausedActionAlert v-if="isPaused('memoless')" action="memoless" />
+      <PausedActionAlert v-else-if="pausedAsset" action="swap" :asset="pausedAsset" />
+      <PausedActionAlert
+        v-else-if="waitingAsset"
+        action="payout"
+        :asset="waitingAsset"
+        :description="$t('memoless.errors.payoutsPaused', { details: getNetworkName(waitingAsset) })"
+      />
     </div>
   </UCard>
 
@@ -194,7 +207,7 @@ const summary = computed(() => {
     <UButton v-if="!quote" size="xl" variant="outline" :loading="isQuoting" :disabled="!canQuote" data-test="quote" @click="getQuote">
       {{ $t('estimateSwap') }}
     </UButton>
-    <UButton v-else size="xl" :loading="isRegistering" :disabled="isRuneMissing || isRegistering" data-test="register" @click="isConfirmPasswordModalOpen = true">
+    <UButton v-else size="xl" :loading="isRegistering" :disabled="isRuneMissing || isSwapBlocked || isRegistering" data-test="register" @click="isConfirmPasswordModalOpen = true">
       {{ $t('memoless.register') }}
     </UButton>
   </div>

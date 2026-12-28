@@ -22,6 +22,8 @@ interface QrCode {
 const props = defineProps<Props>();
 
 const memolessStore = useMemolessStore();
+const thorchainStatusStore = useThorchainStatusStore();
+const { isStalled } = storeToRefs(thorchainStatusStore);
 const toast = useToast();
 const { t, locale } = useI18n();
 const { getErrorMessage } = useMemolessError();
@@ -61,6 +63,9 @@ async function refresh() {
     return;
   }
   isRefreshing = true;
+  if (props.swap.status === 'waiting') {
+    thorchainStatusStore.fetchStatus(); // this screen can stay open for long. The store skips it when the status is still fresh
+  }
   try {
     await memolessStore.refreshSwap(props.swap);
     const confirmedDeposit = props.swap.status === 'waiting' ? await memolessStore.getDeposit(props.swap) : null;
@@ -97,6 +102,14 @@ onUnmounted(() => clearInterval(timer));
     </template>
 
     <div v-if="deposit" class="flex flex-col gap-5" data-test="deposit">
+      <!-- the details stay, because coins sent now are not lost, they only wait -->
+      <PausedActionAlert
+        v-if="isStalled"
+        action="memoless"
+        :title="$t('memoless.depositStopped.title')"
+        :description="$t('memoless.depositStopped.description')"
+        data-test="deposit-stopped"
+      />
       <p>{{ $t('memoless.depositDescription', { asset: fromAsset.ticker, network: getNetworkName(fromAsset) }) }}</p>
       <UFormField :label="$t('memoless.exactAmount')" size="xl">
         <div class="flex items-center gap-1">

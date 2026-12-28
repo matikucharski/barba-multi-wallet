@@ -15,6 +15,7 @@ import MemolessSwapForm from '~/components/MemolessSwapForm.vue';
 import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
 import MemolessPage from '~/pages/memoless.vue';
 import { useMemolessStore } from '~/stores/memoless';
+import { useThorchainStatusStore } from '~/stores/thorchainStatus';
 import { useWalletStore } from '~/stores/wallet';
 import { AssetRuneNative, thorClient } from '~/util/thorClient';
 
@@ -70,6 +71,7 @@ describe('memoless swap screens', () => {
   });
   afterEach(() => {
     wrapper.unmount();
+    useThorchainStatusStore().$reset();
     vi.restoreAllMocks();
     vi.useRealTimers();
     walletStore.$reset();
@@ -197,6 +199,25 @@ describe('memoless swap screens', () => {
 
       expect(wrapper.text()).toContain(t('memoless.runeMissing', { cost: '0.04' }));
       expect(find('register').attributes('disabled')).toBeDefined();
+    });
+
+    it.each([
+      ['THORChain has stopped', { isStalled: true }],
+      ['new swaps are paused', { status: { network: ['swap', 'memoless'], chains: [], assets: [] } }],
+      ['swaps of the chain are paused', { status: { network: [], chains: [{ chain: 'ETH', paused: ['swap'] }], assets: [] } }],
+      ['the payout would wait', { status: { network: [], chains: [{ chain: 'ETH', paused: ['payout'] }], assets: [] } }]
+    ])('can not be registered with an earlier quote when %s', async (_name, state) => {
+      await fillForm();
+      await getQuote();
+      expect(find('register').attributes('disabled')).toBeUndefined();
+
+      useThorchainStatusStore().$patch(state as any);
+      await flushPromises();
+      expect(find('register').attributes('disabled')).toBeDefined();
+
+      useThorchainStatusStore().$reset(); // THORChain has resumed it
+      await flushPromises();
+      expect(find('register').attributes('disabled')).toBeUndefined();
     });
 
     it('shows a translated error', async () => {
@@ -334,6 +355,40 @@ describe('memoless swap screens', () => {
       expect(find('qr-types').exists()).toBe(false);
     });
 
+    it('notes that deposits are stopped when THORChain does not make blocks, but still shows the details', async () => {
+      const statusStore = useThorchainStatusStore();
+      statusStore.$patch({ isStalled: true, updatedAt: Date.now() });
+      await mountDeposit();
+      await vi.waitFor(() => expect(find('deposit').exists()).toBe(true));
+
+      expect(find('deposit-stopped').text()).toContain(t('memoless.depositStopped.title'));
+      expect(find('deposit-stopped').text()).toContain(t('memoless.depositStopped.description'));
+      expect(find('deposit-address').text()).toBe(vaultOf('AVAX'));
+      expect(find('deposit-amount').text()).toBe('10.00020002 AVAX');
+      expect(find('qr-code').exists()).toBe(true);
+
+      statusStore.isStalled = false; // THORChain has started again
+      await flushPromises();
+      expect(find('deposit-stopped').exists()).toBe(false);
+      expect(find('deposit-address').exists()).toBe(true);
+    });
+
+    it('checks the status of THORChain while it is open, but only when it is old', async () => {
+      const statusStore = useThorchainStatusStore();
+      await mountDeposit();
+      await vi.waitFor(() => expect(find('deposit').exists()).toBe(true));
+      const checkedAt = statusStore.updatedAt;
+      expect(checkedAt).toBeGreaterThan(0);
+
+      vi.advanceTimersByTime(10_000);
+      await flushPromises();
+      expect(statusStore.updatedAt).toBe(checkedAt);
+
+      vi.setSystemTime(checkedAt + 5 * 60 * 1000);
+      vi.advanceTimersByTime(10_000);
+      await vi.waitFor(() => expect(statusStore.updatedAt).toBeGreaterThan(checkedAt));
+    });
+
     it('never shows where to send when THORChain does not confirm the swap', async () => {
       network.override('/memo/check/', { ...referenceCheck, available: true, memo: '' });
       await mountDeposit();
@@ -345,7 +400,8 @@ describe('memoless swap screens', () => {
 
     it.each([
       ['memoless swaps are halted', 'HALTMEMOLESS', 'halted', {}],
-      ['payouts are paused', 'HALTSIGNINGETH', 'payoutsPaused', { details: 'ETH' }]
+      ['payouts are paused', 'HALTSIGNINGETH', 'payoutsPaused', { details: 'ETH' }],
+      ['new swaps are paused', 'HALTNEWSWAPS', 'halted', {}]
     ])('hides the details when %s in the meantime', async (_name, key, error, params) => {
       await mountDeposit();
       await vi.waitFor(() => expect(find('deposit').exists()).toBe(true));

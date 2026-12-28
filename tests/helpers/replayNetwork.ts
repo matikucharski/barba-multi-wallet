@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import recordedMemolessCapture from '../fixtures/memoless-swap.capture.json';
 import recordedSecuredAssetsCapture from '../fixtures/secured-assets.capture.json';
 import recordedCapture from '../fixtures/swap-trade-assets.capture.json';
+import recordedStatusCapture from '../fixtures/thorchain-status.capture.json';
 import recordedTransactionsCapture from '../fixtures/transactions.capture.json';
 
 /**
@@ -21,6 +22,8 @@ export interface CaptureEntry {
   status: number
   ttfbMs: number
   durationMs: number
+  /** Recorded only when the app reads them */
+  headers?: Record<string, string>
   body: any
 }
 export interface Capture {
@@ -38,6 +41,12 @@ interface Override {
   urlPart: string
   status: number
   body: any
+  headers?: Record<string, string>
+}
+interface ReplayedResponse {
+  status: number
+  body: any
+  headers?: Record<string, string>
 }
 export interface ReplayOptions {
   /**
@@ -52,6 +61,7 @@ export const capture = recordedCapture as Capture;
 export const securedAssetsCapture = recordedSecuredAssetsCapture as Capture;
 export const memolessCapture = recordedMemolessCapture as Capture;
 export const transactionsCapture = recordedTransactionsCapture as Capture;
+export const statusCapture = recordedStatusCapture as Capture;
 
 export function findEntry(urlPart: string, { entries }: Capture = capture): CaptureEntry {
   const entry = entries.find(e => e.url.includes(urlPart));
@@ -86,7 +96,7 @@ export function replayNetwork(options: ReplayOptions = {}) {
   const unmatched: ReplayedCall[] = [];
   const overrides: Override[] = [];
 
-  async function respond(method: string, url: string, postData?: any): Promise<{ status: number, body: any }> {
+  async function respond(method: string, url: string, postData?: any): Promise<ReplayedResponse> {
     const call = { method: method.toUpperCase(), url, postData };
     const entry = entries.find((e) => {
       if (e.method !== call.method || normalizeUrl(e.url) !== normalizeUrl(url)) { return false; }
@@ -104,11 +114,11 @@ export function replayNetwork(options: ReplayOptions = {}) {
     }
     const override = overrides.find(o => url.includes(o.urlPart));
     if (override) {
-      return { status: override.status, body: override.body };
+      return { status: override.status, body: override.body, headers: override.headers ?? entry.headers };
     }
     // json-rpc response has to carry the id of the request
     const body = entry.postData && postData?.id !== undefined ? { ...entry.body, id: postData.id } : entry.body;
-    return { status: entry.status, body: structuredClone(body) };
+    return { status: entry.status, body: structuredClone(body), headers: entry.headers };
   }
 
   const server = setupServer(http.all('*', async ({ request }) => {
@@ -118,22 +128,23 @@ export function replayNetwork(options: ReplayOptions = {}) {
     if (request.method === 'OPTIONS') {
       return new HttpResponse(null, { status: 204, headers: corsHeaders }); // CORS preflight made by the DOM environment
     }
-    const { status, body } = await respond(request.method, request.url, parseBody(await request.text()));
-    return HttpResponse.json(body, { status, headers: corsHeaders });
+    const { status, body, headers } = await respond(request.method, request.url, parseBody(await request.text()));
+    return HttpResponse.json(body, { status, headers: { ...corsHeaders, ...headers } });
   }));
   // the handler above answers every request, so nothing is left unhandled
   server.listen();
 
-  vi.stubGlobal('$fetch', async (url: string, fetchOptions: { method?: string, query?: Record<string, string>, body?: unknown } = {}) => {
+  async function fetchRaw(url: string, fetchOptions: { method?: string, query?: Record<string, string>, body?: unknown } = {}) {
     const fullUrl = new URL(url);
     Object.entries(fetchOptions.query ?? {}).forEach(([key, value]) => fullUrl.searchParams.set(key, value));
-    const { status, body } = await respond(fetchOptions.method ?? 'GET', fullUrl.toString(), parseBody(fetchOptions.body));
+    const { status, body, headers } = await respond(fetchOptions.method ?? 'GET', fullUrl.toString(), parseBody(fetchOptions.body));
     if (status >= 400) {
       // FetchError has the parsed response in `data`
       throw Object.assign(new Error(`[${fetchOptions.method ?? 'GET'}] "${fullUrl}": ${status}`), { data: body });
     }
-    return body;
-  });
+    return { _data: body, headers: new Headers(headers) };
+  }
+  vi.stubGlobal('$fetch', Object.assign(async (...params: Parameters<typeof fetchRaw>) => (await fetchRaw(...params))._data, { raw: fetchRaw }));
 
   return {
     /** Recorded requests made by the code under test, in order. */
@@ -144,8 +155,8 @@ export function replayNetwork(options: ReplayOptions = {}) {
       return calls.filter(call => call.url.includes(urlPart));
     },
     /** Responds to recorded requests matching the url part with a modified response. */
-    override(urlPart: string, body: any, status = 200) {
-      overrides.unshift({ urlPart, body, status });
+    override(urlPart: string, body: any, status = 200, headers?: Record<string, string>) {
+      overrides.unshift({ urlPart, body, status, headers });
     },
     /** Stops the replay. Throws when the code under test made a request which is not in the recording. */
     restore() {
