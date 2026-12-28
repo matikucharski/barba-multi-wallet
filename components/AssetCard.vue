@@ -19,6 +19,7 @@ withDefaults(defineProps<Props>(), {
         <p v-if="description" class="text-sm text-muted truncate">
           {{ description }}
         </p>
+        <slot name="details" />
       </div>
     </div>
     <div v-if="$slots.links" class="flex items-center gap-1 shrink-0">

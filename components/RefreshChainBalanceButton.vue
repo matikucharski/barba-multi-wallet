@@ -1,11 +1,17 @@
 <script setup lang="ts">
 const walletStore = useWalletStore();
+const poolsStore = usePoolsStore();
 const { getLoadingChainBalance } = storeToRefs(walletStore);
 
 interface Props {
   chain: string
 }
-defineProps<Props>();
+const props = defineProps<Props>();
+
+function refresh() {
+  walletStore.fetchChainBalance(props.chain);
+  poolsStore.fetchPools(); // USD prices
+}
 </script>
 
 <template>
@@ -17,7 +23,7 @@ defineProps<Props>();
     square
     variant="subtle"
     :title="$t('refresh')"
-    @click="walletStore.fetchChainBalance(chain)"
+    @click="refresh"
   />
 </template>
 
