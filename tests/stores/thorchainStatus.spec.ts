@@ -100,6 +100,62 @@ describe('thorchainStatus store', () => {
     expect(store().isPaused('swap')).toBe(false);
   });
 
+  describe('health', () => {
+    const mimir = findEntry('/mimir', statusCapture).body;
+
+    it('asks again on the next page after a failed refresh, also when the previous status is fresh', async () => {
+      await store().fetchStatus();
+      network.override('/thorchain/', { error: 'bad gateway' }, 502);
+      await store().fetchStatus({ force: true });
+      expect(store().health).toBe('unavailable');
+
+      network.override('/mimir', mimir);
+      network.override('/inbound_addresses', recordedInbound.body);
+      await store().fetchStatus();
+
+      expect(store().health).toBe('paused');
+    });
+
+    it.each([
+      ['only one of the requests has failed', ['/mimir'], 502],
+      ['the gateway limits the number of requests', ['/mimir', '/inbound_addresses'], 429]
+    ])('is still the last known one when %s, because nodes respond', async (_name, urls, status) => {
+      await store().fetchStatus();
+      urls.forEach(url => network.override(url, { error: 'error' }, status));
+
+      await store().fetchStatus({ force: true });
+
+      expect(store().hasFailed).toBe(true);
+      expect(store().health).toBe('paused');
+    });
+
+    it('is still the last known one when the device is offline', async () => {
+      await store().fetchStatus();
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+      network.override('/thorchain/', null, 502);
+
+      await store().fetchStatus({ force: true });
+
+      expect(store().hasFailed).toBe(true);
+      expect(store().health).toBe('paused');
+    });
+
+    it('is not known when the first check has failed, but a node responds', async () => {
+      network.override('/mimir', { error: 'bad gateway' }, 502);
+      await store().fetchStatus();
+      expect(store().health).toBeNull();
+    });
+
+    it.each([
+      ['HALTCHAINGLOBAL', { HALTCHAINGLOBAL: 1 }],
+      ['separate switches', { HALTTRADING: 1, HALTSIGNING: 1, HALTTHORCHAIN: 1 }]
+    ])('is unavailable when everything is paused with %s', async (_name, switches) => {
+      network.override('/mimir', { ...mimir, ...switches });
+      await store().fetchStatus();
+      expect(store().health).toBe('unavailable');
+    });
+  });
+
   describe('when there is no new block between the responses', () => {
     /** The last block was made the given number of seconds before the response */
     function respondWithLastBlock(age: number, syncInfo = {}) {

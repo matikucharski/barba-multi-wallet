@@ -140,7 +140,7 @@ export function replayNetwork(options: ReplayOptions = {}) {
     const { status, body, headers } = await respond(fetchOptions.method ?? 'GET', fullUrl.toString(), parseBody(fetchOptions.body));
     if (status >= 400) {
       // FetchError has the parsed response in `data`
-      throw Object.assign(new Error(`[${fetchOptions.method ?? 'GET'}] "${fullUrl}": ${status}`), { data: body });
+      throw Object.assign(new Error(`[${fetchOptions.method ?? 'GET'}] "${fullUrl}": ${status}`), { data: body, status });
     }
     return { _data: body, headers: new Headers(headers) };
   }

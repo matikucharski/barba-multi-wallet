@@ -231,8 +231,9 @@ export default defineI18nConfig(() => ({
         block: 'block {height}',
         short: {
           swap: 'Swaps paused on THORChain',
+          working: 'Everything works',
           paused: 'Some actions are paused',
-          stopped: 'Swaps do not work now'
+          unavailable: 'THORChain does not work now'
         },
         summary: {
           working: {
@@ -251,9 +252,13 @@ export default defineI18nConfig(() => ({
             title: 'THORChain has stopped',
             description: 'It is not making new blocks, so no transaction will be processed until it starts again.'
           },
+          unresponsive: {
+            title: 'THORChain does not respond',
+            description: 'No node could be reached, so nothing can be done now. Check your internet connection and refresh.'
+          },
           unknown: {
             title: 'The status is not known',
-            description: 'THORChain did not respond. Refresh to try again.'
+            description: 'It could not be checked now. Refresh to try again.'
           }
         },
         actions: {
@@ -689,8 +694,9 @@ export default defineI18nConfig(() => ({
         block: 'blok {height}',
         short: {
           swap: 'Wymiana wstrzymana na THORChain',
+          working: 'Wszystko działa',
           paused: 'Część operacji jest wstrzymana',
-          stopped: 'Wymiana teraz nie działa'
+          unavailable: 'THORChain teraz nie działa'
         },
         summary: {
           working: {
@@ -709,9 +715,13 @@ export default defineI18nConfig(() => ({
             title: 'THORChain się zatrzymał',
             description: 'Nie tworzy nowych bloków, więc do czasu wznowienia żadna transakcja nie zostanie wykonana.'
           },
+          unresponsive: {
+            title: 'THORChain nie odpowiada',
+            description: 'Nie udało się połączyć z żadnym węzłem, więc teraz nic nie da się zrobić. Sprawdź połączenie z internetem i odśwież.'
+          },
           unknown: {
             title: 'Status nie jest znany',
-            description: 'THORChain nie odpowiedział. Odśwież, aby spróbować ponownie.'
+            description: 'Nie udało się go teraz sprawdzić. Odśwież, aby spróbować ponownie.'
           }
         },
         actions: {

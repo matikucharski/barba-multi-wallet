@@ -53,8 +53,15 @@ function refreshStatusWhenVisible() {
     thorchainStatusStore.fetchStatus();
   }
 }
-onMounted(() => document.addEventListener('visibilitychange', refreshStatusWhenVisible));
-onUnmounted(() => document.removeEventListener('visibilitychange', refreshStatusWhenVisible));
+// after sleep the tab is often visible before the connection is back
+onMounted(() => {
+  document.addEventListener('visibilitychange', refreshStatusWhenVisible);
+  window.addEventListener('online', refreshStatusWhenVisible);
+});
+onUnmounted(() => {
+  document.removeEventListener('visibilitychange', refreshStatusWhenVisible);
+  window.removeEventListener('online', refreshStatusWhenVisible);
+});
 
 defineShortcuts({
   w: toggleWallet,
@@ -134,8 +141,15 @@ const links = computed<NavigationMenuItem[]>(() => [{
             <LoadingBadge v-if="isAnyPendingTransaction" />
             <UBadge v-else-if="totals.all" color="neutral" variant="solid" size="sm" :label="totals.all.toString()" />
           </template>
+          <!-- only icons are visible in the collapsed menu -->
+          <template v-if="collapsed" #status-leading="{ item, active, ui }">
+            <span class="relative flex">
+              <UIcon :name="(item as NavigationMenuItem).icon" :class="ui.linkLeadingIcon({ active })" />
+              <ThorchainStatusDot class="absolute -top-0.5 -end-0.5 ring-2 ring-bg" />
+            </span>
+          </template>
           <template #status-trailing>
-            <ThorchainStatusIcon />
+            <ThorchainStatusDot />
           </template>
         </UNavigationMenu>
       </template>

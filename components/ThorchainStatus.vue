@@ -4,7 +4,7 @@ import { getNetworkName } from '~/util/memolessAssets';
 import type { ThorchainAction } from '~/util/thorchainStatus';
 
 // Lists only what does not work, so the list is empty most of the time
-const { status, height, isStalled, isPaused, isLoading, hasFailed, updatedAt, pausedChains } = storeToRefs(useThorchainStatusStore());
+const { status, health, height, isStalled, isPaused, hasFailed, isUnresponsive, updatedAt, pausedChains } = storeToRefs(useThorchainStatusStore());
 const { inactivePools } = storeToRefs(usePoolsStore());
 const { t, locale } = useI18n();
 
@@ -12,17 +12,23 @@ const workingChains = computed(() => status.value?.chains.filter(({ paused }) =>
 // pool names of tokens end with the address of the contract
 const inactiveAssets = computed(() => [...new Set([...status.value?.assets ?? [], ...inactivePools.value])].map(pool => pool.split('-')[0]));
 
+// the same colors as of the dot in the menu
 const summary = computed(() => {
-  if (!status.value) {
+  if (isUnresponsive.value) {
+    return { key: 'unresponsive', color: 'error', icon: 'i-heroicons-x-circle' } as const;
+  }
+  if (!health.value) {
     return { key: 'unknown', color: 'neutral', icon: 'i-heroicons-question-mark-circle' } as const;
   }
   if (isStalled.value) {
     return { key: 'stalled', color: 'error', icon: 'i-heroicons-x-circle' } as const;
   }
   if (isPaused.value('swap')) {
-    return { key: 'swapsPaused', color: 'error', icon: 'i-heroicons-x-circle' } as const;
+    return health.value === 'unavailable'
+      ? { key: 'swapsPaused', color: 'error', icon: 'i-heroicons-x-circle' } as const
+      : { key: 'swapsPaused', color: 'warning', icon: 'i-heroicons-pause-circle' } as const;
   }
-  if (status.value.network.length || pausedChains.value.length) {
+  if (health.value === 'paused') {
     return { key: 'partlyPaused', color: 'warning', icon: 'i-heroicons-pause-circle' } as const;
   }
   return { key: 'working', color: 'success', icon: 'i-heroicons-check-circle' } as const;
@@ -65,7 +71,7 @@ const updatedTime = computed(() => new Date(updatedAt.value).toLocaleTimeString(
 </script>
 
 <template>
-  <USkeleton v-if="!status && isLoading" class="h-20 w-full" />
+  <USkeleton v-if="!health && !hasFailed" class="h-20 w-full" />
   <template v-else>
     <UAlert
       :color="summary.color"
@@ -98,7 +104,7 @@ const updatedTime = computed(() => new Date(updatedAt.value).toLocaleTimeString(
       </p>
     </UCard>
 
-    <UCard v-if="workingChains.length && !isStalled && !isPaused('swap')">
+    <UCard v-if="workingChains.length && health !== 'unavailable' && !isPaused('swap')">
       <template #header>
         <!-- a pause of all chains concerns also these ones -->
         {{ $t(status.network.length ? 'thorchainStatus.noOtherPauses' : 'thorchainStatus.workingNormally') }}

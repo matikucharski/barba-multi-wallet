@@ -12,14 +12,14 @@ import DepositAssetForm from '~/components/DepositAssetForm.vue';
 import MemolessSwapForm from '~/components/MemolessSwapForm.vue';
 import SwapForm from '~/components/SwapForm.vue';
 import ThorchainStatus from '~/components/ThorchainStatus.vue';
-import ThorchainStatusIcon from '~/components/ThorchainStatusIcon.vue';
+import ThorchainStatusDot from '~/components/ThorchainStatusDot.vue';
 import WithdrawAssetForm from '~/components/WithdrawAssetForm.vue';
 import DashboardLayout from '~/layouts/dashboard.vue';
 import { usePoolsStore } from '~/stores/pools';
 import { useThorchainStatusStore } from '~/stores/thorchainStatus';
 import { useTransactionsStore } from '~/stores/transactions';
 import { useWalletStore } from '~/stores/wallet';
-import type { ThorchainAction } from '~/util/thorchainStatus';
+import { THORCHAIN_ACTIONS, type ThorchainAction } from '~/util/thorchainStatus';
 
 mockNuxtImport('navigateTo', () => vi.fn());
 // prices of a chosen pair are not a part of these tests
@@ -155,8 +155,15 @@ describe('status of THORChain', () => {
       expect(test('working').exists()).toBe(false);
     });
 
-    it('does not claim that everything works when the status is not known', async () => {
-      network.override('/mimir', { error: 'not found' }, 404);
+    it('says that THORChain does not respond', async () => {
+      network.override('/thorchain/', { error: 'bad gateway' }, 502);
+      await statusStore().fetchStatus();
+      await mount(ThorchainStatus);
+      expect(test('summary').text()).toContain(t('thorchainStatus.summary.unresponsive.title'));
+    });
+
+    it('says that the status is not known when a node responds, but the status can not be read', async () => {
+      network.override('/mimir', { error: 'bad gateway' }, 502);
       await statusStore().fetchStatus();
       await mount(ThorchainStatus);
       expect(test('summary').text()).toContain(t('thorchainStatus.summary.unknown.title'));
@@ -164,12 +171,19 @@ describe('status of THORChain', () => {
 
     it('says when the shown status could not be refreshed', async () => {
       await statusStore().fetchStatus();
-      network.override('/mimir', { error: 'not found' }, 404);
+      network.override('/mimir', { error: 'bad gateway' }, 502);
       await statusStore().fetchStatus({ force: true });
       await mount(ThorchainStatus);
 
+      expect(test('summary').text()).toContain(t('thorchainStatus.summary.partlyPaused.title'));
       expect(test('paused').exists()).toBe(true);
       expect(test('updated').text()).toContain(t('thorchainStatus.refreshFailed'));
+
+      network.override('/inbound_addresses', { error: 'bad gateway' }, 502);
+      await statusStore().fetchStatus({ force: true });
+      await flushPromises();
+      expect(test('summary').text()).toContain(t('thorchainStatus.summary.unresponsive.title'));
+      expect(test('working').exists()).toBe(false);
     });
 
     it('lists assets with an inactive pool, already known from prices', async () => {
@@ -183,31 +197,60 @@ describe('status of THORChain', () => {
     });
   });
 
-  describe('icon in the menu', () => {
-    const label = () => wrapper.find('[role=img]').exists() ? wrapper.find('[role=img]').attributes('aria-label') : null;
+  describe('dot in the menu', () => {
+    const dot = () => wrapper.find('[role=img]');
+    const expectDot = (color: string, health: string) => {
+      expect(dot().classes()).toContain(color);
+      expect(dot().attributes('aria-label')).toBe(t(`thorchainStatus.short.${health}`));
+    };
 
-    it('is shown only for chains used in the wallet', async () => {
-      await mount(ThorchainStatusIcon);
-      expect(label()).toBeNull(); // not known yet
-
-      pause('GAIA', 'swap');
-      await flushPromises();
-      expect(label()).toBeNull();
-
-      pause('BTC', 'swap');
-      await flushPromises();
-      expect(label()).toBe(t('thorchainStatus.short.paused'));
+    it('is not shown until the status is known', async () => {
+      await mount(ThorchainStatusDot);
+      expect(dot().exists()).toBe(false);
     });
 
-    it('warns everybody when swaps do not work', async () => {
-      statusStore().status = { network: ['swap'], chains: [], assets: [] };
-      await mount(ThorchainStatusIcon);
-      expect(label()).toBe(t('thorchainStatus.short.stopped'));
+    it('is green when everything works', async () => {
+      pause('BTC');
+      await mount(ThorchainStatusDot);
+      expectDot('bg-success', 'working');
+    });
 
-      statusStore().$reset();
+    it.each([
+      ['any action of any chain', { network: [], chains: [{ chain: 'GAIA', paused: ['payout'] }], assets: [] }],
+      ['swaps on all chains', { network: ['swap'], chains: [], assets: [] }],
+      ['swaps of a single asset', { network: [], chains: [], assets: ['THOR.TCY'] }]
+    ])('is yellow when THORChain has paused %s', async (_name, status) => {
+      statusStore().status = status as any;
+      await mount(ThorchainStatusDot);
+      expectDot('bg-warning', 'paused');
+    });
+
+    it('is red when nothing can be done', async () => {
+      statusStore().status = { network: [...THORCHAIN_ACTIONS], chains: [], assets: [] };
+      await mount(ThorchainStatusDot);
+      expectDot('bg-error', 'unavailable');
+
+      pause('BTC');
       statusStore().isStalled = true;
       await flushPromises();
-      expect(label()).toBe(t('thorchainStatus.short.stopped'));
+      expectDot('bg-error', 'unavailable');
+    });
+
+    it('is red when no node responds, until one of them does', async () => {
+      await statusStore().fetchStatus();
+      await mount(ThorchainStatusDot);
+      expectDot('bg-warning', 'paused');
+
+      network.override('/thorchain/', { error: 'bad gateway' }, 502);
+      await statusStore().fetchStatus({ force: true });
+      await flushPromises();
+      expectDot('bg-error', 'unavailable');
+
+      network.override('/mimir', recordedMimir);
+      network.override('/inbound_addresses', recordedInbounds);
+      await statusStore().fetchStatus({ force: true });
+      await flushPromises();
+      expectDot('bg-warning', 'paused');
     });
   });
 
@@ -413,6 +456,12 @@ describe('status of THORChain', () => {
     statusStore().updatedAt -= 6 * 60 * 1000;
     document.dispatchEvent(new Event('visibilitychange'));
     await vi.waitFor(() => expect(network.calls).toHaveLength(4));
+
+    // the connection can come back after the tab is already visible
+    await flushPromises();
+    statusStore().hasFailed = true;
+    window.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => expect(network.calls).toHaveLength(6));
   });
 
   it('is shown at assets in the wallet, also at trade assets', async () => {
