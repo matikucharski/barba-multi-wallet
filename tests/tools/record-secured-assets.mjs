@@ -18,7 +18,8 @@ const quoteParams = new URLSearchParams({
   from_asset: swap.from,
   to_asset: swap.to,
   amount: String(Number(swap.amount) * 1e8),
-  destination: address
+  destination: address,
+  liquidity_tolerance_bps: '300' // the default price limit of the swap form
 });
 // protobuf of QueryAllBalancesRequest: field 1 (address) as a length prefixed string
 const balancesRequest = Buffer.concat([Buffer.from([0x0A, address.length]), Buffer.from(address)]).toString('hex');

@@ -101,13 +101,46 @@ describe('memoless swap screens', () => {
       const form = await fillForm();
       await getQuote();
       expect(find('summary').text()).toContain('10 – 10.001 AVAX');
-      expect(find('summary').text()).toContain('0.0369921 ETH');
+      expect(find('expected-output').text()).toContain('≈ 0.03813619 ETH');
+      expect(find('min-output').text()).toContain('0.0369921 ETH');
+      expect(find('min-output').text()).toContain(t('swapSummary.atLeastHint'));
+      expect(find('expected-output').text()).toContain(t('memoless.network', { network: 'Ethereum' }));
 
       wrapper.findComponent(ConfirmKeystorePassword).vm.$emit('confirm', TEST_SEED);
       await vi.waitFor(() => expect(form.emitted('registered')).toEqual([[REGISTRATION_HASH]]));
 
       expect(deposit.mock.calls[0][0].memo).toBe(`REFERENCE:AVAX.AVAX:${recordedQuote.memo}`);
       expect(memolessStore.swaps).toEqual([expect.objectContaining({ registrationHash: REGISTRATION_HASH, status: 'registering' })]);
+    });
+
+    it('keeps a registration which is already paid when the form is changed in the meantime', async () => {
+      const form = await fillForm();
+      await getQuote();
+      vi.spyOn(thorClient, 'deposit').mockImplementation(async () => {
+        form.vm.priceLimitPercent = 1; // the modal can be closed before the transaction is sent
+        await flushPromises();
+        return REGISTRATION_HASH;
+      });
+
+      wrapper.findComponent(ConfirmKeystorePassword).vm.$emit('confirm', TEST_SEED);
+      await vi.waitFor(() => expect(form.vm.isRegistering).toBe(false));
+
+      expect(form.emitted('registered')).toEqual([[REGISTRATION_HASH]]);
+      expect(memolessStore.swaps).toEqual([expect.objectContaining({ registrationHash: REGISTRATION_HASH })]);
+    });
+
+    it('registers nothing when the form is changed while the password is checked', async () => {
+      const deposit = vi.spyOn(thorClient, 'deposit').mockResolvedValue(REGISTRATION_HASH);
+      const form = await fillForm();
+      await getQuote();
+      form.vm.priceLimitPercent = 1;
+      await flushPromises();
+
+      wrapper.findComponent(ConfirmKeystorePassword).vm.$emit('confirm', TEST_SEED);
+      await vi.waitFor(() => expect(form.vm.error).toBe(t('priceLimit.changed')));
+      await vi.waitFor(() => expect(form.vm.isRegistering).toBe(false));
+
+      expect(deposit).not.toHaveBeenCalled();
     });
 
     // the buttons are placed in the fields, next to the inputs
@@ -156,6 +189,20 @@ describe('memoless swap screens', () => {
 
       expect(find('register').exists()).toBe(false);
       expect(find('quote').exists()).toBe(true);
+    });
+
+    it('has the same choice of the price limit as a swap from this wallet', async () => {
+      const form = await fillForm();
+      await getQuote();
+      const preset = (label: string) => find('price-limit').findAll('button').find(element => element.text() === label);
+      expect(preset('3%').attributes('aria-pressed')).toBe('true');
+
+      await preset('1%').trigger('click');
+      expect(form.vm.params.toleranceBps).toBe(100);
+      expect(find('register').exists()).toBe(false);
+
+      await find('price-limit').find('input').setValue('21');
+      expect(find('quote').attributes('disabled')).toBeDefined();
     });
 
     it('ignores a quote for an address which was changed in the meantime', async () => {

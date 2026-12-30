@@ -6,7 +6,8 @@ import { useNuxtApp } from '#imports';
 import { UApp } from '#components';
 import { type Asset, assetFromStringEx, assetToString, AssetType, baseAmount, isSecuredAsset, type SecuredAsset } from '@xchainjs/xchain-util';
 import type { Client as UTXOClient } from '@xchainjs/xchain-utxo';
-import { findEntry, replayNetwork, securedAssetsCapture as capture } from '../helpers/replayNetwork';
+import { findEntry, replayNetwork, securedAssetsCapture } from '../helpers/replayNetwork';
+import { withPriceLimits } from '../helpers/swapQuote';
 import AssetsList from '~/components/AssetsList.vue';
 import DepositAssetForm from '~/components/DepositAssetForm.vue';
 import SendForm from '~/components/SendForm.vue';
@@ -22,6 +23,7 @@ import { getClientForChain } from '~/util/walletUtils';
 // public BIP39 test vector and an address derived from it, never use it for real funds
 const TEST_SEED = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
 const LTC_ADDRESS = 'ltc1qjmxnz78nmc8nq77wuxh25n2es7rzm5c2rkk4wh';
+const capture = withPriceLimits(securedAssetsCapture);
 const ltcInbound = findEntry('/thorchain/inbound_addresses', capture).body.find((inbound: any) => inbound.chain === 'LTC');
 
 // the wallet panel navigates to the page of the form, which is mounted directly here
@@ -149,7 +151,7 @@ describe('forms with secured assets', () => {
 
     it('swaps secured assets on the THORChain account', async () => {
       const deposit = vi.spyOn(thorClient, 'deposit').mockResolvedValue('SWAPHASH');
-      const quote = findEntry('/thorchain/quote/swap', capture).body;
+      const quote = findEntry('liquidity_tolerance_bps=300', capture).body;
       const form = await selectAssets('LTC-LTC', 'ETH-ETH');
       expect(form.destinationAddress).toBe(capture.address);
 
@@ -158,7 +160,7 @@ describe('forms with secured assets', () => {
       await button(t('estimateSwap')).trigger('click');
       await vi.waitFor(() => expect(form.isCalculatingSwap).toBe(false));
       expect(form.estimateErrors).toEqual([]);
-      expect(form.canSwap).toBe(true);
+      expect(form.isEstimationValid).toBe(true);
       expect(form.expectedOutput).toBe(Number(quote.expected_amount_out) / 1e8);
       expect(form.outboundFee).toBe(0);
 
@@ -169,6 +171,7 @@ describe('forms with secured assets', () => {
       const [params] = deposit.mock.calls[0];
       expect(assetToString(params.asset)).toBe('LTC-LTC');
       expect(params.amount.amount().toString()).toBe('100000000');
+      expect(quote.memo.split(':')).toHaveLength(4); // with the price limit
       expect(params.memo).toBe(quote.memo);
     });
   });

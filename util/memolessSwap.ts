@@ -4,6 +4,7 @@ import type { Wallet } from '@xchainjs/xchain-wallet';
 import { THORNODE_URL } from '~/api/thorchainEndpoints';
 import type { MemolessSwap } from '~/types';
 import { getDepositMarginSeconds, getReferenceDecimals } from '~/util/memolessAssets';
+import { readPriceLimit } from '~/util/priceLimit';
 import { AssetRuneNative } from '~/util/thorClient';
 import { getThorchainStatus, type InboundAddress, isActionPaused } from '~/util/thorchainStatus';
 
@@ -47,6 +48,8 @@ export interface MemolessQuote {
   expectedOutput: bigint;
   /** The swap is refunded when the output would be lower */
   minOutput: bigint;
+  /** Only parts of the swap can be refunded */
+  isInParts: boolean;
   /** Approximate, the price grows with the number of references in use */
   registrationCost: bigint;
   memo: string;
@@ -190,7 +193,7 @@ interface QuoteParams {
   toleranceBps: number;
 }
 
-function normalizeAddress(address: string) {
+export function normalizeAddress(address: string) {
   return address.trim().replace(/^bitcoincash:/i, ''); // colon separates parts of the memo
 }
 
@@ -243,13 +246,13 @@ async function fetchQuote({ fromAsset, toAsset, amount, destinationAddress, refu
 }
 
 /** The memo decides where the money goes, so it is compared with what the user has entered. */
-function getPriceLimit(memo: string, { destinationAddress, refundAddress }: QuoteParams) {
-  const [action, , addresses, limits = ''] = memo.split(':');
-  const limit = Number(limits.split('/')[0]);
-  if (action !== '=' || addresses !== `${destinationAddress}/${refundAddress}` || !(limit > 0)) {
+function getCheckedPriceLimit(memo: string, { destinationAddress, refundAddress }: QuoteParams) {
+  const [action, , addresses] = memo.split(':');
+  const priceLimit = readPriceLimit(memo);
+  if (action !== '=' || addresses !== `${destinationAddress}/${refundAddress}` || !priceLimit.minOutput) {
     throw new MemolessError('unexpectedMemo');
   }
-  return BigInt(Math.floor(limit));
+  return priceLimit;
 }
 
 function getRegistrationMemo(fromAsset: AnyAsset, memo: string) {
@@ -289,7 +292,7 @@ export async function quoteMemolessSwap(input: QuoteParams): Promise<MemolessQuo
   if (params.amount < minAmount) {
     throw new MemolessError('amountTooLow', `${formatAmount(minAmount)} ${fromAsset.ticker}`);
   }
-  const minOutput = getPriceLimit(quote.memo, params);
+  const { minOutput, isInParts } = getCheckedPriceLimit(quote.memo, params);
   if (getRegistrationMemo(fromAsset, quote.memo).length > MAX_MEMO_LENGTH) {
     throw new MemolessError('addressTooLong');
   }
@@ -303,6 +306,7 @@ export async function quoteMemolessSwap(input: QuoteParams): Promise<MemolessQuo
     maxAmount: params.amount + getAmountStep(fromAsset),
     expectedOutput: BigInt(quote.expected_amount_out),
     minOutput,
+    isInParts,
     registrationCost: BigInt(mimir.MEMOLESSTXNCOST ?? 0) + BigInt(network.native_tx_fee_rune ?? 0),
     memo: quote.memo,
     durationSeconds: quote.total_swap_seconds ?? 0,

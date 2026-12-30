@@ -2,10 +2,11 @@
 import { type AnyAsset, eqAsset } from '@xchainjs/xchain-util';
 import type { Ref } from 'vue';
 import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
-import type { InputEvent } from '~/types';
+import type { InputEvent, SwapSummaryRow } from '~/types';
 import { secondsToHms } from '~/util/fileUtils';
 import { getMemolessTargetAssets, getNetworkName, memolessSourceAssets } from '~/util/memolessAssets';
 import { formatAmount, type MemolessQuote, parseAmount, quoteMemolessSwap, registerMemolessSwap } from '~/util/memolessSwap';
+import { DEFAULT_PRICE_LIMIT, isPriceLimitValid, toBasisPoints } from '~/util/priceLimit';
 import { AssetRuneNative } from '~/util/thorClient';
 import { getWalletWithSeed } from '~/util/walletUtils';
 
@@ -24,7 +25,7 @@ const toAsset = ref() as Ref<AnyAsset | undefined>;
 const amount = ref('');
 const destinationAddress = ref('');
 const refundAddress = ref('');
-const tolerancePercent = ref(3);
+const priceLimitPercent = ref(DEFAULT_PRICE_LIMIT);
 
 const quote = shallowRef(null as MemolessQuote | null);
 const error = ref('');
@@ -38,9 +39,8 @@ const pausedAsset = computed(() => [fromAsset.value, toAsset.value].find(asset =
 // the swap would be made, but its payout or a refund would wait
 const waitingAsset = computed(() => [toAsset.value, fromAsset.value].find(asset => asset && isPaused.value('payout', asset)));
 const isSwapBlocked = computed(() => isPaused.value('memoless') || !!pausedAsset.value || !!waitingAsset.value);
-const isToleranceValid = computed(() => tolerancePercent.value >= 0.1 && tolerancePercent.value <= 20);
 const canQuote = computed(() => {
-  return !!fromAsset.value && !!toAsset.value && !inactivePoolAsset.value && !isSwapBlocked.value && isToleranceValid.value && !isQuoting.value && !isRegistering.value
+  return !!fromAsset.value && !!toAsset.value && !inactivePoolAsset.value && !isSwapBlocked.value && isPriceLimitValid(priceLimitPercent.value) && !isQuoting.value && !isRegistering.value
     && parseAmount(amount.value) > 0n && !!destinationAddress.value.trim() && !!refundAddress.value.trim();
 });
 const isRuneMissing = computed(() => {
@@ -64,7 +64,7 @@ const params = computed(() => ({
   amount: parseAmount(amount.value),
   destinationAddress: destinationAddress.value,
   refundAddress: refundAddress.value,
-  toleranceBps: Math.round(tolerancePercent.value * 100)
+  toleranceBps: toBasisPoints(priceLimitPercent.value)
 }));
 // the quote is valid only for the values it was made for
 watch(params, () => {
@@ -96,12 +96,17 @@ async function getQuote() {
 }
 
 async function register(seed: string) {
+  // the form can be changed from now on, because the modal can be closed before the registration is sent
+  const acceptedQuote = quote.value;
   isRegistering.value = true;
   error.value = '';
   try {
+    if (!acceptedQuote) {
+      throw new Error(t('priceLimit.changed'));
+    }
     const wallet = await getWalletWithSeed(seed, ['THOR']);
-    const hash = await registerMemolessSwap(wallet, quote.value);
-    memolessStore.addSwap(hash, quote.value);
+    const hash = await registerMemolessSwap(wallet, acceptedQuote);
+    memolessStore.addSwap(hash, acceptedQuote);
     emit('registered', hash);
   } catch (err) {
     error.value = getErrorMessage(err);
@@ -112,15 +117,13 @@ async function register(seed: string) {
   }
 }
 
-const summary = computed(() => {
+const summaryRows = computed<SwapSummaryRow[]>(() => {
   if (!quote.value) {
     return [];
   }
-  const { fromAsset: from, toAsset: to, ...details } = quote.value;
+  const { fromAsset: from, ...details } = quote.value;
   return [
     { label: t('memoless.youSend'), value: `${formatAmount(details.amount)} – ${formatAmount(details.maxAmount)} ${from.ticker}`, hint: t('memoless.youSendHint') },
-    { label: t('memoless.youReceive'), value: `≈ ${formatAmount(details.expectedOutput)} ${to.ticker}`, hint: getNetworkName(to) },
-    { label: t('memoless.atLeast'), value: `${formatAmount(details.minOutput)} ${to.ticker}`, hint: t('memoless.atLeastHint') },
     { label: t('memoless.registrationCost'), value: `≈ ${formatAmount(details.registrationCost)} RUNE`, hint: t('memoless.registrationCostHint') },
     { label: t('estimatedSwapDuration'), value: `~ ${secondsToHms(details.durationSeconds)}`, hint: t('memoless.durationHint') }
   ];
@@ -170,29 +173,21 @@ const summary = computed(() => {
       <UFormField :label="$t('memoless.refundAddress')" :description="fromAsset ? $t('memoless.refundDescription', { asset: fromAsset.ticker }) : undefined">
         <AddressInput v-model="refundAddress" data-test="refund" :disabled="!fromAsset || isRegistering" />
       </UFormField>
-      <UFormField :label="$t('memoless.priceLimit')" :description="$t('memoless.priceLimitDescription')" :error="isToleranceValid ? undefined : '0.1 – 20 %'">
-        <UInput v-model.number="tolerancePercent" type="number" min="0.1" max="20" step="0.1" size="xl" class="w-32" :disabled="isRegistering">
-          <template #trailing>
-            %
-          </template>
-        </UInput>
-      </UFormField>
     </div>
   </UCard>
 
-  <UCard v-if="quote">
-    <dl class="flex flex-col gap-3 text-sm" data-test="summary">
-      <div v-for="row in summary" :key="row.label" class="flex justify-between gap-4">
-        <dt class="text-muted">
-          {{ row.label }}
-        </dt>
-        <dd class="text-right">
-          <span class="font-medium">{{ row.value }}</span>
-          <small v-if="row.hint" class="block text-muted">{{ row.hint }}</small>
-        </dd>
-      </div>
-    </dl>
+  <UCard>
+    <PriceLimitInput v-model="priceLimitPercent" :disabled="isRegistering" />
   </UCard>
+
+  <SwapSummary
+    v-if="quote"
+    :asset="quote.toAsset"
+    :expected-output="quote.expectedOutput"
+    :min-output="quote.minOutput"
+    :is-in-parts="quote.isInParts"
+    :rows="summaryRows"
+  />
 
   <UAlert
     v-if="isRuneMissing"

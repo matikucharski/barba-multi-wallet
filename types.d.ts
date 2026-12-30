@@ -91,6 +91,13 @@ export type SentSwap = {
   result?: SwapResult;
 };
 
+export type SwapSummaryRow = {
+  label: string;
+  value: string;
+  hint?: string;
+  badge?: string;
+};
+
 export type RawTradeAsset = {
   asset: string;
   units: string;

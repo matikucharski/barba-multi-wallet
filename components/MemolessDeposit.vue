@@ -188,7 +188,7 @@ onUnmounted(() => clearInterval(timer));
         </div>
         <div>
           <dt class="text-muted">
-            {{ $t('memoless.atLeast') }}
+            {{ $t('swapSummary.atLeast') }}
           </dt>
           <dd>{{ formatAmount(swap.minOutput) }} {{ toAsset.ticker }}</dd>
         </div>
