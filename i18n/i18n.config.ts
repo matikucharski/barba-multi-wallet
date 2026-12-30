@@ -33,6 +33,20 @@ export default defineI18nConfig(() => ({
       streamingSwapInterval: 'Streaming swap interval',
       streamingSwapIntervalDescription: 'Determine a speed of swap',
       estimateSwap: 'Estimate swap',
+      priceLimit: {
+        label: 'Price limit',
+        description: 'If the price gets worse by more than this before the swap is made, your coins are refunded.',
+        exceeded: 'The price has dropped below your limit, so nothing was sent. Estimate the swap again.',
+        changed: 'The form was changed before the swap was sent, so nothing was sent. Estimate the swap again.',
+        missing: 'THORChain did not confirm the price limit, so this swap can not be made. Try again.'
+      },
+      swapSummary: {
+        expected: 'You should receive',
+        expectedHint: 'After fees, at the current price',
+        atLeast: 'At least',
+        atLeastHint: 'Otherwise your coins are refunded, minus the network fee',
+        atLeastInPartsHint: 'The swap can be made in parts. Coins from parts with a worse price are refunded, minus the network fee'
+      },
       selectAsset: 'Select an asset',
       forgetWallet: 'Forget wallet',
       createWallet: 'Create new wallet',
@@ -231,8 +245,9 @@ export default defineI18nConfig(() => ({
         block: 'block {height}',
         short: {
           swap: 'Swaps paused on THORChain',
+          working: 'Everything works',
           paused: 'Some actions are paused',
-          stopped: 'Swaps do not work now'
+          unavailable: 'THORChain does not work now'
         },
         summary: {
           working: {
@@ -251,9 +266,13 @@ export default defineI18nConfig(() => ({
             title: 'THORChain has stopped',
             description: 'It is not making new blocks, so no transaction will be processed until it starts again.'
           },
+          unresponsive: {
+            title: 'THORChain does not respond',
+            description: 'No node could be reached, so nothing can be done now. Check your internet connection and refresh.'
+          },
           unknown: {
             title: 'The status is not known',
-            description: 'THORChain did not respond. Refresh to try again.'
+            description: 'It could not be checked now. Refresh to try again.'
           }
         },
         actions: {
@@ -367,13 +386,8 @@ export default defineI18nConfig(() => ({
         destinationDescription: 'Your {asset} will arrive here. Check it carefully, a swap can not be undone.',
         refundAddress: 'Refund address',
         refundDescription: 'Your own {asset} address, used when the swap can not be done. Do not use an exchange address.',
-        priceLimit: 'Price limit',
-        priceLimitDescription: 'If the price gets worse by more than this before your coins arrive, they are refunded.',
         youSend: 'You send',
         youSendHint: 'The exact amount is shown in the next step',
-        youReceive: 'You receive',
-        atLeast: 'At least',
-        atLeastHint: 'Otherwise your coins are refunded, minus the network fee',
         registrationCost: 'Preparation fee',
         registrationCostHint: 'Paid now from this wallet, not returned if you do not send the coins',
         durationHint: 'Estimate of THORChain. Sending your coins and slow networks take extra time',
@@ -491,6 +505,20 @@ export default defineI18nConfig(() => ({
       streamingSwapInterval: 'Interwał wymian',
       streamingSwapIntervalDescription: 'Determinuje prędkość wykonania wymiany',
       estimateSwap: 'Podgląd wymiany',
+      priceLimit: {
+        label: 'Limit ceny',
+        description: 'Jeśli cena pogorszy się bardziej, zanim dojdzie do wymiany, Twoje monety zostaną zwrócone.',
+        exceeded: 'Cena spadła poniżej Twojego limitu, więc nic nie zostało wysłane. Zrób nowy podgląd wymiany.',
+        changed: 'Formularz zmienił się przed wysłaniem wymiany, więc nic nie zostało wysłane. Zrób nowy podgląd wymiany.',
+        missing: 'THORChain nie potwierdził limitu ceny, więc nie można wykonać tej wymiany. Spróbuj ponownie.'
+      },
+      swapSummary: {
+        expected: 'Powinno do Ciebie trafić',
+        expectedHint: 'Po odjęciu opłat, przy obecnej cenie',
+        atLeast: 'Co najmniej',
+        atLeastHint: 'W przeciwnym razie monety zostaną zwrócone, minus opłata sieciowa',
+        atLeastInPartsHint: 'Wymiana może odbyć się w częściach. Monety z części z gorszą ceną zostaną zwrócone, minus opłata sieciowa'
+      },
       selectAsset: 'Wybierz token',
       forgetWallet: 'Zapomnij portfel',
       createWallet: 'Stwórz nowy portfel',
@@ -689,8 +717,9 @@ export default defineI18nConfig(() => ({
         block: 'blok {height}',
         short: {
           swap: 'Wymiana wstrzymana na THORChain',
+          working: 'Wszystko działa',
           paused: 'Część operacji jest wstrzymana',
-          stopped: 'Wymiana teraz nie działa'
+          unavailable: 'THORChain teraz nie działa'
         },
         summary: {
           working: {
@@ -709,9 +738,13 @@ export default defineI18nConfig(() => ({
             title: 'THORChain się zatrzymał',
             description: 'Nie tworzy nowych bloków, więc do czasu wznowienia żadna transakcja nie zostanie wykonana.'
           },
+          unresponsive: {
+            title: 'THORChain nie odpowiada',
+            description: 'Nie udało się połączyć z żadnym węzłem, więc teraz nic nie da się zrobić. Sprawdź połączenie z internetem i odśwież.'
+          },
           unknown: {
             title: 'Status nie jest znany',
-            description: 'THORChain nie odpowiedział. Odśwież, aby spróbować ponownie.'
+            description: 'Nie udało się go teraz sprawdzić. Odśwież, aby spróbować ponownie.'
           }
         },
         actions: {
@@ -825,13 +858,8 @@ export default defineI18nConfig(() => ({
         destinationDescription: 'Tutaj trafią Twoje {asset}. Sprawdź adres dokładnie, wymiany nie da się cofnąć.',
         refundAddress: 'Adres zwrotu',
         refundDescription: 'Twój własny adres {asset}, użyty gdy wymiana się nie uda. Nie podawaj adresu z giełdy.',
-        priceLimit: 'Limit ceny',
-        priceLimitDescription: 'Jeśli cena pogorszy się bardziej, zanim dotrą Twoje monety, zostaną one zwrócone.',
         youSend: 'Wysyłasz',
         youSendHint: 'Dokładną kwotę zobaczysz w następnym kroku',
-        youReceive: 'Otrzymasz',
-        atLeast: 'Co najmniej',
-        atLeastHint: 'W przeciwnym razie monety zostaną zwrócone, minus opłata sieciowa',
         registrationCost: 'Opłata za przygotowanie',
         registrationCostHint: 'Płacisz teraz z tego portfela, opłata nie wraca, jeśli nie wyślesz monet',
         durationHint: 'Szacunek THORChain. Wysłanie monet i wolne sieci to dodatkowy czas',

@@ -112,6 +112,12 @@ const swapsOfType = {
   [AssetType.TRADE]: 'tradeSwap'
 } as Partial<Record<AssetType, ThorchainAction>>;
 
+/** A pause of all swaps is listed once, without separate swaps of trade and secured assets. */
+export function isEverythingPaused({ network }: ThorchainStatus) {
+  const separateSwaps = Object.values(swapsOfType);
+  return THORCHAIN_ACTIONS.every(action => network.includes(action) || (network.includes('swap') && separateSwaps.includes(action)));
+}
+
 /** Without the asset it tells if the action is paused on all chains. Trade and secured assets belong to their L1 chain. */
 export function isActionPaused({ network, chains, assets }: ThorchainStatus, action: ThorchainAction, asset?: AnyAsset): boolean {
   // assets of THORChain never leave it, so they do not wait for a payout
@@ -174,11 +180,30 @@ async function fetchThornode<T>(path: string): Promise<{ data: T, block: SeenBlo
   return { data: _data as T, block: height && time ? { height, time } : null };
 }
 
+export class ThorchainStatusError extends Error {
+  /** isUnresponsive - no node has responded, so nothing can be done on THORChain */
+  constructor(message: string, readonly isUnresponsive: boolean) {
+    super(message);
+  }
+}
+
+// a gateway without working nodes responds with 5xx or not at all. Other errors, like too many requests, are not a problem of THORChain
+function hasResponded(result: PromiseSettledResult<unknown>) {
+  return result.status === 'fulfilled' || (result.reason.status >= 400 && result.reason.status < 500);
+}
+
 export async function fetchThorchainStatus() {
-  const [mimir, inbounds] = await Promise.all([
+  const responses = await Promise.allSettled([
     fetchThornode<Mimir>('/mimir'),
     fetchThornode<InboundAddress[]>('/inbound_addresses')
   ]);
+  const [mimirResponse, inboundsResponse] = responses;
+  if (mimirResponse.status === 'rejected' || inboundsResponse.status === 'rejected') {
+    const message = responses.map(response => response.status === 'rejected' ? response.reason.message : '').filter(Boolean).join(', ');
+    throw new ThorchainStatusError(message, navigator.onLine && !responses.some(hasResponded));
+  }
+  const mimir = mimirResponse.value;
+  const inbounds = inboundsResponse.value;
   // any of the responses can come from a node which is behind the others
   const blocks = [mimir.block, inbounds.block].filter(block => !!block);
   const newestBlock = blocks.length

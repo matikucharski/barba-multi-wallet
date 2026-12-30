@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { assetAmount, assetFromStringEx, assetToBase, assetToString, CryptoAmount } from '@xchainjs/xchain-util';
-import { capture, findEntry, replayNetwork } from '../helpers/replayNetwork';
+import { capture, replayNetwork } from '../helpers/replayNetwork';
+import { createQuote, swapCapture } from '../helpers/swapQuote';
 import { thorchainQuery } from '~/api/thorchainMidgard';
 
 // the same parameters SwapForm passes for an estimate and for the swap itself
@@ -11,16 +12,17 @@ function quoteParams() {
     amount: new CryptoAmount(assetToBase(assetAmount(Number(capture.swap.amount), 8)), fromAsset),
     destinationAsset: assetFromStringEx(capture.swap.to.replace('.', '~')),
     destinationAddress: capture.address,
-    interfaceID: '888'
+    interfaceID: '888',
+    liquidityToleranceBps: 300
   };
 }
 
 describe('swap quote for trade assets', () => {
   let network: ReturnType<typeof replayNetwork>;
-  const recordedQuote = findEntry('/thorchain/quote/swap').body;
+  const recordedQuote = createQuote();
 
   beforeEach(() => {
-    network = replayNetwork();
+    network = replayNetwork({ capture: swapCapture });
   });
   afterEach(() => {
     network.restore();
@@ -46,6 +48,7 @@ describe('swap quote for trade assets', () => {
     expect(params.get('to_asset')).toBe('LTC~LTC');
     expect(params.get('amount')).toBe('1000000');
     expect(params.get('destination')).toBe(capture.address);
+    expect(params.get('liquidity_tolerance_bps')).toBe('300');
   });
 
   // Documents the current configuration: SwapForm does not pass an affiliate, so swaps are free of affiliate fee.
@@ -58,7 +61,7 @@ describe('swap quote for trade assets', () => {
     expect(params.has('affiliate_bps')).toBe(false);
     expect(recordedQuote.fees.affiliate).toBe('0');
     expect(estimation.txEstimate.totalFees.affiliateFee.assetAmount.amount().toNumber()).toBe(0);
-    expect(estimation.memo.split(':')).toHaveLength(3); // =:ASSET:DESTINATION, no affiliate part
+    expect(estimation.memo.split(':')).toHaveLength(4); // =:ASSET:DESTINATION:LIMIT, no affiliate part
   });
 
   it('reports thornode errors instead of an estimate', async () => {

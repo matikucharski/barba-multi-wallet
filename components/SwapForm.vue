@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ThorchainAMM } from '@xchainjs/xchain-thorchain-amm';
 import {
   type AnyAsset,
   type AssetAmount,
@@ -9,21 +8,24 @@ import {
   CryptoAmount,
   eqAsset, isTradeAsset
 } from '@xchainjs/xchain-util';
-import type { InputEvent } from '~/types';
+import type { InputEvent, SwapSummaryRow } from '~/types';
 import { AssetRuneNative } from '~/util/thorClient';
 import { thorchainQuery } from '~/api/thorchainMidgard';
 import ConfirmKeystorePassword from '~/components/modals/ConfirmKeystorePassword.vue';
 import { chainFullNameMap, getDecimalsForAsset, isChainAsset, AssetBTC, getChainForAsset } from '~/util';
 import { utxoAssets, assetsForTrading, allAssets, whitelistedSecuredAssets } from '~/util/whitelistedAssets';
+import { secondsToHms } from '~/util/fileUtils';
+import { normalizeAddress, parseAmount } from '~/util/memolessSwap';
+import { addShortPriceLimit, DEFAULT_PRICE_LIMIT, hasShortMemo, isPriceLimitValid, readPriceLimit, toBasisPoints } from '~/util/priceLimit';
+import { QuotedSwapAMM } from '~/util/quotedSwap';
 import { getFeesWithRatesForAsset, getWalletWithSeed } from '~/util/walletUtils';
 import { useSwapStore } from '~/stores/swap';
 // import { bchParams } from '~/util/bchClient';
 // import { btcParams } from '~/util/btcClient';
 // import { ltcParams } from '~/util/ltcClient';
 // import { dogeParams } from '~/util/dogeClient';
-// import { secondsToHms } from '~/util/fileUtils';
 
-const { locale } = useI18n();
+const { locale, t } = useI18n();
 const config = useRuntimeConfig();
 const walletStore = useWalletStore();
 const swapStore = useSwapStore();
@@ -50,13 +52,13 @@ const destinationAddress = ref(thorAddress.value);
 const isCalculatingSwap = ref(false);
 const isStreamingSwap = ref(false);
 const streamingSwapInterval = ref(3);
+const priceLimitPercent = ref(DEFAULT_PRICE_LIMIT);
 const shouldIncludeAffiliateFee = ref(true);
 const addressError = ref(null as null | string);
 const inputAmountError = ref(false as null | boolean | string);
 
 // *** ESTIMATE DATA ***
 const isEstimationValid = ref(false);
-const canSwap = ref(false);
 const expectedOutput = ref(0);
 const affiliateFee = ref(0);
 const outboundFee = ref(0);
@@ -68,7 +70,17 @@ const estimateWarning = ref('');
 const estimateExpirationDate = ref(null) as Ref<null | Date | string>;
 const pairPrice = ref(null) as Ref<null | AssetAmount>;
 const invertPairPrice = ref(false) as Ref<boolean>;
-let estimation = null;
+/** What the user accepts. The swap is sent with exactly this memo, because it contains the price limit */
+interface AcceptedQuote {
+  params: typeof params.value;
+  memo: string;
+  expectedOutput: bigint;
+  minOutput: bigint;
+  isInParts: boolean;
+  /** Time in ms */
+  expiresAt: number;
+}
+const quote = shallowRef(null as AcceptedQuote | null);
 // *** ESTIMATE DATA END ***
 
 // *** SWAP DATA ***
@@ -78,7 +90,6 @@ const isConfirmPasswordModalOpen = ref(false);
 
 function resetEstimate() {
   isEstimationValid.value = false;
-  canSwap.value = false;
   expectedOutput.value = 0;
   estimateErrors.value = [];
   inputAmountError.value = false;
@@ -98,6 +109,20 @@ watch(inputAsset, () => {
     outputAsset.value = undefined;
     resetEstimate();
   }
+});
+
+const params = computed(() => ({
+  fromAsset: inputAsset.value,
+  toAsset: outputAsset.value,
+  amount: inputAmount.value,
+  destinationAddress: destinationAddress.value,
+  streamingInterval: isStreamingSwap.value ? streamingSwapInterval.value || 3 : undefined,
+  toleranceBps: toBasisPoints(priceLimitPercent.value)
+}));
+// the quote is valid only for the values it was made for
+watch(params, () => {
+  isEstimationValid.value = false;
+  quote.value = null;
 });
 
 watchEffect(async (_onCleanup) => {
@@ -162,10 +187,9 @@ const percentageOff = computed(() => {
 // const tAMM = new ThorchainAMM(thorchainQuery);
 
 function canDoEstimate() {
-  return inputAmount.value > 0 && !!inputAsset.value && !!outputAsset.value && !inactivePoolAsset.value && !pausedAsset.value && !isCalculatingSwap.value && !isDoingSwap.value;
+  return inputAmount.value > 0 && !!inputAsset.value && !!outputAsset.value && isPriceLimitValid(priceLimitPercent.value) && !inactivePoolAsset.value && !pausedAsset.value && !isCalculatingSwap.value && !isDoingSwap.value;
 }
 function canDoSwap() {
-  // add canSwap checking
   return isEstimationValid.value && inputAmount.value > 0 && !!inputAsset.value && !!outputAsset.value && !pausedAsset.value && !isCalculatingSwap.value && !isDoingSwap.value;
 }
 function findBalance(asset: AnyAsset) {
@@ -207,31 +231,62 @@ function handleErrorsArray(errors: string[]) {
   }
 }
 
+async function getQuoteRequest({ fromAsset, toAsset, amount, destinationAddress, streamingInterval }: typeof params.value) {
+  return {
+    fromAsset,
+    amount: new CryptoAmount(assetToBase(assetAmount(amount, await getDecimalsForAsset(fromAsset))), fromAsset),
+    destinationAsset: toAsset,
+    destinationAddress: normalizeAddress(destinationAddress),
+    interfaceID: '888',
+    ...(streamingInterval && { streamingInterval })
+  };
+}
+
+async function getQuoteWithPriceLimit(quotedParams: typeof params.value) {
+  const { fromAsset, toleranceBps } = quotedParams;
+  const request = await getQuoteRequest(quotedParams);
+  try {
+    return await thorchainQuery.quoteSwap({ ...request, liquidityToleranceBps: toleranceBps });
+  } catch (error) {
+    // The library hides the reason, but it can be a memo in which the limit does not fit.
+    // The same swap has a quote without the limit then. Any other problem is reported again
+    if (hasShortMemo(fromAsset)) {
+      return getQuoteWithShortPriceLimit(request, toleranceBps);
+    }
+    throw error;
+  }
+}
+
+async function getQuoteWithShortPriceLimit(request: Awaited<ReturnType<typeof getQuoteRequest>>, toleranceBps: number) {
+  const estimation = await thorchainQuery.quoteSwap(request);
+  if (!estimation.txEstimate.canSwap) {
+    return estimation;
+  }
+  const memo = addShortPriceLimit(estimation.memo, toThorchainAmount(estimation.txEstimate.netOutput), toleranceBps);
+  if (!memo) {
+    throw new Error(t('memoless.errors.addressTooLong'));
+  }
+  return { ...estimation, memo };
+}
+
 async function estimateSwap() {
-  const inputDecimals = await getDecimalsForAsset(inputAsset.value);
-  const inputBaseAmount = assetToBase(assetAmount(inputAmount.value, inputDecimals));
+  const quotedParams = params.value;
   isCalculatingSwap.value = true;
   addressError.value = null;
   inputAmountError.value = false;
   try {
-    const estimateObject = {
-      fromAsset: inputAsset.value,
-      amount: new CryptoAmount(inputBaseAmount, inputAsset.value),
-      destinationAsset: outputAsset.value,
-      destinationAddress: destinationAddress.value,
-      interfaceID: '888'
-      // toleranceBps
-    };
-    if (isStreamingSwap.value) {
-      Object.assign(estimateObject, { streamingInterval: streamingSwapInterval.value || 3 });
+    const estimation = await getQuoteWithPriceLimit(quotedParams);
+    if (quotedParams !== params.value) {
+      return; // the form was changed before the response
     }
-    estimation = await thorchainQuery.quoteSwap(estimateObject);
     // eslint-disable-next-line no-console
     console.log('estimation object', estimation);
 
+    const { minOutput, isInParts } = readPriceLimit(estimation.memo);
+    if (estimation.txEstimate.canSwap && !minOutput) {
+      throw new Error(t('priceLimit.missing'));
+    }
     estimateExpirationDate.value = new Date(estimation.expiry).toLocaleString(locale.value);
-    canSwap.value = estimation.txEstimate.canSwap;
-    isEstimationValid.value = estimation.txEstimate.canSwap;
     expectedOutput.value = estimation.txEstimate.netOutput.assetAmount.amount().toNumber();
     affiliateFee.value = estimation.txEstimate.totalFees.affiliateFee.assetAmount.amount().toNumber();
     affiliateFeeAssetUnit.value = estimation.txEstimate.totalFees.affiliateFee.asset.ticker;
@@ -242,6 +297,15 @@ async function estimateSwap() {
     swapDuration.value = isTradeAsset(inputAsset.value) || isTradeAsset(outputAsset.value) ? 1 : estimation.txEstimate.totalSwapSeconds;
     // better calculation (still flawed) of estimated transaction time - but not working with streaming swaps
     // swapDuration.value = await thorchainQuery.outboundDelay(estimation.txEstimate.netOutput);
+    quote.value = {
+      params: quotedParams,
+      memo: estimation.memo,
+      expectedOutput: toThorchainAmount(estimation.txEstimate.netOutput),
+      minOutput,
+      isInParts,
+      expiresAt: estimation.expiry.getTime()
+    };
+    isEstimationValid.value = estimation.txEstimate.canSwap;
     handleErrorsArray(estimation.txEstimate.errors);
   } catch (err: Error | any) {
     toast.add({ color: 'error', title: `Error while calculating swap: ${err.message}` });
@@ -250,37 +314,44 @@ async function estimateSwap() {
   }
 }
 
+/** Integer with 8 decimals, the same as in the memo */
+function toThorchainAmount({ assetAmount }: CryptoAmount) {
+  return parseAmount(assetAmount.amount().toFixed());
+}
+
 async function doSwap(seed: string) {
-  const fromAsset = inputAsset.value;
-  const toAsset = outputAsset.value;
+  // the form can be changed from now on, because the modal can be closed before the swap is sent
+  const acceptedQuote = quote.value;
   isDoingSwap.value = true;
   estimateErrors.value = [];
   try {
-    const amount = assetAmount(inputAmount.value, await getDecimalsForAsset(fromAsset));
-    const mainnetWallet = await getWalletWithSeed(seed, [getChainForAsset(fromAsset)]);
-    const tAMM = new ThorchainAMM(thorchainQuery, mainnetWallet);
-    const estimateObject = {
-      fromAsset,
-      amount: new CryptoAmount(assetToBase(amount), fromAsset),
-      destinationAsset: toAsset,
-      destinationAddress: destinationAddress.value,
-      interfaceID: '888'
-      // toleranceBps
-    };
-    if (isStreamingSwap.value) {
-      Object.assign(estimateObject, { streamingInterval: streamingSwapInterval.value || 3 });
+    if (!acceptedQuote) {
+      throw new Error(t('priceLimit.changed'));
     }
-    const { txEstimate } = await thorchainQuery.quoteSwap(estimateObject);
-    estimateErrors.value = txEstimate.errors;
+    if (Date.now() >= acceptedQuote.expiresAt) {
+      throw new Error(t('memoless.errors.quoteExpired'));
+    }
+    const { params: { fromAsset, toAsset }, memo, minOutput } = acceptedQuote;
+    // made without the limit, because the accepted memo already has it
+    const request = await getQuoteRequest(acceptedQuote.params);
+    const mainnetWallet = await getWalletWithSeed(seed, [getChainForAsset(fromAsset)]);
+    const { txEstimate } = await thorchainQuery.quoteSwap(request);
     estimateWarning.value = txEstimate.warning;
-    const { hash } = await tAMM.doSwap(estimateObject);
+    if (!txEstimate.canSwap) {
+      throw new Error(txEstimate.errors.join('\n'));
+    }
+    // THORChain would only refund such a swap, and take the network fee
+    if (toThorchainAmount(txEstimate.netOutput) < minOutput) {
+      throw new Error(t('priceLimit.exceeded'));
+    }
+    const { hash } = await new QuotedSwapAMM(thorchainQuery, mainnetWallet, memo).doSwap(request);
     sentSwap.value = {
       hash,
       fromAsset,
       toAsset,
-      amount: amount.amount().toFixed(),
+      amount: request.amount.assetAmount.amount().toFixed(),
       expectedOutput: txEstimate.netOutput.assetAmount.amount().toFixed(),
-      destinationAddress: estimateObject.destinationAddress,
+      destinationAddress: request.destinationAddress,
       durationSeconds: txEstimate.totalSwapSeconds
     };
   } catch (err: Error | any) {
@@ -292,9 +363,18 @@ async function doSwap(seed: string) {
     isDoingSwap.value = false;
     isEstimationValid.value = false;
     isConfirmPasswordModalOpen.value = false;
-    await walletStore.purgeClient(getChainForAsset(fromAsset));
+    if (acceptedQuote) {
+      await walletStore.purgeClient(getChainForAsset(acceptedQuote.params.fromAsset));
+    }
   }
 }
+
+const summaryRows = computed<SwapSummaryRow[]>(() => [
+  { label: t('outboundFee'), value: `${outboundFee.value} ${outboundFeeAssetUnit.value}` },
+  { label: t('affiliateFee'), value: `${affiliateFee.value} ${affiliateFeeAssetUnit.value}`, badge: percentageOff.value > 0 ? `${percentageOff.value}% off` : undefined },
+  { label: t('estimatedSwapDuration'), value: `~ ${secondsToHms(swapDuration.value)}` },
+  { label: t('estimationValidUntil'), value: `${estimateExpirationDate.value}` }
+]);
 
 function filterNumber(event: InputEvent) {
   const inputValue = event.target.value;
@@ -374,18 +454,37 @@ function outputAssets() {
   </UCard>
 
   <UCard>
-    <div class="p-0 flex items-center space-x-2">
+    <div class="flex flex-col gap-4">
+      <PriceLimitInput v-model="priceLimitPercent" :disabled="isDoingSwap" />
       <UFormField :label="$t('streamingSwap')" :description="$t('streamingSwapDescription')">
         <USwitch v-model="isStreamingSwap" size="lg" />
       </UFormField>
-    </div>
-    <div v-if="isStreamingSwap">
-      <UFormField :label="$t('streamingSwapInterval')" :description="$t('streamingSwapIntervalDescription')">
+      <UFormField v-if="isStreamingSwap" :label="$t('streamingSwapInterval')" :description="$t('streamingSwapIntervalDescription')">
         <UInput v-model.number="streamingSwapInterval" placeholder="Streaming swap interval" type="number" min="1" class="w-full" />
       </UFormField>
     </div>
   </UCard>
-  <div class="p-3 flex items-center space-x-2">
+
+  <SwapSummary
+    v-if="isEstimationValid && quote"
+    :asset="quote.params.toAsset"
+    :expected-output="quote.expectedOutput"
+    :min-output="quote.minOutput"
+    :is-in-parts="quote.isInParts"
+    :rows="summaryRows"
+  />
+
+  <UAlert
+    v-for="error in estimateErrors"
+    :key="error"
+    icon="i-heroicons-exclamation-triangle"
+    color="error"
+    variant="outline"
+    title="Swap errors"
+    :description="error"
+  />
+
+  <div>
     <UButton
       v-if="!isEstimationValid"
       size="xl"
@@ -396,33 +495,9 @@ function outputAssets() {
     >
       {{ $t('estimateSwap') }}
     </UButton>
-
-    <UButton v-if="canSwap" size="xl" :loading="isDoingSwap" :disabled="!canDoSwap()" @click="() => isConfirmPasswordModalOpen = true">
+    <UButton v-else size="xl" :loading="isDoingSwap" :disabled="!canDoSwap()" @click="() => isConfirmPasswordModalOpen = true">
       {{ $t('swap') }}
     </UButton>
-  </div>
-  <div class="p-3">
-    <SwapDetailsList
-      v-if="canSwap"
-      :affiliate-fee="affiliateFee" 
-      :affiliate-fee-asset-unit="affiliateFeeAssetUnit" 
-      :estimate-expiration-date="estimateExpirationDate"
-      :outbound-fee="outboundFee"
-      :outbound-fee-asset-unit="outboundFeeAssetUnit"
-      :percentage-off="percentageOff"
-      :swap-duration="swapDuration"
-    />
-    <div>
-      <UAlert
-        v-for="error in estimateErrors"
-        :key="error"
-        icon="i-heroicons-exclamation-triangle"
-        color="error"
-        variant="outline"
-        title="Swap errors"
-        :description="error"
-      />
-    </div>
   </div>
 
   <ConfirmKeystorePassword v-model:is-open="isConfirmPasswordModalOpen" v-model:is-loading="isDoingSwap" @confirm="doSwap" />
